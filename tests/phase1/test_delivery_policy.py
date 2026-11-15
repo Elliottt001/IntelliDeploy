@@ -126,3 +126,37 @@ async def test_requirement_review_does_not_demand_delivery_before_search():
                 return ModelTurn(assistant_message={'content':'{"missing":[]}'})
             return ModelTurn(assistant_message={'content':json.dumps(value.model_dump(mode='json'),ensure_ascii=False)})
     assert (await compile_requirement(rows(text),None,Model())).acceptance[0].id=='A1'
+
+
+@pytest.mark.parametrize('quote', [
+    '优先用仓库自带的部署方式，不要从头生成。',
+    '优先仓库官方的Web部署方式，不要从头生成',
+])
+def test_combined_delivery_clauses_survive_draft_and_frozen_validation(quote, job_factory, session_factory):
+    from app.agent.requirements import persist_requirement
+    from app.apps.models import Message, RequirementRecord
+    from app.jobs.store import claim_job
+    from sqlalchemy import select
+    text = '编辑预览。' + quote
+    value = RequirementDraft(prompt=text, acceptance=[{'id':'edit','action':'编辑预览','expected':'当次可用'}],
+        facts=[{'id':'business','source_message_id':'m','quote':'编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
+               {'id':'delivery','source_message_id':'m','quote':quote,'kind':'EXTERNAL','acceptance_ids':[]}])
+    req = validate_revision(None, value, rows(text))
+    job = job_factory()
+    with session_factory() as session:
+        session.add(Message(id='m',app_id=job.app_id,role='user',sequence=1,content=text))
+        session.commit()
+        leased = claim_job(session, 'worker')
+        persist_requirement(session,job.id,req,worker_id='worker',generation=leased.lease_generation)
+        session.commit()
+        saved = session.scalar(select(RequirementRecord).where(RequirementRecord.app_id==job.app_id))
+        assert len(saved.requirement['acceptance']) == 1
+        assert saved.requirement['facts'][1]['quote'] == quote
+
+
+@pytest.mark.parametrize('quote', ['优先仓库部署方式，必须导出PDF', '不要求保存，但须账号隔离'])
+def test_mapping_error_identifies_the_unmapped_fact_without_waiving_business(quote):
+    value = RequirementDraft(prompt=quote,acceptance=[{'id':'edit','action':'编辑','expected':'可用'}],
+        facts=[{'id':'F-bad','source_message_id':'m','quote':quote,'kind':'EXTERNAL','acceptance_ids':[]}])
+    with pytest.raises(RequirementCoverageError, match='F-bad'):
+        validate_revision(None,value,rows(quote))
