@@ -25,3 +25,14 @@ def test_target_selection_requires_health_architecture_and_capacity():
         {"id": "good", "enabled": True, "health": "HEALTHY", "architecture": "amd64", "capacity": {"memory_mb": 4096, "cpu_millis": 4000}},
     ]
     assert select_deploy_target(manifest, targets) == "good"
+
+
+def test_root_static_web_deployment_is_not_rejected_for_separate_desktop_dependencies():
+    profile={'file_tree':['Dockerfile','index.html','desktop-app/package.json'],
+        'key_files':{'Dockerfile':'FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/\nEXPOSE 80\nCMD ["nginx", "-g", "daemon off;"]',
+                     'desktop-app/package.json':'{"dependencies":{"win32":"1"}}'}}
+    assert assess_compatibility(profile,REQ).status=='SUPPORTED'
+    profile['key_files']['Dockerfile']+='\nRUN install-required-win32-driver\n'
+    assert assess_compatibility(profile,REQ).status=='UNSUPPORTED'
+    profile['key_files']['Dockerfile']='FROM nvidia/cuda:12\nCMD ["server"]'
+    assert assess_compatibility(profile,REQ).status=='UNSUPPORTED'

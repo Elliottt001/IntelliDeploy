@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 from app.core.types import AppManifest, CompatibilityReport, Requirement
 
@@ -11,14 +12,21 @@ def assess_compatibility(profile: dict, requirement: Requirement) -> Compatibili
     files = set(profile.get("file_tree") or profile.get("files") or [])
     key_files = profile.get("key_files") or {}
     text = " ".join([profile.get("description") or "", *key_files.values()]).lower()
+    dockerfile = key_files.get('Dockerfile', '')
+    bases = re.findall(r'(?im)^\s*FROM\s+(\S+)', dockerfile)
+    static_web = bool(bases and re.fullmatch(
+        r'(?:docker\.io/library/)?nginx(?::[\w.-]+)?(?:@sha256:[a-f0-9]{64})?', bases[-1])
+        and re.search(r'(?im)^\s*(?:CMD|ENTRYPOINT)\s+[^\n]*\bnginx\b', dockerfile))
     unsupported = []
     for marker in ("gpu", "cuda", "windows gui", "win32", "android native", "ios native"):
-        if marker in text:
+        target_text = dockerfile.lower() if static_web and marker not in {'gpu', 'cuda'} else text
+        if marker in target_text:
             unsupported.append(marker)
     if unsupported:
         return CompatibilityReport(status="UNSUPPORTED", reasons=[f"requires {marker}" for marker in unsupported], evidence={"profile": text[:500]})
     runtime = None
-    if "package.json" in {Path(path).name for path in files}: runtime = "node"
+    if static_web: runtime = "static"
+    elif "package.json" in {Path(path).name for path in files}: runtime = "node"
     elif {"requirements.txt", "pyproject.toml"} & {Path(path).name for path in files}: runtime = "python"
     elif any(Path(path).name == "Dockerfile" for path in files): runtime = "container"
     elif any(path.endswith((".html", ".css", ".js")) for path in files): runtime = "static"
