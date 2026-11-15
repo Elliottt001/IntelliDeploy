@@ -284,3 +284,23 @@ def test_browser_check_schema_requires_explicit_action_type():
     variants=[schema['$defs'][item['$ref'].rsplit('/',1)[-1]] for item in action_items['anyOf']]
     assert len(variants)==8
     assert all('type' in variant['required'] for variant in variants)
+
+
+@pytest.mark.asyncio
+async def test_input_text_assertion_reads_value_and_empty_fill_clears_input():
+    from playwright.async_api import async_playwright
+    from app.runtime.validation import execute_browser_check
+    from app.core.types import BrowserCheck
+    async with async_playwright() as p:
+        browser=await p.chromium.launch(headless=True)
+        context=await browser.new_context();page=await context.new_page()
+        try:
+            await page.set_content('<textarea id="editor"></textarea>')
+            check=BrowserCheck(item_id='edit',actor='anonymous',expected='editable',actions=[
+                {'type':'fill','selector':'#editor','value':'# Hello Markdown\nbody'},
+                {'type':'expect_text','selector':'#editor','text':'Hello Markdown'},
+                {'type':'fill','selector':'#editor','value':''}])
+            await execute_browser_check(page,context,'http://localhost/',check)
+            assert await page.locator('#editor').input_value()==''
+        finally:
+            await context.close();await browser.close()

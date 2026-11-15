@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import re
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
@@ -65,15 +66,22 @@ async def execute_browser_check(
         if kind == "goto":
             await page.goto(_same_origin_url(base_url, _required(action, "path", str)))
         elif kind == "fill":
+            value = action.get('value')
+            if not isinstance(value, str):
+                raise ValueError('browser fill requires a string value')
             await page.locator(_required(action, "selector", str)).fill(
-                _required(action, "value", str)
+                value
             )
         elif kind == "click":
             await page.locator(_required(action, "selector", str)).click()
         elif kind == "expect_text":
-            await expect(page.locator(_required(action, "selector", str))).to_contain_text(
-                _required(action, "text", str), timeout=3_000
-            )
+            locator = page.locator(_required(action, "selector", str))
+            text = _required(action, "text", str)
+            tag = await locator.evaluate('element => element.tagName.toLowerCase()', timeout=3_000)
+            if tag in {'input', 'textarea'}:
+                await expect(locator).to_have_value(re.compile(re.escape(text)), timeout=3_000)
+            else:
+                await expect(locator).to_contain_text(text, timeout=3_000)
         elif kind == "expect_count":
             count = action.get("count")
             if not isinstance(count, int) or count < 0:
