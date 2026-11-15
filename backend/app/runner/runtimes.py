@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import ipaddress
 import json
 import os
 from pathlib import Path
@@ -180,10 +181,23 @@ class ContainerRuntimes:
                 for service in manifest.services
                 if service.name == manifest.web_service
             )
-            port = info["NetworkSettings"]["Ports"][str(web.port) + "/tcp"][0][
-                "HostPort"
-            ]
-            upstream = f"http://127.0.0.1:{port}"
+            if not info.get('State', {}).get('Running'):
+                raise RuntimeError('candidate web container is not running')
+            network_settings = info.get('NetworkSettings', {})
+            bindings = (network_settings.get('Ports') or {}).get(str(web.port) + '/tcp')
+            if bindings and bindings[0].get('HostPort'):
+                upstream = f"http://127.0.0.1:{int(bindings[0]['HostPort'])}"
+            else:
+                network = compose['networks']['app']['name']
+                value = (network_settings.get('Networks') or {}).get(network, {}).get('IPAddress')
+                try:
+                    address = ipaddress.ip_address(value)
+                except ValueError as exc:
+                    raise RuntimeError('candidate has no registered app-network address') from exc
+                if (address.version != 4 or not address.is_private or address.is_loopback
+                        or address.is_link_local or address.is_unspecified or address.is_multicast):
+                    raise RuntimeError('candidate app-network address is not permitted')
+                upstream = f"http://{address}:{web.port}"
             health = web.health_path or "/api/health"
             if not health.startswith("/") or health.startswith("//"):
                 raise ValueError("health path must be relative")
