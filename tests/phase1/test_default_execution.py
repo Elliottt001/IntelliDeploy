@@ -1076,9 +1076,10 @@ async def test_hybrid_component_builder_consumes_contract_through_runner(
         assert candidate.manifest == manifest
         assert (runner_root / job_id / "source/app/Dockerfile").is_file()
         assert (runner_root / job_id / "source/components/search/source.txt").read_text() == "search"
-        with pytest.raises(ValueError, match="read-only"):
-            await execution.execute_tool(ToolCall(id="forbidden", name="write_file",
-                                                 arguments={"path": "components/search/source.txt", "content": "bad"}))
+        rejected = await execution.execute_tool(ToolCall(id="forbidden", name="write_file",
+                                             arguments={"path": "components/search/source.txt", "content": "bad"}))
+        assert not rejected.ok and "read-only" in rejected.content
+        assert (runner_root / job_id / "source/components/search/source.txt").read_text() == "search"
 
 
 @pytest.mark.asyncio
@@ -1409,3 +1410,37 @@ async def test_deployment_confirmation_after_freeze_resumes_same_job_revision(ne
     assert requirement.revision==2
     assert requirement.delivery_policy.preference=='SELF_HOSTED'
     assert execution.algorithm_checkpoint().requirement_revision==2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('path', ['../tmp/check.js', '/workspace/check.js', 'components/editor/check.js'])
+async def test_rejected_write_path_returns_feedback_and_generation_can_continue(
+    new_job, session_factory, path, monkeypatch,
+):
+    from types import SimpleNamespace
+    from app.jobs.execution import JobExecution
+    from app.agent.loop import run_generation
+    from app.core.types import Checkpoint, ToolCall, ToolResult
+    from test_agent_loop import FixedModel, turn, MANIFEST
+
+    job_id, _, _, generation = new_job
+    writes = []
+
+    class Runner:
+        async def tool(self, job_id, call, generation):
+            writes.append(call.arguments['path'])
+            return {'duration_ms': 1, 'result': ToolResult(call_id=call.id, ok=True, content='saved').model_dump()}
+
+    execution = JobExecution(job_id, 'worker', generation, session_factory=session_factory, runner=Runner())
+    monkeypatch.setattr(execution, 'algorithm_checkpoint', lambda: SimpleNamespace(component_workspaces=[object()]))
+    model = FixedModel([
+        turn([ToolCall(id='bad', name='write_file', arguments={'path':path, 'content':'test'})]),
+        turn([ToolCall(id='good', name='write_file', arguments={'path':'app/check.js', 'content':'test'})]),
+        turn([ToolCall(id='done', name='finish_implementation', arguments={'manifest':MANIFEST})]),
+    ])
+    result = await run_generation(job_id, Checkpoint(), model, execution.execute_tool,
+                                  lambda _:None, lambda _:None)
+    assert result.manifest.web_service == 'web'
+    assert result.checkpoint.completed_calls['bad'].ok is False
+    assert result.checkpoint.completed_calls['good'].ok is True
+    assert writes == ['app/check.js']

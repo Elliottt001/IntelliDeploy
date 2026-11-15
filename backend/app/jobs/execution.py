@@ -1153,8 +1153,13 @@ class JobExecution:
         return CandidateDraft(str(workspace), manifest, files)
 
     async def execute_tool(self, call):
-        self.assert_tool_write_allowed(call)
         from app.core.types import ToolResult, RoutePlan, RepoSource
+        try:
+            self.assert_tool_write_allowed(call)
+        except ValueError as exc:
+            self.job_check()
+            return ToolResult(call_id=call.id, ok=False,
+                content=f"工具路径被拒绝，未执行写入；请使用工作区内允许写入的相对路径：{exc}")
         from app.agent.routing import prepare_sources
         from app.agent.retrieval import normalize_candidate
         from app.agent_core.brains.github_retriever import GitHubRepositorySearchClient
