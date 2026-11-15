@@ -160,3 +160,16 @@ def test_mapping_error_identifies_the_unmapped_fact_without_waiving_business(quo
         facts=[{'id':'F-bad','source_message_id':'m','quote':quote,'kind':'EXTERNAL','acceptance_ids':[]}])
     with pytest.raises(RequirementCoverageError, match='F-bad'):
         validate_revision(None,value,rows(quote))
+
+
+def test_delivery_only_fact_cannot_create_a_software_core_check():
+    text='编辑预览。优先仓库官方部署方式。'
+    value=RequirementDraft(prompt=text,acceptance=[{'id':'edit','action':'编辑预览','expected':'可用'},
+        {'id':'delivery','action':'查看交付方案说明','expected':'采用官方部署方式'}],
+        facts=[{'id':'business','source_message_id':'m','quote':'编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
+               {'id':'policy','source_message_id':'m','quote':'优先仓库官方部署方式','kind':'EXTERNAL','acceptance_ids':['delivery']}])
+    with pytest.raises(RequirementCoverageError,match='delivery'):
+        validate_revision(None,value,rows(text))
+    value.acceptance=value.acceptance[:1]
+    value.facts[1].acceptance_ids=[]
+    assert validate_revision(None,value,rows(text)).acceptance[0].id=='edit'

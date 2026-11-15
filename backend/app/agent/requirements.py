@@ -112,6 +112,17 @@ def validate_revision(previous, draft, messages):
             )
     if not any(fact.acceptance_ids for fact in draft.facts):
         raise RequirementCoverageError('business fact has no valid acceptance mapping')
+    previous_ids = {item.id for item in previous.acceptance} if previous else set()
+    for item in draft.acceptance:
+        mapped = [fact for fact in draft.facts if item.id in fact.acceptance_ids]
+        if item.id not in previous_ids and mapped and all(
+            _valid_fact_mapping(fact.model_copy(update={'acceptance_ids': []}), ids)
+            for fact in mapped
+        ):
+            raise RequirementCoverageError(
+                f"acceptance {item.id} maps only delivery/scope facts, not software behavior; "
+                "retain these facts and delivery_policy without this software check"
+            )
     if previous:
         old = {i.id: i for i in previous.acceptance}
         new = {i.id: i for i in draft.acceptance}
