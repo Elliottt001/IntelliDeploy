@@ -77,7 +77,10 @@ def _valid_fact_mapping(fact, ids):
     waived_storage = fact.kind == 'DATA' and bool(re.fullmatch(
         r'(?:只(?:需要|需|要)当次[^，,。；]{0,20}[，,]\s*)?(?:不要求|不需要|不必)[^。；]{0,30}(?:保存|恢复|存储|持久化)[^。；]{0,15}', quote)) \
         and not re.search(r'必须|仍需|保留已有|保留现有|账号|登录|权限|隔离|不能丢|重启后仍', quote)
-    return bool(delivery_fact or waived_storage)
+    scope = r'(?:文档保存|跨会话恢复|保存|恢复|存储|持久化|应用账号|账号|应用登录|登录)'
+    waived_scope_list = fact.kind == 'DATA' and bool(re.fullmatch(
+        rf'(?:不要求|不需要|不必){scope}(?:(?:、|或|和|以及){scope})*', quote))
+    return bool(delivery_fact or waived_storage or waived_scope_list)
 
 
 def validate_revision(previous, draft, messages):

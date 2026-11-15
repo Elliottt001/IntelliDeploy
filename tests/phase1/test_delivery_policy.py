@@ -174,3 +174,15 @@ def test_delivery_only_fact_cannot_create_a_software_core_check():
     value.acceptance=value.acceptance[:1]
     value.facts[1].acceptance_ids=[]
     assert validate_revision(None,value,rows(text)).acceptance[0].id=='edit'
+
+
+def test_explicit_storage_and_account_waiver_does_not_add_software_acceptance():
+    text='匿名编辑预览。不要求文档保存、跨会话恢复或应用账号。'
+    value=RequirementDraft(prompt=text,acceptance=[{'id':'edit','action':'匿名编辑预览','expected':'无需登录即可编辑预览','private_data':False}],
+        facts=[{'id':'business','source_message_id':'m','quote':'匿名编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
+               {'id':'scope','source_message_id':'m','quote':'不要求文档保存、跨会话恢复或应用账号','kind':'DATA','acceptance_ids':[]}])
+    req=validate_revision(None,value,rows(text))
+    assert [x.id for x in req.acceptance]==['edit']
+    value.facts[1].quote='不要求文档保存，但须账号隔离'
+    with pytest.raises(RequirementCoverageError,match='scope'):
+        validate_revision(None,value,rows('匿名编辑预览。不要求文档保存，但须账号隔离'))
