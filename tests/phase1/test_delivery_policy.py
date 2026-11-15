@@ -131,6 +131,7 @@ async def test_requirement_review_does_not_demand_delivery_before_search():
 @pytest.mark.parametrize('quote', [
     '优先用仓库自带的部署方式，不要从头生成。',
     '优先仓库官方的Web部署方式，不要从头生成',
+    '外观不同可以接受，优先仓库官方的Web部署方式，不要从头生成',
 ])
 def test_combined_delivery_clauses_survive_draft_and_frozen_validation(quote, job_factory, session_factory):
     from app.agent.requirements import persist_requirement

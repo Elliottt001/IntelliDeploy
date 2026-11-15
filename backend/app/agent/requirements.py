@@ -71,6 +71,7 @@ def _valid_fact_mapping(fact, ids):
     quote = fact.quote.strip(' 。；，,;.\n')
     delivery_fact = fact.kind == 'EXTERNAL' and all(re.fullmatch(
         r'[^，。；\n]{0,30}(?:官方.{0,6}服务链接|自己部署|独立部署|自托管|从头生成|从零生成|(?:官方|仓库).{0,12}部署方式)[^，。；\n]{0,15}', clause.strip())
+        or re.fullmatch(r'(?:外观|界面|样式|布局)(?:不同|有差异)(?:可以接受|可接受)', clause.strip())
         for clause in re.split(r'[，,。；;\n]', quote)) \
         and not re.search(r'AI|搜索|上传|账号|隔离|持久', quote, re.I)
     waived_storage = fact.kind == 'DATA' and bool(re.fullmatch(
