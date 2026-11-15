@@ -123,3 +123,12 @@ def test_profile_cache_is_immutable_validated_and_private(tmp_path):
     with open(evidence.reference, "w", encoding="utf-8") as handle:
         handle.write(foreign.model_dump_json())
     assert cache.load(profile.repo_url, profile.commit, PROFILER_VERSION) is None
+
+
+def test_profiler_recognizes_explicit_wtfpl_distribution_permission():
+    candidate=retrieval_candidate(file_tree=['LICENSE','package.json','index.html'],key_files={
+        'LICENSE':'DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE\nVersion 2, December 2004\nEveryone is permitted to copy and distribute verbatim or modified copies.\n0. You just DO WHAT THE FUCK YOU WANT TO.',
+        'package.json':'{"scripts":{"build":"vite build"},"dependencies":{"vite":"6.0.0"}}'})
+    assert profile_repository(candidate,requirement('Markdown editor')).license_status=='ALLOWED'
+    candidate.key_files['LICENSE']='Unspecified license; ask the author'
+    assert profile_repository(candidate,requirement('Markdown editor')).license_status=='UNKNOWN'

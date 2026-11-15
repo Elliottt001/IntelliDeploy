@@ -85,6 +85,9 @@ def _license_status(key_files: dict[str, str]) -> str:
     ).lower()
     if any(marker in text for marker in ("mit license", "apache license", "bsd license", "isc license")):
         return "ALLOWED"
+    if ("do what the fuck you want to public license" in text
+            and "everyone is permitted to copy and distribute" in text):
+        return "ALLOWED"
     if any(marker in text for marker in ("affero general public license", "all rights reserved")):
         return "BLOCKED"
     return "UNKNOWN"
