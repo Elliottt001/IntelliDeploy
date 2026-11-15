@@ -304,3 +304,20 @@ async def test_input_text_assertion_reads_value_and_empty_fill_clears_input():
             assert await page.locator('#editor').input_value()==''
         finally:
             await context.close();await browser.close()
+
+
+@pytest.mark.asyncio
+async def test_text_locator_disambiguates_only_one_matching_expected_element():
+    from playwright.async_api import async_playwright
+    from app.runtime.validation import execute_browser_check
+    from app.core.types import BrowserCheck
+    async with async_playwright() as p:
+        browser=await p.chromium.launch(headless=True);context=await browser.new_context();page=await context.new_page()
+        check=BrowserCheck(item_id='list',actor='anonymous',expected='alpha visible',actions=[{'type':'expect_text','selector':'#preview li','text':'alpha'}])
+        try:
+            await page.set_content('<ul id="preview"><li>alpha</li><li>beta</li></ul>')
+            await execute_browser_check(page,context,'http://localhost/',check)
+            await page.set_content('<ul id="preview"><li>alpha</li><li>alpha</li></ul>')
+            with pytest.raises(Exception):await execute_browser_check(page,context,'http://localhost/',check)
+        finally:
+            await context.close();await browser.close()

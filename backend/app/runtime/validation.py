@@ -77,6 +77,9 @@ async def execute_browser_check(
         elif kind == "expect_text":
             locator = page.locator(_required(action, "selector", str))
             text = _required(action, "text", str)
+            await locator.first.wait_for(state='attached', timeout=3_000)
+            if await locator.count() > 1:
+                locator = locator.filter(has_text=text)
             tag = await locator.evaluate('element => element.tagName.toLowerCase()', timeout=3_000)
             if tag in {'input', 'textarea'}:
                 await expect(locator).to_have_value(re.compile(re.escape(text)), timeout=3_000)
