@@ -317,7 +317,9 @@ def _safe_identifier(value: str, kind: str) -> str:
 
 
 def _safe_secret_name(value: str) -> str:
-    return _safe_identifier(value, "secret")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,62}", value):
+        raise ValueError("secret identifier is invalid")
+    return value
 
 
 def render_compose(

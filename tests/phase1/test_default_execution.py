@@ -1566,3 +1566,22 @@ async def test_restored_uploaded_workspace_reconnects_runner_before_snapshot(new
     draft=await execution.generate_candidate(job_id=jid,job=job,requirement=Requirement(prompt='editor',acceptance=[]),attempt_index=0,repair_evidence=[])
     assert draft.manifest.web_service=='web'
     assert (tmp_path/'workspaces'/jid/'index.html').read_text()=='restored'
+
+
+def test_platform_manifest_secret_references_render_in_linux_compose(new_job,session_factory,tmp_path):
+    from app.jobs.execution import JobExecution
+    from app.runtime.candidate_execution import CandidateExecution
+    from app.runtime.linux import render_compose
+    from app.core.types import AppManifest,ServiceSpec
+    jid,_,_,generation=new_job
+    execution=JobExecution(jid,'worker',generation,session_factory=session_factory)
+    manifest=CandidateExecution(execution).prepare_manifest(AppManifest(web_service='web',services=[
+        ServiceSpec(name='web',image='app@sha256:'+'a'*64,port=80)]))
+    paths={ref:str(tmp_path/ref) for ref in manifest.services[0].env_refs.values()}
+    compose=render_compose(manifest,'owned-test-instance',paths)
+    assert compose['services']['web']['environment']['PLATFORM_INSTANCE_TOKEN_FILE']=='/run/secrets/platform_instance_token'
+    assert compose['secrets']['platform_instance_token']['file']==paths['platform_instance_token']
+    for ref in ['../outside','/etc/secret','..','bad/name']:
+        manifest.services[0].env_refs={'PLATFORM_INSTANCE_TOKEN':ref}
+        with pytest.raises(ValueError):
+            render_compose(manifest,'owned-test-instance',{ref:str(tmp_path/'secret')})
