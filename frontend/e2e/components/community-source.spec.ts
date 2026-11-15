@@ -30,7 +30,7 @@ test('source card keeps short and long bodies in independent slots with complete
  const author=await card.getByTestId('community-card-author').boundingBox();
  const time=await card.getByTestId('community-card-time').boundingBox();
  const body=await card.getByTestId('community-card-body').boundingBox();
- expect(author!.y).toBeLessThan(body!.y);expect(time!.y).toBeLessThan(body!.y);expect(Math.abs(author!.y-time!.y)).toBeLessThan(2);
+ expect(author!.y).toBeLessThan(body!.y);expect(time!.y).toBeLessThan(body!.y);expect(time!.y-author!.y).toBeCloseTo(sourceNode('270:24550').transform.m12,2);
 });
 
 test('source rail adapts across five widths and uses original drag motion',async({page})=>{
@@ -195,8 +195,8 @@ test('records original-source 59/60 component measurements without certifying pr
  await mkdir('artifacts/source-acceptance', { recursive: true });
  await writeFile('artifacts/source-acceptance/community-component.json', JSON.stringify({
   sourceSha256: createHash('sha256').update(bytes).digest('hex'), frameIds: mobileEvidence.community.frameIds,
-  scope: 'Isolated component fixture only; production post DATA_BINDING API_UNAVAILABLE',
+  scope: 'Isolated component fixture only; production post API exists; this isolated fixture does not certify live data',
   expected: { surface, initial, target, expectedOffset }, measurements: records,
-  checks: { selectedPaintAndRadius: 'PASS', dragEndpoints: 'PASS', wholeFrame: 'NOT_RUN', native: 'NOT_RUN', data: 'API_UNAVAILABLE', glass: 'NOT_IMPLEMENTED' },
+  checks: { selectedPaintAndRadius: 'PASS', dragEndpoints: 'PASS', wholeFrame: 'NOT_RUN', native: 'NOT_RUN', data: 'NOT_RUN', glass: 'NOT_IMPLEMENTED' },
  }, null, 2));
 });

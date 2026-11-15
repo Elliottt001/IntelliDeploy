@@ -19,7 +19,7 @@ export default function CommunityBackground({insets,children}:PropsWithChildren<
     </G>
    </G>
   </Svg>
-  <View style={{flex:1,alignSelf:'center',width:Math.min(560,window.width-insets.left-insets.right-source.rail.transform.m02*2),paddingTop:Math.max(insets.top,44),paddingBottom:Math.max(insets.bottom,12)}}>{children}</View>
+  <View style={{flex:1,alignSelf:'center',marginLeft:insets.left,marginRight:insets.right,width:Math.min(560,window.width-insets.left-insets.right-source.rail.transform.m02*2),paddingTop:Math.max(insets.top,44),paddingBottom:Math.max(insets.bottom,12)}}>{children}</View>
  </View>;
 }
 const styles=StyleSheet.create({page:{flex:1,overflow:'hidden',backgroundColor:'#EFF3FF'}});

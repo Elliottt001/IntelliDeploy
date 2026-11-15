@@ -29,6 +29,7 @@ import { mobileFontFamilies, mobileTypography } from '../../theme/typography';
 import { fitSourceWidth, getMobileLayout } from '../../theme/responsive';
 import { storeCardRenderEvidence as source } from '../../design/storeCardRenderEvidence';
 import { PublicationCarousel } from './PublicationCarousel';
+import {FigmaGeometry} from '../../components/mobile/FigmaGeometry';
 import {
   filterLoadedPublications,
   mergePublicationPages,
@@ -60,6 +61,8 @@ export default function StoreScreen() {
   const insets = useSafeAreaInsets();
   const viewport = useWindowDimensions();
   const layout = getMobileLayout(viewport.width, insets);
+  const controlsWidth = Math.min(source.controls.size.x, layout.contentWidth);
+  const controlsScale = controlsWidth / source.controls.size.x;
   const searchWidth = fitSourceWidth(
     source.search.size.x,
     source.search.size.x,
@@ -233,15 +236,28 @@ export default function StoreScreen() {
             </View>
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/store/ranking')}
-            style={styles.rankingLink}
-            testID="store-ranking-open"
-          >
-            <Text style={styles.rankingLabel}>热门榜单</Text>
-            <Text style={styles.rankingHint}>按最近更新时间排序</Text>
-          </Pressable>
+          <View style={[styles.controls, {width: controlsWidth}]} testID="store-source-controls">
+            {source.controls.items.map(control => {
+              const width = control.surface.size.x * controlsScale;
+              const disabled = control.key !== 'ranking';
+              return <Pressable
+                key={control.key}
+                accessibilityRole="button"
+                accessibilityLabel={disabled ? `${control.text.label}暂未开放` : '热门榜单，按最近更新时间排序'}
+                accessibilityState={{disabled}}
+                disabled={disabled}
+                onPress={disabled ? undefined : () => router.push('/store/ranking')}
+                style={[styles.controlTarget, {left: control.surface.matrix.m02 * controlsScale, width}]}
+                testID={`store-${control.key}-open`}
+              >
+                <View pointerEvents="none" style={[styles.controlSurface, {width, height: control.surface.size.y, top: (mobileSpacing.controlMin - control.surface.size.y) / 2}]} testID={`store-${control.key}-surface`}>
+                  <FigmaGeometry geometry={control.geometry} width={control.surface.size.x} height={control.surface.size.y} prefix={`store-${control.key}`} />
+                  <Text style={{position: 'absolute', left: control.text.transform.m02 + (width - control.surface.size.x) / 2, top: control.text.transform.m12, width: control.text.size.x, height: control.text.size.y, color: control.text.textColor, fontFamily: mobileFontFamilies.pingFang, fontWeight: '500', fontSize: control.text.fontSize, lineHeight: control.text.lineHeight}} testID={`store-${control.key}-label`}>{control.text.label}</Text>
+                </View>
+              </Pressable>;
+            })}
+            <Text pointerEvents="none" style={styles.rankingHint}>按最近更新时间排序</Text>
+          </View>
 
           {error && items.length > 0 ? (
             <Text accessibilityRole="alert" style={styles.inlineError}>
@@ -346,24 +362,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
   },
-  rankingLink: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    minHeight: mobileSpacing.controlMin,
-    paddingHorizontal: 14,
-    width: '88%',
-  },
-  rankingLabel: {
-    color: mobileColors.primary,
-    fontFamily: mobileFontFamilies.emphasis,
-    fontSize: 14,
-  },
+  controls: {height: mobileSpacing.controlMin, position: 'relative', marginTop: 6, marginBottom: -6},
+  controlTarget: {position: 'absolute', height: mobileSpacing.controlMin, minWidth: mobileSpacing.controlMin},
+  controlSurface: {position: 'absolute', left: 0},
   rankingHint: {
     color: mobileColors.muted,
     fontFamily: mobileFontFamilies.body,
     fontSize: 11,
+    lineHeight: 11,
+    position: 'absolute',
+    top: 33,
+    width: '100%',
+    textAlign: 'center',
   },
   loading: {
     alignItems: 'center',

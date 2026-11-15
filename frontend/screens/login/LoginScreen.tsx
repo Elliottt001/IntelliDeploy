@@ -36,6 +36,7 @@ import { FigmaText } from "../../components/mobile/FigmaText";
 import { mobileAssets } from "../../design/generated/mobileAssetManifest";
 import { loginRenderEvidence } from "../../design/loginRenderEvidence";
 import { fitSourceWidth } from "../../theme/responsive";
+import { mobileFontFamilies } from "../../theme/typography";
 import { BrandHeader } from "../../components/mobile/BrandHeader";
 import { MobileBackdrop } from "../../components/mobile/MobileBackdrop";
 import Svg, { Rect } from "react-native-svg";
@@ -336,7 +337,7 @@ function getMobileLayout(screenWidth: number) {
     formWidth: Math.min(299, contentWidth),
     inputWidth: fitSourceWidth(inputSource.size.x, 375, screenWidth, "relative"),
     inputOffsetX: (loginRenderEvidence.input.transform.m02 - inputRightMargin) / 2,
-    heroWidth: Math.min(344, contentWidth),
+    heroWidth: fitSourceWidth(loginRenderEvidence.hero.size.x, 375, Math.min(375, screenWidth), "relative"),
     gutter,
   };
 }
@@ -355,8 +356,8 @@ export default function LoginScreen() {
   const [error, setError] = useState("");
   const { contentWidth, formWidth, gutter, heroWidth, inputOffsetX, inputWidth } =
     getMobileLayout(screenWidth);
-  const heroScale = heroWidth / 344;
-  const heroHeight = 189.740463 * heroScale;
+  const heroScale = heroWidth / loginRenderEvidence.hero.size.x;
+  const heroHeight = loginRenderEvidence.hero.size.y * heroScale;
 
   const canSubmit = useMemo(
     () =>
@@ -453,8 +454,8 @@ export default function LoginScreen() {
             />
           </View>
 
-          <View style={{position:'absolute',left:loginRenderEvidence.hero.transform.m02-gutter,top:loginRenderEvidence.hero.transform.m12-Math.max(insets.top,44)}}>
-            <FigmaTree node={loginRenderEvidence.hero} prefix="login-hero" testID="login-source-hero"/>
+          <View style={{position:'absolute',left:loginRenderEvidence.hero.transform.m02*heroScale-gutter,top:loginRenderEvidence.hero.transform.m12-Math.max(insets.top,44)}}>
+            <FigmaTree node={loginRenderEvidence.hero} width={heroWidth} prefix="login-hero" testID="login-source-hero"/>
           </View>
           <View style={{height:heroHeight,marginTop:10}}/>
 
@@ -532,7 +533,7 @@ export default function LoginScreen() {
               <Checkbox testID="login-privacy" checked={agreePrivacy}
                 onPress={() => setAgreePrivacy((value) => !value)}
                 style={{ position: "absolute", left: -16.5, top: -14.5 }} />
-              <TText className="text-[10px]" style={[styles.alibabaRegular, { position: "absolute", left: 14, top: 0.5 }]}>
+              <TText className="text-[10px]" style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 14, top: 0.5 }]}>
                 <TText className="text-[#545454]">点击即表示同意</TText>
                 <TText className="text-[#94ACF6] underline">《隐私协议》</TText>
               </TText>
@@ -540,7 +541,7 @@ export default function LoginScreen() {
                 onPress={() => setRememberMe((value) => !value)}
                 style={{ position: "absolute", left: 231 - 16.5, top: -15 }} />
               <TText className="text-[10px] text-[#545454]"
-                style={[styles.alibabaRegular, { position: "absolute", left: 248, top: 0 }]}>
+                style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 248, top: 0 }]}>
                 记住我
               </TText>
             </View>
@@ -562,7 +563,7 @@ export default function LoginScreen() {
               onPress={() => showAlert("提示", "忘记密码流程待接入")}
               className="absolute h-[44px] justify-center"
               style={{ left: (screenWidth - formWidth) / 2 - (formWidth === 299 ? 1 : 0), top: 86, width: formWidth }}>
-              <TText className="text-right text-[10px] text-[#545454]" style={styles.alibabaRegular}>
+              <TText className="text-right text-[10px] text-[#545454]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
                 忘记密码？
               </TText>
             </TPressable>
@@ -570,7 +571,7 @@ export default function LoginScreen() {
             <View style={{ position: "absolute", left: 47 + (screenWidth - 375) / 2, top: 130, width: 289, height: 15 }}>
               <View style={{ position: "absolute", left: 0, top: 8, width: 101, height: 0.5, backgroundColor: "#D8D8D8" }} />
               <TText className="text-[11px] text-[#B4B4B4]"
-                style={[styles.alibabaRegular, { position: "absolute", left: 115, top: 0 }]}>
+                style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 115, top: 0 }]}>
                 其他登录方式
               </TText>
               <View style={{ position: "absolute", left: 188, top: 8, width: 101, height: 0.5, backgroundColor: "#D8D8D8" }} />
@@ -589,13 +590,13 @@ export default function LoginScreen() {
               style={{ position: "absolute", left: 0, top: 241, width: screenWidth, height: 113 }}>
               <TView className="h-[44px] flex-row items-center"
                 style={{ position: "absolute", top: 19.5, left: 133 + (screenWidth - 375) / 2 }}>
-                <TText className="text-[12px] text-[#B4B4B4]" style={styles.alibabaRegular}>
+                <TText className="text-[12px] text-[#B4B4B4]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
                   还没有账号？
                 </TText>
                 <TPressable accessibilityRole="button" testID="login-register"
                   className="min-h-[44px] min-w-[44px] justify-center"
                   onPress={() => router.push({ pathname: "/register", params: { next: safeNextPath } })}>
-                  <TText className="text-[12px] text-[#7C62FF]" style={styles.alibabaRegular}>
+                  <TText className="text-[12px] text-[#7C62FF]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
                     立即注册
                   </TText>
                 </TPressable>
@@ -684,11 +685,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   alibabaSemiBold: {
-    fontFamily: Platform.select({
-      ios: "AlibabaPuHuiTiSemiBold",
-      android: "AlibabaPuHuiTiSemiBold",
-      default: "AlibabaPuHuiTiSemiBold, Alibaba PuHuiTi 3.0, sans-serif",
-    }),
+    fontFamily: mobileFontFamilies.emphasis,
     fontWeight: "600",
   },
   alibabaRegular: {
@@ -699,6 +696,7 @@ const styles = StyleSheet.create({
     }),
     fontWeight: "400",
   },
+  alibabaRegularL3: { fontFamily: mobileFontFamilies.bodyL3 },
   alibabaLight: {
     fontFamily: Platform.select({
       ios: "AlibabaPuHuiTiLight",

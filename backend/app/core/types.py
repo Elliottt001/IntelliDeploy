@@ -262,6 +262,20 @@ class PublicationResponse(BaseModel):
     updated_at: datetime
 
 
+class CommunityPostResponse(BaseModel):
+    id: str
+    author: str
+    title: str | None
+    body: str
+    tags: list[str]
+    created_at: datetime
+
+
+class CommunityPostPage(BaseModel):
+    items: list[CommunityPostResponse]
+    next_cursor: str | None = None
+
+
 class PublicationPage(BaseModel):
     items: list[PublicationResponse]
     next_cursor: str | None = None
@@ -398,7 +412,7 @@ class InstanceSnapshot(BaseModel):
     id: str
     status: Literal['PENDING', 'RUNNING', 'STOPPED', 'FAILED', 'DELETED']
     desired_state: Literal['RUNNING', 'STOPPED', 'DELETED']
-    stop_reason: Literal['USER', 'QUOTA', 'ERROR'] | None = None
+    stop_reason: Literal['USER', 'QUOTA', 'ERROR', 'EXTERNAL_CALLBACK_UNSUPPORTED'] | None = None
     url: str | None = None
     observed_at: datetime | None = None
     active_operation_id: str | None = None

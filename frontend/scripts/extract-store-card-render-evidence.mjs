@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {normalizeSourceEffect} from './extract-mobile-component-evidence.mjs';
 import {
   resolveEvidenceOutputs,
   writeEvidencePairAtomically,
@@ -89,6 +90,19 @@ const text = (nodeId) => {
     size: value.size,
     textColor: color(value.fillPaints[0].color).hex,
   };
+};
+const geometryPath = (index) => {
+  const bytes = Buffer.from(document.blobs[index].bytes.data, 'base64');
+  let offset = 0;
+  const commands = [];
+  while (offset < bytes.length) {
+    const op = bytes[offset++], letter = ['Z', 'M', 'L', 'Q', 'C'][op];
+    if (!letter) throw Error('Invalid Kiwi path opcode');
+    commands.push(letter + Array.from({length: [0, 2, 2, 4, 6][op]}, () => {
+      const value = bytes.readFloatLE(offset); offset += 4; return Number(value.toFixed(6));
+    }).join(' '));
+  }
+  return commands.join(' ').replace(/^(?:Z\s*)+/, '');
 };
 const surface = (nodeId, matrix = node(nodeId).transform) => {
   const value = node(nodeId);
@@ -242,6 +256,31 @@ const result = {
     transform: node('270:26623').transform,
     surface: surface('270:26624'),
     unsupportedEffects: ['GLASS', 'NOISE'],
+  },
+  controls: {
+    sourceNodeId: '270:26629',
+    size: node('270:26629').size,
+    transform: node('270:26629').transform,
+    items: [
+      ['ranking', '270:26630', '270:26631'],
+      ['category', '270:26632', '270:26633'],
+      ['filter', '270:26634', '270:26635'],
+    ].map(([key, surfaceId, textId]) => {
+      const value = node(surfaceId), fill = value.fillPaints[0];
+      return {
+        key,
+        surface: surface(surfaceId),
+        text: {...text(textId), label: node(textId).textData.characters, transform: node(textId).transform},
+        geometry: value.fillGeometry.map((path) => ({
+          sourceNodeId: surfaceId,
+          path: geometryPath(path.commandsBlob),
+          fillRule: path.windingRule === 'ODD' ? 'evenodd' : 'nonzero',
+          fill: color(fill.color).hex,
+          opacity: fill.opacity * fill.color.a,
+          sourceEffects: value.effects.map((effect) => normalizeSourceEffect(effect, surfaceId)).filter(Boolean),
+        })),
+      };
+    }),
   },
   carousel: {
     sourceNodeId: '270:26636',

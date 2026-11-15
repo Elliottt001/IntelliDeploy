@@ -542,7 +542,7 @@ function MiboComposition({
       </View>
       <View style={styles.stateContent}>
         {snapshot.state.kind === "greeting" && !titleTestID ? (
-          <SourceRouteNode sourceNodeId="845:3521" style={{ marginTop: -85, left: 4 }}>
+          <SourceRouteNode sourceNodeId="845:3521" style={{ marginTop: -85 * artScale, left: 4 }}>
             <FigmaText
               evidence={miboRenderEvidence.text["845:3521"]}
               testID={
@@ -556,7 +556,7 @@ function MiboComposition({
           <Animated.Text
             testID={visualOnly ? undefined : titleTestID}
             accessibilityRole={visualOnly ? undefined : "header"}
-            style={[styles.title, { marginTop: -85 * artScale }, statusStyle]}
+            style={[styles.title, { marginTop: -85 * artScale }, sourceFrame === "846:3544" && {fontFamily: mobileFontFamilies.medium}, statusStyle]}
           >
             {snapshot.state.title}
           </Animated.Text>

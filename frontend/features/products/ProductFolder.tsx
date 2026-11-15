@@ -161,5 +161,5 @@ const styles = StyleSheet.create({
   selectedLabel: { color: '#FFFFFF' }, disabled: { opacity: 0.5 },
   message: { marginVertical: 12, fontFamily: mobileFontFamilies.body, fontSize: 14, lineHeight: 22, color: mobileColors.muted },
   error: { color: mobileColors.danger },
-  footer: { alignSelf: 'center', marginTop: 'auto', paddingTop: 40, fontFamily: mobileFontFamilies.pingFang, fontSize: 12, lineHeight: 17, color: mobileColors.muted },
+  footer: { alignSelf: 'center', marginTop: 'auto', paddingTop: 40, fontFamily: mobileFontFamilies.pingFang, fontWeight: '300', fontSize: 12, lineHeight: 17, color: mobileColors.muted },
 });
