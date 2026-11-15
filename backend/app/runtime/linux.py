@@ -115,7 +115,7 @@ else:
             except urllib.error.HTTPError as exc:
                 if exc.code < 500:
                     break
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
                 pass
             time.sleep(1)
         else:

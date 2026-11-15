@@ -359,7 +359,8 @@ def test_registered_caddy_admin_reload_uses_real_cli_without_systemctl(tmp_path)
     assert commands[1][0]=='reload'
 
 
-def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_path):
+@pytest.mark.parametrize('disconnect_first', [False, True])
+def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_path, disconnect_first):
     import os,sys,subprocess,threading
     from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
     from app.runtime.linux import REMOTE_SCRIPT
@@ -368,6 +369,10 @@ def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_pa
         def log_message(self,*args):pass
         def do_GET(self):
             calls.append(self.headers.get('Host'))
+            if disconnect_first and len(calls) == 1:
+                self.close_connection = True
+                self.connection.close()
+                return
             self.send_response(503 if len(calls)<3 else 200);self.end_headers();self.wfile.write(b'ready')
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     bindir=tmp_path/'bin';bindir.mkdir();docker=bindir/'docker'
