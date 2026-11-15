@@ -215,6 +215,26 @@ def _preserve_correction_acceptance(current, proposed):
         raise RequirementCoverageError("correction rewrote acceptance: " + ", ".join(sorted(changed)))
 
 
+def _normalize_scope_acceptance(draft, previous):
+    protected = {item.id for item in previous.acceptance} if previous else set()
+    ids = {item.id for item in draft.acceptance}
+    audit = []
+    for item in draft.acceptance:
+        mapped = [fact for fact in draft.facts if item.id in fact.acceptance_ids]
+        if (item.id not in protected and not item.private_data and mapped and all(
+            _valid_fact_mapping(fact.model_copy(update={'acceptance_ids': []}), ids) for fact in mapped
+        )):
+            audit.append({'acceptance_id': item.id, 'fact_ids': [fact.id for fact in mapped]})
+    removed = {row['acceptance_id'] for row in audit}
+    if removed:
+        draft = draft.model_copy(update={
+            'acceptance': [item for item in draft.acceptance if item.id not in removed],
+            'facts': [fact.model_copy(update={'acceptance_ids': [id for id in fact.acceptance_ids if id not in removed]})
+                      for fact in draft.facts],
+        })
+    return draft, audit
+
+
 async def compile_requirement(messages, previous, model_client, *, persist=None):
     from app.config import settings
 
@@ -236,6 +256,7 @@ async def compile_requirement(messages, previous, model_client, *, persist=None)
     unresolved = []
     stage = "DRAFT"
     state = {}
+    scope_normalizations = []
 
     async def save_state(status, attempt, error_code=None):
         nonlocal state
@@ -248,6 +269,7 @@ async def compile_requirement(messages, previous, model_client, *, persist=None)
             "review_history": list(history),
             "last_error_code": error_code,
             "unresolved_issues": list(unresolved),
+            "scope_normalizations": list(scope_normalizations),
         }
         if persist is not None:
             value = persist(state)
@@ -276,6 +298,8 @@ async def compile_requirement(messages, previous, model_client, *, persist=None)
                 stage = "QUESTION"
                 await save_state("WAITING_USER", attempt)
                 return draft
+            draft, normalized = _normalize_scope_acceptance(draft, previous)
+            scope_normalizations.extend({'attempt': attempt, **row} for row in normalized)
             stage = "VALIDATING_DRAFT"
             # Self-reported gaps are reconciled with the independent review below;
             # source/frozen-revision validation remains mandatory first.

@@ -186,3 +186,53 @@ def test_explicit_storage_and_account_waiver_does_not_add_software_acceptance():
     value.facts[1].quote='不要求文档保存，但须账号隔离'
     with pytest.raises(RequirementCoverageError,match='scope'):
         validate_revision(None,value,rows('匿名编辑预览。不要求文档保存，但须账号隔离'))
+
+
+@pytest.mark.asyncio
+async def test_compilation_normalizes_only_new_scope_checks_before_freezing():
+    import json
+    from app.agent.requirements import compile_requirement
+    from app.core.types import ModelTurn
+    text='匿名编辑预览。不要求文档保存、跨会话恢复或应用账号。'
+    value=RequirementDraft(prompt=text,acceptance=[{'id':'edit','action':'匿名编辑预览','expected':'无需登录即可编辑预览','private_data':False},
+        {'id':'waiver','action':'本次内容呈现','expected':'不要求跨会话恢复','private_data':False}],
+        facts=[{'id':'business','source_message_id':'m','quote':'匿名编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
+               {'id':'scope','source_message_id':'m','quote':'不要求文档保存、跨会话恢复或应用账号','kind':'DATA','acceptance_ids':['waiver']}])
+    saved=[]
+    class Model:
+        calls=0
+        async def complete(self,messages,tools,model):
+            self.calls+=1
+            if '审阅draft' in messages[0]['content']:
+                payload=json.loads(messages[1]['content'])
+                assert [a['id'] for a in payload['draft']['acceptance']]==['edit']
+                return ModelTurn(assistant_message={'content':'{"missing":[]}'})
+            return ModelTurn(assistant_message={'content':value.model_dump_json()})
+    model=Model()
+    result=await compile_requirement(rows(text),None,model,persist=lambda state:saved.append(json.loads(json.dumps(state))))
+    assert [a.id for a in result.acceptance]==['edit']
+    assert result.facts[1].quote==value.facts[1].quote and result.facts[1].acceptance_ids==[]
+    assert model.calls==2
+    assert saved[-1]['scope_normalizations'][0]['acceptance_id']=='waiver'
+
+
+@pytest.mark.asyncio
+async def test_scope_normalization_preserves_frozen_acceptance_and_private_checks():
+    from app.agent.requirements import compile_requirement,RequirementInvalid
+    from app.core.types import ModelTurn
+    text='编辑预览。不要求保存。'
+    value=RequirementDraft(prompt=text,acceptance=[{'id':'edit','action':'编辑预览','expected':'可用','private_data':False},
+        {'id':'scope-check','action':'本次使用','expected':'不要求保存','private_data':False}],
+        facts=[{'id':'business','source_message_id':'m','quote':'编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
+               {'id':'scope','source_message_id':'m','quote':'不要求保存','kind':'DATA','acceptance_ids':['scope-check']}])
+    class Model:
+        async def complete(self,messages,tools,model):
+            return ModelTurn(assistant_message={'content':'{"missing":[]}' if '审阅draft' in messages[0]['content'] else value.model_dump_json()})
+    previous=Requirement(prompt=text,acceptance=value.acceptance,facts=value.facts,source_message_ids=['m'])
+    saved=[]
+    result=await compile_requirement(rows(text),previous,Model(),persist=lambda state:saved.append(state))
+    assert [a.model_dump() for a in result.acceptance]==[a.model_dump() for a in previous.acceptance]
+    assert saved[-1]['scope_normalizations']==[]
+    value.acceptance[1].private_data=True
+    with pytest.raises(RequirementInvalid):
+        await compile_requirement(rows(text),None,Model())
