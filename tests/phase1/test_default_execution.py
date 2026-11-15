@@ -1641,3 +1641,66 @@ async def test_live_validation_anonymous_grant_matches_frozen_core_and_stops_aft
     with session_factory() as s:
         grant=s.scalar(select(ResourceRecord).where(ResourceRecord.type=='LIVE_VALIDATION',ResourceRecord.job_id==jid))
         assert grant.state=='STOPPED' and candidate_context(s,s.get(Instance,iid),None) is None
+
+
+@pytest.mark.asyncio
+async def test_source_declared_startup_readiness_precedes_editing(new_job, session_factory, tmp_path, monkeypatch):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    from app.runtime.validation import execute_browser_check
+    from playwright.async_api import async_playwright, expect
+    jid, _, _, generation = new_job
+    monkeypatch.setattr(settings, 'AGENT_WORKSPACE_ROOT', str(tmp_path))
+    root = tmp_path / jid
+    root.mkdir()
+    html = '<textarea id="editor">old</textarea><script src="script.js"></script>'
+    script = "setTimeout(() => {document.querySelector('#editor').value='restored'; document.documentElement.dataset.appReady = 'true';}, 250)"
+    (root / 'index.html').write_text(html)
+    (root / 'script.js').write_text(script)
+    class Model:
+        async def complete(self, messages, tools, model):
+            return ModelTurn(assistant_message={'content': json.dumps([{
+                'item_id': 'edit', 'actor': 'anonymous', 'expected': 'requested input retained',
+                'actions': [{'type': 'goto', 'path': '/'},
+                            {'type': 'fill', 'selector': '#editor', 'value': 'hello'},
+                            {'type': 'expect_count', 'selector': 'html[data-app-ready="true"]', 'count': 1},
+                            {'type': 'expect_text', 'selector': '#editor', 'text': 'hello'}]}])})
+    execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
+    checks = await execution.compile_checks(Requirement(prompt='edit', acceptance=[{'id': 'edit', 'action': 'edit', 'expected': 'retained'}]), ['index.html', 'script.js'])
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        context = await browser.new_context()
+        page = await context.new_page()
+        async def serve(route):
+            body = script if route.request.url.endswith('script.js') else html
+            await route.fulfill(body=body, content_type='application/javascript' if route.request.url.endswith('script.js') else 'text/html')
+        await page.route('http://localhost/**', serve)
+        try:
+            await execute_browser_check(page, context, 'http://localhost/', checks[0])
+            await expect(page.locator('#editor')).to_have_value('hello')
+        finally:
+            await context.close()
+            await browser.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('src', ['../outside.js', '/outside.js', 'https://example.com/outside.js', ''])
+async def test_startup_readiness_ignores_scripts_outside_entry_boundary(new_job, session_factory, tmp_path, monkeypatch, src):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    jid, _, _, generation = new_job
+    monkeypatch.setattr(settings, 'AGENT_WORKSPACE_ROOT', str(tmp_path))
+    root = tmp_path / jid
+    root.mkdir()
+    (root / 'index.html').write_text(f'<textarea id="editor"></textarea><script src="{src}"></script>')
+    (tmp_path / 'outside.js').write_text("document.documentElement.dataset.appReady = 'true'")
+    (root / 'unreferenced.js').write_text("document.documentElement.dataset.appReady = 'true'")
+    actions = [{'type': 'fill', 'selector': '#editor', 'value': 'hello'}, {'type': 'expect_text', 'selector': '#editor', 'text': 'hello'}]
+    class Model:
+        async def complete(self, messages, tools, model):
+            return ModelTurn(assistant_message={'content': json.dumps([{'item_id': 'edit', 'actor': 'anonymous', 'actions': actions, 'expected': 'hello'}])})
+    execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
+    checks = await execution.compile_checks(Requirement(prompt='edit', acceptance=[{'id': 'edit', 'action': 'edit', 'expected': 'retained'}]), ['index.html'])
+    assert checks[0].actions == actions

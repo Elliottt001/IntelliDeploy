@@ -1446,20 +1446,25 @@ class JobExecution:
         from app.runtime.check_plan import compile_browser_checks
         from app.runtime.build import _sensitive
         from html.parser import HTMLParser
+        import re
 
         class Controls(HTMLParser):
             def __init__(self):
                 super().__init__()
                 self.items = []
+                self.scripts = []
 
             def handle_starttag(self, tag, attrs):
                 attributes = dict(attrs)
+                if tag == 'script' and attributes.get('src'):
+                    self.scripts.append(attributes['src'])
                 if attributes.get('id') or tag in {'textarea', 'input', 'button', 'select'}:
                     self.items.append({'tag': tag, **{key: str(value or '')[:240] for key, value in attrs
                         if key in {'id', 'name', 'type', 'role', 'aria-label', 'placeholder', 'data-testid', 'contenteditable', 'readonly', 'hidden'}}})
 
         workspace = Path(settings.AGENT_WORKSPACE_ROOT) / self.job_id
         evidence = []
+        source_ready = False
         remaining = 64000
         paths = sorted(workspace.rglob("*"), key=lambda path: (
             path.name not in {'index.html', 'page.tsx', 'app.py'},
@@ -1477,6 +1482,16 @@ class JobExecution:
                 if path.suffix == '.html':
                     controls = Controls()
                     controls.feed(raw)
+                    if path == workspace / 'index.html':
+                        for src in controls.scripts:
+                            relative = Path(src)
+                            if relative.is_absolute() or '..' in relative.parts or not re.fullmatch(r'[\w./-]+\.(?:js|mjs)', src):
+                                continue
+                            script = workspace / relative
+                            if script.is_symlink() or not script.resolve().is_relative_to(workspace.resolve()) or not script.is_file() or _sensitive(relative):
+                                continue
+                            if re.search(r"document\.documentElement\.dataset\.appReady\s*=\s*(['\"])true\1", script.read_text(errors='replace')):
+                                source_ready = True
                     items = sorted(controls.items, key=lambda item: (
                         0 if item['tag'] == 'textarea' and not {'readonly', 'hidden'} & item.keys()
                         else 1 if 'preview' in item.get('id', '').lower() else 2))
@@ -1485,13 +1500,25 @@ class JobExecution:
                 text = raw[:max(0, limit - len(inventory))] + inventory[:limit]
                 remaining -= len(text)
                 evidence.append(str(path.relative_to(workspace)) + "\n" + text)
-        return await compile_browser_checks(
+        checks = await compile_browser_checks(
             requirement,
             evidence,
             self.model(
                 f"checks:{getattr(self, 'attempt_index', 0)}:r{requirement.revision}"
             ),
         )
+        if source_ready:
+            ready = {'type': 'expect_count', 'selector': 'html[data-app-ready="true"]', 'count': 1}
+            for check in checks:
+                actions = []
+                if check.actions[0].get('type') not in {'goto', 'reload'}:
+                    actions.append(dict(ready))
+                for action in check.actions:
+                    actions.append(action)
+                    if action.get('type') in {'goto', 'reload'}:
+                        actions.append(dict(ready))
+                check.actions = actions
+        return checks
 
     async def build_candidate(self, workspace, manifest, attempt):
         from app.core.types import AppManifest
