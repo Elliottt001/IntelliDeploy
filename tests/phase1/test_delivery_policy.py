@@ -129,6 +129,7 @@ async def test_requirement_review_does_not_demand_delivery_before_search():
 
 
 @pytest.mark.parametrize('quote', [
+    '独立部署一个现成 Markdown 编辑器',
     '优先用仓库自带的部署方式，不要从头生成。',
     '优先仓库官方的Web部署方式，不要从头生成',
     '外观不同可以接受，优先仓库官方的Web部署方式，不要从头生成',
