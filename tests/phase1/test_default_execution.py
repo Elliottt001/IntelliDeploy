@@ -1585,3 +1585,25 @@ def test_platform_manifest_secret_references_render_in_linux_compose(new_job,ses
         manifest.services[0].env_refs={'PLATFORM_INSTANCE_TOKEN':ref}
         with pytest.raises(ValueError):
             render_compose(manifest,'owned-test-instance',{ref:str(tmp_path/'secret')})
+
+
+@pytest.mark.asyncio
+async def test_browser_plan_receives_late_entry_controls_before_vendor_noise(new_job,session_factory,tmp_path,monkeypatch):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    jid,_,_,generation=new_job
+    monkeypatch.setattr(settings,'AGENT_WORKSPACE_ROOT',str(tmp_path))
+    root=tmp_path/jid;root.mkdir();(root/'assets').mkdir()
+    (root/'assets/vendor.js').write_text('vendor noise '*10000)
+    (root/'index.html').write_text('<html><head>'+('metadata '*3000)+'</head><body><textarea id="real-editor" aria-label="Editor"></textarea><div id="real-preview"></div></body></html>')
+    class Model:
+        async def complete(self,messages,tools,model):
+            data=json.loads(messages[1]['content']);evidence='\n'.join(data['source_tree'])
+            assert 'real-editor' in evidence and 'real-preview' in evidence
+            return ModelTurn(assistant_message={'content':json.dumps([{'item_id':'edit','actor':'anonymous',
+                'actions':[{'type':'fill','selector':'#real-editor','value':'hello'},{'type':'expect_text','selector':'#real-preview','text':'hello'}],
+                'expected':'rendered'}])})
+    execution=JobExecution(jid,'worker',generation,session_factory=session_factory,model_client=Model())
+    checks=await execution.compile_checks(Requirement(prompt='edit',acceptance=[{'id':'edit','action':'edit','expected':'rendered'}]),['index.html','assets/vendor.js'])
+    assert checks[0].actions[0]['selector']=='#real-editor'

@@ -1444,18 +1444,45 @@ class JobExecution:
 
     async def compile_checks(self, requirement, source_tree, model=None):
         from app.runtime.check_plan import compile_browser_checks
+        from app.runtime.build import _sensitive
+        from html.parser import HTMLParser
+
+        class Controls(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.items = []
+
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                if attributes.get('id') or tag in {'textarea', 'input', 'button', 'select'}:
+                    self.items.append({'tag': tag, **{key: str(value or '')[:240] for key, value in attrs
+                        if key in {'id', 'name', 'type', 'role', 'aria-label', 'placeholder', 'data-testid', 'contenteditable', 'readonly', 'hidden'}}})
 
         workspace = Path(settings.AGENT_WORKSPACE_ROOT) / self.job_id
         evidence = []
         remaining = 64000
-        for path in sorted(workspace.rglob("*")):
+        paths = sorted(workspace.rglob("*"), key=lambda path: (
+            path.name not in {'index.html', 'page.tsx', 'app.py'},
+            len(path.relative_to(workspace).parts), str(path)))
+        for path in paths:
             if (
                 path.is_file()
                 and not path.is_symlink()
+                and not _sensitive(path.relative_to(workspace))
                 and path.suffix in {".tsx", ".ts", ".py", ".html", ".js", ".vue"}
                 and remaining > 0
             ):
-                text = path.read_text(errors="replace")[: min(8000, remaining)]
+                raw = path.read_text(errors="replace")
+                inventory = ''
+                if path.suffix == '.html':
+                    controls = Controls()
+                    controls.feed(raw)
+                    items = sorted(controls.items, key=lambda item: (
+                        0 if item['tag'] == 'textarea' and not {'readonly', 'hidden'} & item.keys()
+                        else 1 if 'preview' in item.get('id', '').lower() else 2))
+                    inventory = '\nActual HTML controls and IDs: ' + json.dumps(items[:80], ensure_ascii=False)[:6000]
+                limit = min(8000, remaining)
+                text = raw[:max(0, limit - len(inventory))] + inventory[:limit]
                 remaining -= len(text)
                 evidence.append(str(path.relative_to(workspace)) + "\n" + text)
         return await compile_browser_checks(
