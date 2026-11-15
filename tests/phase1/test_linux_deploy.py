@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -358,3 +357,31 @@ def test_registered_caddy_admin_reload_uses_real_cli_without_systemctl(tmp_path)
     commands = [json.loads(line) for line in log.read_text().splitlines()]
     assert commands[0][0]=='validate'
     assert commands[1][0]=='reload'
+
+
+def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_path):
+    import os,sys,subprocess,threading
+    from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+    from app.runtime.linux import REMOTE_SCRIPT
+    calls=[]
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def do_GET(self):
+            calls.append(self.headers.get('Host'))
+            self.send_response(503 if len(calls)<3 else 200);self.end_headers();self.wfile.write(b'ready')
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    bindir=tmp_path/'bin';bindir.mkdir();docker=bindir/'docker'
+    docker.write_text('#!'+sys.executable+'\nimport sys\nif "port" in sys.argv: print("127.0.0.1:'+str(server.server_port)+'")\n');docker.chmod(0o755)
+    caddy=bindir/'caddy';caddy.write_text('#!/bin/sh\nexit 0\n');caddy.chmod(0o755)
+    root=tmp_path/'apps';root.mkdir();snippets=tmp_path/'snippets';snippets.mkdir()
+    payload={'action':'prepare','deployment_root':str(root),'instance_id':'instance','version_id':'version',
+        'compose':{'services':{'web':{}}},'web_service':'web','web_port':80,'candidate_domain':'candidate.apps.test',
+        'caddy_config_dir':str(snippets),'caddy_main_config':str(tmp_path/'Caddyfile'),'caddy_reload_mode':'admin','caddy_binary':str(caddy)}
+    try:
+        r=subprocess.run([sys.executable,'-c',REMOTE_SCRIPT],input=json.dumps(payload),capture_output=True,text=True,
+            env={**os.environ,'PATH':str(bindir)+os.pathsep+os.environ['PATH']},timeout=10)
+        assert r.returncode==0,r.stderr
+        assert json.loads(r.stdout)['candidate_url']=='https://candidate.apps.test'
+        assert calls==['candidate.apps.test']*3
+    finally:
+        server.shutdown();server.server_close();thread.join()

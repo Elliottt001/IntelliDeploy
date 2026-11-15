@@ -29,6 +29,9 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.request
+import urllib.error
 
 payload = json.load(sys.stdin)
 safe = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
@@ -99,6 +102,24 @@ else:
         mapping = run(["docker", "compose", "-p", project, "-f", str(compose_file),
                        "port", payload["web_service"], str(payload["web_port"])], 60)
         host_port = mapping.rsplit(":", 1)[-1]
+        port = int(host_port)
+        if not 1 <= port <= 65535:
+            raise RuntimeError("invalid gateway port mapping")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        readiness = urllib.request.Request(f"http://127.0.0.1:{port}/", headers={"Host": payload['candidate_domain']})
+        for attempt in range(60):
+            try:
+                with opener.open(readiness, timeout=2) as response:
+                    if response.status < 500:
+                        break
+            except urllib.error.HTTPError as exc:
+                if exc.code < 500:
+                    break
+            except (urllib.error.URLError, TimeoutError):
+                pass
+            time.sleep(1)
+        else:
+            raise RuntimeError("candidate gateway did not become ready")
         candidate_file.write_text(
             f"{payload['candidate_domain']} {{\n  reverse_proxy 127.0.0.1:{host_port}\n}}\n"
         )
