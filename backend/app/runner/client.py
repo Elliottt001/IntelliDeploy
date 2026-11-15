@@ -142,14 +142,26 @@ class RunnerClient:
         ).json()
 
     async def build(self, job_id, attempt_id, manifest, generation):
-        return (
-            await self.request(
+        path = f"/v1/jobs/{job_id}/build/{attempt_id}"
+        try:
+            return (await self.request(
                 "POST",
-                f"/v1/jobs/{job_id}/build/{attempt_id}",
+                path,
                 generation=generation,
                 json=manifest.model_dump(mode="json"),
-            )
-        ).json()
+            )).json()
+        except RunnerConflict:
+            raise
+        except RunnerUnavailable:
+            observed = (await self.request('GET', path, generation=generation)).json()
+            from app.runtime.manifest import manifest_hash
+            if observed.get('request_hash') != manifest_hash(manifest):
+                raise RunnerConflict('构建结果未绑定当前请求，不能重放')
+            if observed.get('state') == 'COMPLETED':
+                return observed['result']
+            if observed.get('state') == 'FAILED':
+                raise RunnerBuildFailed(observed.get('error', {}).get('message', 'candidate build failed'))
+            raise RunnerUnavailable('构建仍在执行或结果待核对，不能重放')
 
     async def start(self, **kwargs):
         return (await self.request("POST", "/v1/runtimes", json=kwargs)).json()

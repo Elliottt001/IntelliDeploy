@@ -353,3 +353,60 @@ async def test_runner_missing_file_feedback_is_completed_and_replayable(tmp_path
         assert result.json()['result']['ok'] is False
         assert (await c.get(path+'/tools/missing',headers=headers)).json()['state']=='COMPLETED'
         assert (await c.post(path+'/tools',json={'call':call},headers=headers)).json()==result.json()
+
+
+@pytest.mark.asyncio
+async def test_build_response_loss_reads_completed_result_without_rebuilding(tmp_path,monkeypatch):
+    from app.runner.service import RunnerService,create_app
+    from app.runner.client import RunnerClient
+    from app.core.types import AppManifest,ServiceSpec
+    monkeypatch.setenv('BUILD_REGISTRY','registry.test')
+    service=RunnerService(tmp_path,builder=object())
+    app=create_app(service,'test-rpc-token')
+    headers={'Authorization':'Bearer test-rpc-token','X-Lease-Generation':'1'}
+    path='/v1/jobs/12345678-1234-1234-1234-123456789abc'
+    manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='upstream/web@sha256:'+'a'*64,port=8080)])
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='https://runner.test',headers=headers) as direct:
+        await direct.post(path+'/workspace',content=bundle(),headers=headers)
+        posts=[]
+        async def transport(request):
+            result=await direct.request(request.method,request.url.path,content=request.content,headers=request.headers)
+            if request.method=='POST':
+                posts.append(request.url.path)
+                raise httpx.ReadTimeout('response lost after completed build',request=request)
+            return httpx.Response(result.status_code,json=result.json())
+        async with httpx.AsyncClient(transport=httpx.MockTransport(transport),base_url='https://runner.test',headers=headers) as http:
+            result=await RunnerClient(http).build('12345678-1234-1234-1234-123456789abc','build-response-loss',manifest,1)
+        assert result['manifest']==manifest.model_dump(mode='json')
+        assert result['duration_ms']>=1
+        assert posts==[path+'/build/build-response-loss']
+        assert (await direct.get(path+'/build/build-response-loss',headers=headers)).json()['state']=='COMPLETED'
+
+
+@pytest.mark.asyncio
+async def test_inflight_build_status_is_fenced_without_waiting_for_or_replaying_build(tmp_path,monkeypatch):
+    import asyncio
+    from app.runner.service import RunnerService,create_app
+    from app.core.types import AppManifest,ServiceSpec
+    started,finish=asyncio.Event(),asyncio.Event()
+    class Builder:
+        async def resolve(self,image):
+            started.set();await finish.wait();return 'sha256:'+'a'*64
+    monkeypatch.setenv('BUILD_REGISTRY','registry.test')
+    app=create_app(RunnerService(tmp_path,builder=Builder()),'test-rpc-token')
+    headers={'Authorization':'Bearer test-rpc-token','X-Lease-Generation':'1'}
+    path='/v1/jobs/12345678-1234-1234-1234-123456789abc'
+    manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='upstream/web:1',port=8080)])
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='https://runner.test',headers=headers) as c:
+        await c.post(path+'/workspace',content=bundle())
+        task=asyncio.create_task(c.post(path+'/build/inflight',json=manifest.model_dump(mode='json')))
+        await started.wait()
+        try:
+            status=await asyncio.wait_for(c.get(path+'/build/inflight'),timeout=1)
+            assert status.json()['state']=='STARTED'
+            assert (await c.get(path+'/build/inflight',headers={'X-Lease-Generation':'0'})).status_code==422
+        finally:
+            finish.set();await task
+        changed=manifest.model_copy(deep=True);changed.services[0].port=9090
+        assert (await c.post(path+'/build/inflight',json=changed.model_dump(mode='json'))).status_code==409
+        assert (await c.get(path+'/build/inflight')).json()['state']=='COMPLETED'

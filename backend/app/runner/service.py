@@ -19,6 +19,7 @@ from app.agent.workspace import safe_path
 from app.core.types import AppManifest, ToolCall, ToolResult
 from app.runtime.artifacts import source_archive, unpack_source
 from app.runtime.build import BuildFailed, build_release
+from app.runtime.manifest import manifest_hash
 
 
 class ToolRequest(BaseModel):
@@ -338,6 +339,13 @@ def create_app(service, token):
                 return {"state": "NOT_STARTED"}
             return json.loads(path.read_text())
 
+    @app.get("/v1/jobs/{job}/build/{attempt}")
+    async def build_status(job: str, attempt: str, x_lease_generation: int = Header()):
+        # A status read must not wait behind the in-flight build's job lock.
+        service.fence(job, x_lease_generation)
+        path = service.job_root(job) / "build-status" / (hashlib.sha256(attempt.encode()).hexdigest() + ".json")
+        return json.loads(path.read_text()) if path.exists() else {"state": "UNKNOWN"}
+
     @app.post("/v1/jobs/{job}/build/{attempt}")
     async def build(
         job: str, attempt: str, body: AppManifest, x_lease_generation: int = Header()
@@ -352,6 +360,14 @@ def create_app(service, token):
                 for spec in body.builds:
                     service.assert_write(job, spec.context)
                     service.assert_write(job, spec.dockerfile)
+            status_path = service.job_root(job) / "build-status" / (hashlib.sha256(attempt.encode()).hexdigest() + ".json")
+            request_hash = manifest_hash(body)
+            if status_path.exists():
+                saved = json.loads(status_path.read_text())
+                if saved.get('request_hash') != request_hash or saved.get('state') != 'COMPLETED':
+                    raise HTTPException(409, "build effect is unknown or conflicts")
+                return saved['result']
+            service.save(status_path, {'state': 'STARTED', 'request_hash': request_hash})
             started = time.monotonic()
             try:
                 manifest = await build_release(
@@ -365,17 +381,19 @@ def create_app(service, token):
                     r"Module not found: Can't resolve ['\"][^'\"]+['\"]",
                     str(exc),
                 )
-                raise HTTPException(
-                    422,
-                    {
+                detail = {
                         "code": "BUILD_FAILED",
                         "message": "candidate build failed" + (f": {match.group(0)}" if match else ""),
-                    },
-                ) from exc
-            return {
+                    }
+                service.save(status_path, {'state': 'FAILED', 'request_hash': request_hash, 'error': detail,
+                                          'duration_ms': max(1, int((time.monotonic() - started) * 1000))})
+                raise HTTPException(422, detail) from exc
+            result = {
                 "manifest": manifest.model_dump(mode="json"),
                 "duration_ms": max(1, int((time.monotonic() - started) * 1000)),
             }
+            service.save(status_path, {'state': 'COMPLETED', 'request_hash': request_hash, 'result': result})
+            return result
 
     @app.post("/v1/runtimes")
     async def start_runtime(request: Request):
