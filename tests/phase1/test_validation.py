@@ -359,3 +359,14 @@ def test_placeholder_guard_keeps_filled_values_and_complete_truncated_controls()
     raw[0]['actions'].insert(1, {'type': 'reload'})
     with pytest.raises(CheckPlanInvalid, match='placeholder'):
         _validate_plan(requirement, raw, placeholders)
+
+
+def test_browser_action_schema_matches_nonempty_text_runtime_contract():
+    from pydantic import TypeAdapter, ValidationError
+    from app.core.types import BrowserCheck
+    schema = TypeAdapter(list[BrowserCheck]).json_schema()
+    assert schema['$defs']['ExpectTextAction']['properties']['text']['minLength'] == 1
+    assert 'minLength' not in schema['$defs']['FillAction']['properties']['value']
+    with pytest.raises(ValidationError):
+        BrowserCheck(item_id='edit', actor='anonymous', expected='edit', actions=[{'type': 'expect_text', 'selector': '#editor', 'text': ''}])
+    assert BrowserCheck(item_id='edit', actor='anonymous', expected='edit', actions=[{'type': 'fill', 'selector': '#editor', 'value': ''}]).actions[0]['value'] == ''

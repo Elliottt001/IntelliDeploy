@@ -39,6 +39,11 @@ def _source_placeholders(source_tree):
 def _validate_plan(requirement: Requirement, raw_checks: Any, placeholders=None) -> list[BrowserCheck]:
     if not isinstance(raw_checks, list):
         raise CheckPlanInvalid("browser check plan must be a list")
+    for raw in raw_checks:
+        if isinstance(raw, dict) and isinstance(raw.get('actions'), list):
+            if any(isinstance(action, dict) and action.get('type') == 'expect_text' and action.get('text') == ''
+                   for action in raw['actions']):
+                raise CheckPlanInvalid('expect_text requires nonempty business text; do not add an initial blank-input requirement')
     try:
         checks = [BrowserCheck.model_validate(item) for item in raw_checks]
     except Exception as exc:

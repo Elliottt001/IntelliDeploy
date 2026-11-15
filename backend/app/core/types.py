@@ -1,6 +1,6 @@
 from __future__ import annotations
 from datetime import datetime
-from typing import Any, Literal, NotRequired, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -370,7 +370,7 @@ class ClickAction(TypedDict):
 class ExpectTextAction(TypedDict):
     type: Literal['expect_text']
     selector: str
-    text: str
+    text: Annotated[str, Field(min_length=1)]
 
 class ExpectCountAction(TypedDict):
     type: Literal['expect_count']
