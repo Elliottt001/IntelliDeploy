@@ -74,3 +74,33 @@ async def test_official_source_readiness_uses_its_web_entry_not_platform_api(tmp
     plan=DeploymentPlan(kind='SOURCE_BUILD',source_ref=p.repo_url+'@'+p.commit+':Dockerfile',digest='a'*64,location='Dockerfile')
     draft=await execute_official_deployment(Execution(),plan)
     assert draft.manifest.services[0].health_path=='/'
+
+
+@pytest.mark.asyncio
+async def test_official_static_packaging_includes_local_entry_scripts_without_rewriting_business(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from app.config import settings
+    from app.agent.contracts import DeploymentPlan
+    from app.runtime.official_deployment import execute_official_deployment
+    p=profile('editor');p.ports=[80]
+    monkeypatch.setattr(settings,'AGENT_WORKSPACE_ROOT',str(tmp_path))
+    root=tmp_path/'official-assets';root.mkdir()
+    docker='FROM nginx:alpine\nCOPY index.html /usr/share/nginx/html/\nCOPY app.js /usr/share/nginx/html/\nCMD ["nginx"]\n'
+    (root/'Dockerfile').write_text(docker)
+    html='<textarea id="editor"></textarea><script src="app.js"></script><script src="missing.js"></script><script src="https://cdn.example/library.js"></script>'
+    (root/'index.html').write_text(html);(root/'app.js').write_text('existing business');(root/'missing.js').write_text('existing dependency')
+    class Runner:
+        async def upload(self,job,workspace,generation):
+            assert 'COPY missing.js /usr/share/nginx/html/' in (workspace/'Dockerfile').read_text()
+        async def snapshot(self,*args):return ['Dockerfile','index.html','app.js','missing.js']
+    class Execution:
+        job_id='official-assets';generation=1;attempt_index=0;runner=Runner()
+        def algorithm_checkpoint(self):return SimpleNamespace(profiles=[p])
+        def save(self,**kwargs):pass
+    plan=DeploymentPlan(kind='SOURCE_BUILD',source_ref=p.repo_url+'@'+p.commit+':Dockerfile',digest='a'*64,location='Dockerfile')
+    await execute_official_deployment(Execution(),plan)
+    first=(root/'Dockerfile').read_text()
+    await execute_official_deployment(Execution(),plan)
+    assert (root/'Dockerfile').read_text()==first
+    assert (root/'index.html').read_text()==html and (root/'app.js').read_text()=='existing business'
+    assert any('missing.js' in a for a in plan.adaptations)

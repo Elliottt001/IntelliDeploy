@@ -3,6 +3,7 @@ import re
 import shlex
 import hashlib
 from pathlib import Path
+from html.parser import HTMLParser
 import yaml
 from app.config import settings
 from app.agent.contracts import DeploymentPlan
@@ -97,6 +98,45 @@ def compose_manifest(body):
     return AppManifest(web_service=webs[0],services=services,builds=builds)
 
 
+def _complete_static_entry_scripts(workspace, manifest):
+    from urllib.parse import urlsplit
+    from app.runtime.build import _sensitive
+    if len(manifest.builds) != 1:
+        return []
+    build = manifest.builds[0]
+    context = checked_path(workspace, build.context)
+    dockerfile = checked_path(workspace, build.dockerfile)
+    body = dockerfile.read_text()
+    if (dockerfile.parent != context or len(re.findall(r'(?im)^\s*FROM\s', body)) != 1
+            or not re.search(r'(?im)^\s*FROM\s+(?:docker\.io/library/)?nginx(?::[^\s]+)?\s*$', body)
+            or not re.search(r'(?im)^\s*COPY\s+index\.html\s+/usr/share/nginx/html/?\s*$', body)
+            or not re.search(r'(?im)^CMD\s', body)):
+        return []
+    class Scripts(HTMLParser):
+        sources = []
+        def handle_starttag(self, tag, attrs):
+            if tag == 'script' and dict(attrs).get('src'):
+                self.sources.append(dict(attrs)['src'])
+    parser = Scripts()
+    parser.sources = []
+    parser.feed(checked_path(context, 'index.html').read_text())
+    missing = []
+    for source in parser.sources:
+        url = urlsplit(source)
+        path = url.path
+        if (url.scheme or url.netloc or not re.fullmatch(r'[A-Za-z0-9_.-]+\.(?:js|mjs)', path)
+                or _sensitive(Path(path)) or not checked_path(context, path).is_file()):
+            continue
+        if not re.search(r'(?im)^\s*COPY\s+(?:\.|' + re.escape(path) + r')\s+/usr/share/nginx/html/?\s*$', body):
+            missing.append(path)
+    missing = sorted(set(missing))
+    if missing:
+        copies = ''.join(f'COPY {path} /usr/share/nginx/html/\n' for path in missing)
+        body = re.sub(r'(?im)^(?=CMD\s)', lambda _: copies, body, count=1)
+        dockerfile.write_text(body)
+    return missing
+
+
 async def execute_official_deployment(execution, plan):
     from app.jobs.pipeline import CandidateDraft
     from app.agent.workspace import WorkspaceManager
@@ -121,6 +161,9 @@ async def execute_official_deployment(execution, plan):
             raise OfficialDeploymentUnsupported('source deployment needs a verified Dockerfile and web port')
         manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='web:pending-build',port=profile.ports[0])],
             builds=[BuildSpec(service='web',context='.',dockerfile='Dockerfile')])
+    missing = _complete_static_entry_scripts(workspace, manifest) if manifest.builds else []
+    if missing:
+        plan.adaptations.append('补齐官方静态入口脚本打包：' + ', '.join(missing))
     web = next(service for service in manifest.services if service.name == manifest.web_service)
     if web.health_path is None:
         web.health_path = '/'
