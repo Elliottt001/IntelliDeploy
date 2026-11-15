@@ -58,6 +58,9 @@ def deterministic_queries(requirement: Requirement) -> QueryPlan:
         capabilities.extend(("file_upload", "storage"))
 
     capabilities = _unique(capabilities)
+    if requirement.delivery_policy.preference == 'SELF_HOSTED':
+        category_queries.extend(term + ' ' + deployment for term in _unique(translated_terms)
+                                for deployment in ('docker', 'compose'))
     capability_query = " ".join(value.replace("_", " ") for value in capabilities)
     github_queries = _unique(
         [

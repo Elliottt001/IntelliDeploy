@@ -132,3 +132,13 @@ async def test_category_retrieves_editor_without_web_app_words_in_repository_des
     result = await retrieve_sources(Requirement(prompt='找一个在线 Markdown 编辑器', acceptance=[]), github_client=GitHub())
     assert result.completed is True
     assert [c.repo_url for c in result.candidates] == ['https://github.com/example/editor']
+
+
+def test_self_hosted_search_preserves_category_and_adds_supported_deployment_queries():
+    from app.agent.query import deterministic_queries
+    from app.core.types import Requirement
+    req=Requirement(prompt='独立部署 Markdown 编辑器',acceptance=[],delivery_policy={'preference':'SELF_HOSTED'})
+    queries=deterministic_queries(req).github_queries
+    assert 'markdown editor' in queries
+    assert 'markdown editor docker' in queries
+    assert 'markdown editor compose' in queries

@@ -335,3 +335,22 @@ async def test_web_delivery_word_does_not_displace_matching_editor_from_enrichme
     await retrieve_sources(Requirement(prompt='Markdown 编辑器，优先官方Web部署方式',acceptance=[]),
         github_client=client,enrichment_limit=1)
     assert client.enriched==['https://github.com/example/editor']
+
+
+@pytest.mark.asyncio
+async def test_self_hosted_enrichment_prefers_deployment_ready_hit_at_equal_business_relevance():
+    from app.core.types import Requirement
+    from app.agent.retrieval import retrieve_sources
+    class GitHub:
+        enriched=[]
+        async def search_repositories(self,*args,**kwargs):
+            return [{'html_url':'https://github.com/example/editor','description':'Markdown editor','stargazers_count':1000},
+                    {'html_url':'https://github.com/example/docker-editor','description':'Docker image for Markdown editor','stargazers_count':10},
+                    {'html_url':'https://github.com/example/docker-plugin','description':'Docker Markdown plugin','stargazers_count':2000}]
+        async def enrich_repository(self,row):
+            self.enriched.append(row['html_url'])
+            return {**row,'commit':'a'*40,'file_tree':['README.md'],'key_files':{'README.md':row['description']}}
+    client=GitHub()
+    await retrieve_sources(Requirement(prompt='独立部署 Markdown 编辑器',acceptance=[],delivery_policy={'preference':'SELF_HOSTED'}),
+        github_client=client,enrichment_limit=1)
+    assert client.enriched==['https://github.com/example/docker-editor']

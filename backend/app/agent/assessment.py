@@ -35,7 +35,10 @@ def relevance(candidate, requirement):
     for local, english in [('编辑器','editor'),('笔记','note'),('聊天','chat'),('任务','task'),('文件','file'),('博客','blog'),('搜索','search')]:
         if local in prompt:
             terms.add(english)
-    return sum(term in text for term in terms)
+    business = sum(term in text for term in terms)
+    deployment_hint = (requirement.delivery_policy.preference == 'SELF_HOSTED'
+                       and bool(re.search(r'\bdocker\b|\bcompose\b', text)))
+    return business * 2 + int(deployment_hint)
 
 
 def candidate_evidence(candidate):
