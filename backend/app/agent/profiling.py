@@ -30,7 +30,7 @@ from fallback.classifier.package_manager_detector import detect_package_manager
 from fallback.classifier.risk_detector import detect_all_risks
 
 
-PROFILER_VERSION = "profile-v1"
+PROFILER_VERSION = "profile-v2"
 
 
 def _canonical_url(value: str) -> str:
@@ -200,6 +200,16 @@ def profile_repository(
         digest=stage_input_hash(candidate),
         access="PRIVATE",
     )
+    project_type = framework['detected_project_type_by_rule']
+    root_docker = key_files.get('Dockerfile', '')
+    if (project_type == 'mcp' and re.search(r'^\s*EXPOSE\s+\d+', root_docker, re.M)
+            and re.search(r'^\s*(?:CMD|ENTRYPOINT)\s+.*["\']node["\']', root_docker, re.M)):
+        for path in file_tree:
+            parent = PurePosixPath(path).parent.as_posix()
+            if (PurePosixPath(path).name == 'index.html' and parent != '.' and not _unsafe_path(path)
+                    and re.search(r'^\s*COPY\b[^\n]*' + re.escape(parent) + r'/(?:dist|build)\b', root_docker, re.M)):
+                project_type = 'fullstack'
+                break
     return RepositoryProfile(
         deployment_assets=discover_deployment_assets(candidate),
         repo_url=_canonical_url(candidate.repo_url),
@@ -210,7 +220,7 @@ def profile_repository(
             else [framework["detected_language"]]
         ),
         frameworks=framework["detected_frameworks"],
-        project_type=framework["detected_project_type_by_rule"],
+        project_type=project_type,
         dependency_files=package["dependency_files"],
         lock_files=package["lock_files"],
         package_manager=(

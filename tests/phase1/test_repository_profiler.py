@@ -132,3 +132,27 @@ def test_profiler_recognizes_explicit_wtfpl_distribution_permission():
     assert profile_repository(candidate,requirement('Markdown editor')).license_status=='ALLOWED'
     candidate.key_files['LICENSE']='Unspecified license; ask the author'
     assert profile_repository(candidate,requirement('Markdown editor')).license_status=='UNKNOWN'
+
+
+@pytest.mark.parametrize('packaged_web', [True, False])
+def test_optional_mcp_does_not_replace_packaged_web_application_type(packaged_web):
+    docker = 'FROM node:22-slim\nCOPY apps/server ./apps/server\n'
+    if packaged_web:
+        docker += 'COPY --from=build /app/artifacts/web ./apps/web/dist\n'
+    docker += 'EXPOSE 39120\nCMD ["node","apps/server/dist/main.js"]\n'
+    candidate = retrieval_candidate(file_tree=['Dockerfile','apps/server/src/main.ts','apps/web/index.html','apps/web/package.json'],
+        key_files={'Dockerfile':docker,'apps/web/index.html':'<div id="root"></div>','apps/web/package.json':'{"name":"web"}',
+                   'README.md':'A web workbench with an optional MCP server and tools.'})
+    p = profile_repository(candidate, requirement('Markdown编辑保存'))
+    assert 'MCP' in p.frameworks
+    assert p.project_type == ('fullstack' if packaged_web else 'mcp')
+
+
+def test_updated_profiler_does_not_load_old_mcp_classification(tmp_path):
+    c = retrieval_candidate(file_tree=['package.json'], key_files={'package.json':'{}'})
+    p = profile_repository(c, requirement('editor'))
+    cache = ProfileCache(tmp_path)
+    old = cache._path(p.repo_url, p.commit, 'profile-v1')
+    old.write_text(p.model_dump_json())
+    assert cache.load(p.repo_url, p.commit, PROFILER_VERSION) is None
+    assert old.exists()
