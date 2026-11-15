@@ -1607,3 +1607,37 @@ async def test_browser_plan_receives_late_entry_controls_before_vendor_noise(new
     execution=JobExecution(jid,'worker',generation,session_factory=session_factory,model_client=Model())
     checks=await execution.compile_checks(Requirement(prompt='edit',acceptance=[{'id':'edit','action':'edit','expected':'rendered'}]),['index.html','assets/vendor.js'])
     assert checks[0].actions[0]['selector']=='#real-editor'
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('private_data',[False,True])
+async def test_live_validation_anonymous_grant_matches_frozen_core_and_stops_after_test(new_job,session_factory,monkeypatch,private_data):
+    from types import SimpleNamespace
+    from app.jobs.execution import JobExecution
+    from app.apps.models import Instance
+    from app.runtime.models import ResourceRecord
+    from app.core.types import AppManifest,ServiceSpec,Requirement
+    from app.capabilities.identity import candidate_context
+    jid,aid,owner,generation=new_job
+    iid='12345678-1234-1234-1234-123456789abc'
+    with session_factory() as s:
+        s.add(Instance(id=iid,app_id=aid,owner_id=owner,kind='PRODUCTION',status='PENDING'));s.commit()
+    class Configuration:
+        def bundle(self,*args):return {}
+    execution=JobExecution(jid,'worker',generation,session_factory=session_factory)
+    execution.candidates=SimpleNamespace(configuration=Configuration())
+    async def deploy(**kwargs):
+        with session_factory() as s:
+            grant=s.scalar(select(ResourceRecord).where(ResourceRecord.type=='LIVE_VALIDATION',ResourceRecord.job_id==jid))
+            assert grant.metadata_json['anonymous_allowed'] is (not private_data)
+            context=candidate_context(s,s.get(Instance,iid),None)
+            assert (context is not None) is (not private_data)
+            if context:assert context.job_id==jid and context.payer_id==owner
+        return {'test':'completed'}
+    monkeypatch.setattr('app.runtime.linux.deploy_linux',deploy)
+    req=Requirement(prompt='edit',acceptance=[{'id':'edit','action':'edit','expected':'visible','private_data':private_data}])
+    await execution.deploy(target=SimpleNamespace(id='controlled',kind='LINUX',domain_suffix='apps.test',capacity={'gateway_image':'gateway@sha256:'+'a'*64}),
+        instance_id=iid,version_id='test-version',operation_id='controlled-release',manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='web@sha256:'+'a'*64,port=80)]),requirement=req)
+    with session_factory() as s:
+        grant=s.scalar(select(ResourceRecord).where(ResourceRecord.type=='LIVE_VALIDATION',ResourceRecord.job_id==jid))
+        assert grant.state=='STOPPED' and candidate_context(s,s.get(Instance,iid),None) is None

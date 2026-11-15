@@ -1561,7 +1561,7 @@ class JobExecution:
                     "worker_id": self.worker_id,
                     "generation": self.generation,
                     "reservation_operation_id": parent.operation_id,
-                    "anonymous_allowed": False,
+                    "anonymous_allowed": not any(item.private_data for item in kwargs['requirement'].core_acceptance),
                 },
             )
             session.add(grant)
