@@ -85,3 +85,28 @@ def test_unverified_comment_does_not_invalidate_supported_capability():
     result=validate_assessment(value,req,profile('notes'),{'README.md':'Create notes'})
     assert result.capabilities[0].status=='SUPPORTED'
     assert result.capabilities[1].status=='UNKNOWN'
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('foreign_commit', [False, True])
+async def test_invalid_missing_claim_keeps_supported_editor_and_valid_b_route(foreign_commit):
+    from app.agent.assessment import assess_candidates
+    from app.core.types import ModelTurn
+    p = profile('notes')
+    req = Requirement(prompt='private editor', acceptance=[{'id':'edit','action':'edit','expected':'preview'}, {'id':'private','action':'private access','expected':'owner only','private_data':True}])
+    candidate = RetrievalCandidate(repo_url=p.repo_url,commit=p.commit,key_files={'README.md':'Edit Markdown with live preview. Reuse the existing editor.'})
+    class Model:
+        async def complete(self,*args):
+            return ModelTurn(assistant_message={'content':json.dumps([{'repo_url':p.repo_url,'commit':'b'*40 if foreign_commit else p.commit,'requirement_revision':1,
+                'capabilities':[{'acceptance_id':'edit','status':'SUPPORTED','evidence_refs':['README.md'],'quote':'Edit Markdown with live preview.','reason':'documented editor'},
+                    {'acceptance_id':'private','status':'MISSING','quote':'','evidence_refs':[],'reason':'not described'}],
+                'route_verdicts':{'B':{'status':'ELIGIBLE','reason':'reuse editor','evidence_refs':['README.md']}}}])})
+    values=await assess_candidates(req,[candidate],[p],Model())
+    if foreign_commit:
+        assert all(c.status == 'UNKNOWN' for c in values[0].capabilities)
+        assert values[0].route_verdicts == {}
+        return
+    assert values[0].capabilities[0].status=='SUPPORTED'
+    assert values[0].capabilities[1].status=='UNKNOWN'
+    assert values[0].route_verdicts['B'].status=='ELIGIBLE'
+    assert any('private' in issue for issue in values[0].validation_issues)

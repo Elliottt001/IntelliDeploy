@@ -5,27 +5,62 @@ from pydantic import TypeAdapter
 from app.agent.contracts import CandidateAssessment, CapabilityEvidence
 
 
+def _validate_capability(capability, evidence):
+    if capability.status == 'UNKNOWN':
+        capability.evidence_refs = [ref for ref in capability.evidence_refs if ref in evidence]
+        if capability.quote and not any(capability.quote in evidence[ref] for ref in capability.evidence_refs):
+            capability.quote = ''
+        return capability
+    if not capability.evidence_refs or not capability.quote.strip():
+        raise ValueError('capability lacks evidence')
+    if any(ref not in evidence for ref in capability.evidence_refs):
+        raise ValueError('unknown capability evidence reference')
+    if not any(capability.quote in evidence[ref] for ref in capability.evidence_refs):
+        raise ValueError('capability quote is not in evidence')
+    return capability
+
+
 def validate_assessment(value, requirement, profile, evidence):
     if (value.repo_url, value.commit, value.requirement_revision) != (profile.repo_url, profile.commit, requirement.revision):
         raise ValueError('assessment binding differs')
     if sorted(c.acceptance_id for c in value.capabilities) != sorted(a.id for a in requirement.acceptance):
         raise ValueError('assessment acceptance set differs')
     for capability in value.capabilities:
-        if capability.status == 'UNKNOWN':
-            capability.evidence_refs=[ref for ref in capability.evidence_refs if ref in evidence]
-            if capability.quote and not any(capability.quote in evidence[ref] for ref in capability.evidence_refs):
-                capability.quote=''
-            continue
-        if capability.status != 'UNKNOWN' and (not capability.evidence_refs or not capability.quote.strip()):
-            raise ValueError('capability lacks evidence')
-        if any(ref not in evidence for ref in capability.evidence_refs):
-            raise ValueError('unknown capability evidence reference')
-        if capability.quote and not any(capability.quote in evidence[ref] for ref in capability.evidence_refs):
-            raise ValueError('capability quote is not in evidence')
+        _validate_capability(capability, evidence)
     for verdict in value.route_verdicts.values():
         if any(ref not in evidence for ref in verdict.evidence_refs):
             raise ValueError('route verdict lacks evidence')
     return value
+
+
+def _retain_valid_evidence(value, previous, requirement, profile, evidence, error):
+    if ((value.repo_url, value.commit, value.requirement_revision) != (profile.repo_url, profile.commit, requirement.revision)
+            or sorted(c.acceptance_id for c in value.capabilities) != sorted(a.id for a in requirement.acceptance)):
+        previous.validation_issues = [str(error)]
+        return previous
+    retained = value.model_copy(deep=True)
+    old = {c.acceptance_id: c for c in previous.capabilities}
+    issues = list(retained.validation_issues)
+    capabilities = []
+    for capability in retained.capabilities:
+        try:
+            capabilities.append(_validate_capability(capability, evidence))
+        except ValueError as exc:
+            issues.append(capability.acceptance_id + ': ' + str(exc))
+            prior = old.get(capability.acceptance_id)
+            try:
+                if prior is None:
+                    raise ValueError('no prior evidence')
+                capability = _validate_capability(prior.model_copy(deep=True), evidence)
+            except ValueError:
+                capability = CapabilityEvidence(acceptance_id=capability.acceptance_id, status='UNKNOWN',
+                    reason='claim not verified: ' + str(exc))
+            capabilities.append(capability)
+    retained.capabilities = capabilities
+    retained.route_verdicts = {key: verdict for key, verdict in retained.route_verdicts.items()
+        if all(ref in evidence for ref in verdict.evidence_refs)}
+    retained.validation_issues = list(dict.fromkeys(issues))
+    return retained
 
 
 def relevance(candidate, requirement):
@@ -94,7 +129,8 @@ async def assess_candidates(requirement, candidates, profiles, model=None):
                     valid[v.repo_url]=validate_assessment(v,requirement,by_url[v.repo_url],candidate_evidence(sources[v.repo_url]))
                 except ValueError as exc:
                     errors.append(v.repo_url+': '+str(exc))
-                    valid[v.repo_url].validation_issues=[str(exc)]
+                    valid[v.repo_url] = _retain_valid_evidence(v, valid[v.repo_url], requirement,
+                        by_url[v.repo_url], candidate_evidence(sources[v.repo_url]), exc)
             result=[valid[c.repo_url] for c in selected]
             if not errors:
                 return result
