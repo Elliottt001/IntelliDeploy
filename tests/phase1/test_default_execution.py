@@ -1704,3 +1704,23 @@ async def test_startup_readiness_ignores_scripts_outside_entry_boundary(new_job,
     execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
     checks = await execution.compile_checks(Requirement(prompt='edit', acceptance=[{'id': 'edit', 'action': 'edit', 'expected': 'retained'}]), ['index.html'])
     assert checks[0].actions == actions
+
+
+@pytest.mark.asyncio
+async def test_source_readiness_does_not_precede_api_only_checks(new_job, session_factory, tmp_path, monkeypatch):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    jid, _, _, generation = new_job
+    monkeypatch.setattr(settings, 'AGENT_WORKSPACE_ROOT', str(tmp_path))
+    root = tmp_path / jid
+    root.mkdir()
+    (root / 'index.html').write_text('<script src="script.js"></script>')
+    (root / 'script.js').write_text("document.documentElement.dataset.appReady = 'true'")
+    actions = [{'type': 'request', 'path': '/api/notes', 'expected_status': 200}]
+    class Model:
+        async def complete(self, messages, tools, model):
+            return ModelTurn(assistant_message={'content': json.dumps([{'item_id': 'read', 'actor': 'owner', 'actions': actions, 'expected': 'readable'}])})
+    execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
+    checks = await execution.compile_checks(Requirement(prompt='read', acceptance=[{'id': 'read', 'action': 'read', 'expected': 'readable'}]), ['index.html'])
+    assert checks[0].actions == actions

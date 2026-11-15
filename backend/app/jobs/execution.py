@@ -1510,8 +1510,14 @@ class JobExecution:
         if source_ready:
             ready = {'type': 'expect_count', 'selector': 'html[data-app-ready="true"]', 'count': 1}
             for check in checks:
+                dom_index = next((i for i, action in enumerate(check.actions)
+                    if action.get('type') in {'fill', 'click', 'expect_text', 'expect_count'}), None)
+                if dom_index is None:
+                    continue
+                navigation_index = next((i for i, action in enumerate(check.actions)
+                    if action.get('type') in {'goto', 'reload'}), len(check.actions))
                 actions = []
-                if check.actions[0].get('type') not in {'goto', 'reload'}:
+                if dom_index < navigation_index:
                     actions.append(dict(ready))
                 for action in check.actions:
                     actions.append(action)
