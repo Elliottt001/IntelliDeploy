@@ -1,6 +1,7 @@
 """Adapt supported official deployment material without regenerating business code."""
 import re
 import shlex
+import hashlib
 from pathlib import Path
 import yaml
 from app.config import settings
@@ -121,6 +122,25 @@ async def execute_official_deployment(execution, plan):
         manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='web:pending-build',port=profile.ports[0])],
             builds=[BuildSpec(service='web',context='.',dockerfile='Dockerfile')])
     await execution.runner.upload(execution.job_id,workspace,execution.generation)
+    from app.runtime.manifest import digest_pinned, manifest_hash
+    built_services = {build.service for build in manifest.builds}
+    images = [ServiceSpec(name=s.name, image=s.image) for s in manifest.services
+              if s.name not in built_services and not digest_pinned(s.image)]
+    if images:
+        resolution = AppManifest(web_service=images[0].name, services=images)
+        operation = 'official-images-' + hashlib.sha256(
+            (execution.job_id + manifest_hash(resolution)).encode()).hexdigest()[:32]
+        execution.admit_resource('build.millis', 600000)
+        result = await execution.runner.build(execution.job_id, operation, resolution, execution.generation)
+        execution.job_check()
+        execution.record_resource('build:' + operation, 'build.millis', result.get('duration_ms'))
+        resolved = AppManifest.model_validate(result['manifest'])
+        pinned = {s.name: s.image for s in resolved.services}
+        if set(pinned) != {s.name for s in images} or not all(digest_pinned(image) for image in pinned.values()):
+            raise OfficialDeploymentUnsupported('official image resolution did not return bound immutable images')
+        for service in manifest.services:
+            if service.name in pinned:
+                service.image = pinned[service.name]
     execution.save(workspace_uploaded=True,generation_manifest=manifest.model_dump(mode='json'),
         implementation_attempt=execution.attempt_index,official_deployment=plan.model_dump(mode='json'))
     files=await execution.runner.snapshot(execution.job_id,workspace,execution.generation)

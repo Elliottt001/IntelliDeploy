@@ -1493,3 +1493,50 @@ async def test_repair_reopens_implementation_after_a_submitted_candidate(new_job
         attempt_index=1,repair_evidence=[{'message':'Dockerfile missing COPY'}])
     assert result.manifest.web_service=='web'
     assert 'COPY server' in (remote/'Dockerfile').read_text()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["IMAGE", "COMPOSE"])
+async def test_official_image_is_pinned_before_candidate_review(new_job, session_factory, tmp_path, monkeypatch, kind):
+    from app.config import settings
+    from app.jobs.execution import JobExecution
+    from app.runtime.official_deployment import execute_official_deployment
+    from app.agent.contracts import DeploymentPlan
+    from app.core.types import Requirement, RoutePlan
+    from app.agent.review import review_deterministic
+    from test_candidate_ranking import profile
+    from types import SimpleNamespace
+    from app.runtime.build import build_release
+
+    job_id, _, _, generation=new_job
+    monkeypatch.setattr(settings,'AGENT_WORKSPACE_ROOT',str(tmp_path/'workspaces'))
+    p=profile('editor');p.ports=[8080]
+    class Resolver:
+        async def resolve(self,image):
+            assert image=='upstream/editor:1'
+            return 'sha256:'+'a'*64
+        async def build(self,argv):
+            pytest.fail('prebuilt official image must not build source')
+    class Runner:
+        async def upload(self,*args):pass
+        async def snapshot(self,*args):return []
+        async def build(self,job,attempt,manifest,generation):
+            result=await build_release(tmp_path,manifest,attempt,build_executor=Resolver(),registry='registry.test')
+            return {'manifest':result.model_dump(mode='json'),'duration_ms':1}
+    execution=JobExecution(job_id,'worker',generation,session_factory=session_factory,runner=Runner())
+    execution.attempt_index=0
+    monkeypatch.setattr(execution,'algorithm_checkpoint',lambda:SimpleNamespace(profiles=[p]))
+    from pathlib import Path
+    location='upstream/editor:1'
+    if kind=='COMPOSE':
+        root=Path(settings.AGENT_WORKSPACE_ROOT)/job_id;root.mkdir(parents=True)
+        location='compose.yml'
+        (root/location).write_text('services:\n  web:\n    image: upstream/editor:1\n    ports: ["8080:8080"]\n    volumes: ["notes:/data"]\nvolumes:\n  notes: {}')
+    plan=DeploymentPlan(kind=kind,source_ref=p.repo_url+'@'+p.commit+':README.md',digest='b'*64,location=location)
+    candidate=await execute_official_deployment(execution,plan)
+    findings=review_deterministic('official',candidate,Requirement(prompt='editor',acceptance=[]),
+        RoutePlan(route='DEPLOY_EXISTING',steps=['deploy'],reason='official')).findings
+    assert not [f for f in findings if f.id=='manifest:unpinned-image']
+    assert candidate.manifest.services[0].image=='upstream/editor:1@sha256:'+'a'*64
+    if kind=='COMPOSE':
+        assert candidate.manifest.services[0].volumes=={'notes':'/data'}
