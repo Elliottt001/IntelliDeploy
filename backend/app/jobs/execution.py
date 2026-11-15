@@ -1500,13 +1500,17 @@ class JobExecution:
                 text = raw[:max(0, limit - len(inventory))] + inventory[:limit]
                 remaining -= len(text)
                 evidence.append(str(path.relative_to(workspace)) + "\n" + text)
+        normalizations = []
         checks = await compile_browser_checks(
             requirement,
             evidence,
             self.model(
                 f"checks:{getattr(self, 'attempt_index', 0)}:r{requirement.revision}"
             ),
+            normalization_audit=normalizations,
         )
+        if normalizations:
+            self.save(browser_check_normalizations=normalizations)
         if source_ready:
             ready = {'type': 'expect_count', 'selector': 'html[data-app-ready="true"]', 'count': 1}
             for check in checks:

@@ -328,7 +328,7 @@ async def test_check_plan_corrects_placeholder_as_value_before_browser_execution
     import json
     from app.core.types import ModelTurn
     from app.runtime.check_plan import compile_browser_checks
-    requirement = Requirement(prompt='edit', acceptance=[AcceptanceItem(id='edit', action='edit', expected='preview')])
+    requirement = Requirement(prompt='edit', acceptance=[AcceptanceItem(id='edit', action='edit', expected='preview', private_data=True)])
     initial = [{'type': 'expect_text', 'selector': '#editor', 'text': 'Type Markdown here...'}]
     business = [{'type': 'fill', 'selector': '#editor', 'value': '# Hello'},
                 {'type': 'expect_text', 'selector': '#preview h1', 'text': 'Hello'}]
@@ -339,7 +339,7 @@ async def test_check_plan_corrects_placeholder_as_value_before_browser_execution
             if self.calls == 2:
                 assert 'placeholder' in json.loads(messages[1]['content'])['feedback']
             actions = initial + business if self.calls == 1 else [{'type': 'expect_count', 'selector': '#editor', 'count': 1}] + business
-            return ModelTurn(assistant_message={'content': json.dumps([{'item_id': 'edit', 'actor': 'anonymous', 'actions': actions, 'expected': 'preview'}])})
+            return ModelTurn(assistant_message={'content': json.dumps([{'item_id': 'edit', 'actor': 'owner', 'actions': actions, 'expected': 'preview'}])})
     model = Model()
     source = ['index.html\nActual HTML controls and IDs: ' + json.dumps([{'tag': 'textarea', 'id': 'editor', 'placeholder': 'Type Markdown here...'}])]
     checks = await compile_browser_checks(requirement, source, model)
@@ -370,3 +370,59 @@ def test_browser_action_schema_matches_nonempty_text_runtime_contract():
     with pytest.raises(ValidationError):
         BrowserCheck(item_id='edit', actor='anonymous', expected='edit', actions=[{'type': 'expect_text', 'selector': '#editor', 'text': ''}])
     assert BrowserCheck(item_id='edit', actor='anonymous', expected='edit', actions=[{'type': 'fill', 'selector': '#editor', 'value': ''}]).actions[0]['value'] == ''
+
+
+@pytest.mark.asyncio
+async def test_initial_anonymous_control_check_executes_editing_instead_of_invented_blank():
+    import json
+    from app.core.types import ModelTurn
+    from app.runtime.check_plan import compile_browser_checks
+    from app.runtime.validation import execute_browser_check
+    from playwright.async_api import async_playwright
+    req = Requirement(prompt='anonymous editing', acceptance=[AcceptanceItem(id='open', action='open editor', expected='anonymous editing'), AcceptanceItem(id='edit', action='edit', expected='input visible')])
+    raw = [{'item_id': 'open', 'actor': 'anonymous', 'expected': 'anonymous editing', 'actions': [{'type': 'expect_text', 'selector': '#editor', 'text': ''}]},
+           {'item_id': 'edit', 'actor': 'anonymous', 'expected': 'input visible', 'actions': [{'type': 'fill', 'selector': '#editor', 'value': '# Actual sample'}, {'type': 'expect_text', 'selector': '#editor', 'text': 'Actual sample'}]}]
+    class Model:
+        calls = 0
+        async def complete(self, messages, tools, model):
+            self.calls += 1
+            return ModelTurn(assistant_message={'content': json.dumps(raw)})
+    model = Model()
+    audit = []
+    source = ['Actual HTML controls and IDs: [{"tag":"textarea","id":"editor","placeholder":"hint"}]']
+    checks = await compile_browser_checks(req, source, model, normalization_audit=audit)
+    assert model.calls == 1 and audit[0]['item_id'] == 'open'
+    assert checks[1].actions == raw[1]['actions']
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        context = await browser.new_context()
+        page = await context.new_page()
+        page.set_default_timeout(300)
+        try:
+            await page.set_content('<textarea id="editor">welcome</textarea>')
+            await execute_browser_check(page, context, 'http://localhost/', checks[0])
+            assert await page.locator('#editor').input_value() == '# Actual sample'
+            await page.set_content('<textarea id="editor" readonly>welcome</textarea>')
+            with pytest.raises(Exception):
+                await execute_browser_check(page, context, 'http://localhost/', checks[0])
+        finally:
+            await context.close()
+            await browser.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('private,expected', [(True, 'anonymous editing'), (False, 'initially blank'), (False, 'default input value')])
+async def test_initial_control_normalization_keeps_private_and_explicit_value_constraints(private, expected):
+    import json
+    from app.core.types import ModelTurn
+    from app.runtime.check_plan import compile_browser_checks, CheckPlanInvalid
+    req = Requirement(prompt='editor', acceptance=[AcceptanceItem(id='open', action='open editor', expected=expected, private_data=private), AcceptanceItem(id='edit', action='edit', expected='input visible')])
+    raw = [{'item_id': 'open', 'actor': 'anonymous', 'expected': expected, 'actions': [{'type': 'expect_text', 'selector': '#editor', 'text': ''}]},
+           {'item_id': 'edit', 'actor': 'anonymous', 'expected': 'input visible', 'actions': [{'type': 'fill', 'selector': '#editor', 'value': '# Actual sample'}, {'type': 'expect_text', 'selector': '#editor', 'text': 'Actual sample'}]}]
+    class Model:
+        async def complete(self, messages, tools, model):
+            return ModelTurn(assistant_message={'content': json.dumps(raw)})
+    audit = []
+    with pytest.raises(CheckPlanInvalid):
+        await compile_browser_checks(req, ['Actual HTML controls and IDs: [{"tag":"textarea","id":"editor","placeholder":"hint"}]'], Model(), normalization_audit=audit)
+    assert audit == []

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
+from copy import deepcopy
 from pydantic import TypeAdapter
 from typing import Any
 
@@ -34,6 +36,51 @@ def _source_placeholders(source_tree):
                 placeholders['#' + control['id']] = control['placeholder']
             remaining = remaining[end:].lstrip().removeprefix(',').lstrip()
     return placeholders
+
+
+def _normalize_initial_control_checks(requirement, raw, placeholders, audit):
+    if (not isinstance(raw, list) or any(not isinstance(check, dict) or not isinstance(check.get('actions'), list)
+            or any(not isinstance(action, dict) for action in check['actions']) for check in raw)
+            or any(item.private_data for item in requirement.core_acceptance)):
+        return raw
+    protected = r'初始|默认|预填|提示|空白|清空|为空|空值|placeholder|initial|default|prefill|empty|blank'
+    if re.search(protected, requirement.prompt, re.I):
+        return raw
+    items = {item.id: item for item in requirement.core_acceptance}
+    samples = {}
+    for check in raw:
+        if check.get('actor') != 'anonymous':
+            continue
+        for action in check['actions']:
+            if action.get('type') == 'fill' and isinstance(action.get('value'), str) and action['value'].strip():
+                samples.setdefault(action.get('selector'), action)
+    normalized = deepcopy(raw)
+    for check in normalized:
+        item = items.get(check.get('item_id'))
+        facts = ' '.join(fact.quote for fact in requirement.facts if item and item.id in fact.acceptance_ids)
+        if (item is None or check.get('actor') != 'anonymous'
+                or re.search(protected, item.action + item.expected + facts, re.I)):
+            continue
+        actions = []
+        filled = set()
+        for action in check['actions']:
+            selector = action.get('selector')
+            if action.get('type') in {'goto', 'reload'}:
+                filled.clear()
+            if (action.get('type') == 'expect_text' and selector in placeholders and selector in samples
+                    and selector not in filled and action.get('text') in {'', placeholders[selector]}):
+                replacement = [deepcopy(samples[selector]), {'type': 'expect_text', 'selector': selector,
+                    'text': samples[selector]['value']}]
+                audit.append({'item_id': item.id, 'actor': check['actor'], 'before': action,
+                    'after': deepcopy(replacement), 'reason': 'verify actual anonymous editing, not an unrequested initial value'})
+                actions.extend(replacement)
+                filled.add(selector)
+            else:
+                actions.append(action)
+                if action.get('type') == 'fill':
+                    filled.add(selector)
+        check['actions'] = actions
+    return normalized
 
 
 def _validate_plan(requirement: Requirement, raw_checks: Any, placeholders=None) -> list[BrowserCheck]:
@@ -131,6 +178,7 @@ async def compile_browser_checks(
     requirement: Requirement,
     source_tree: list[str],
     model_client,
+    *, normalization_audit=None,
 ) -> list[BrowserCheck]:
     requirement = requirement.for_core_validation()
     feedback = None
@@ -139,6 +187,8 @@ async def compile_browser_checks(
     for _ in range(2):
         try:
             raw = await _model_checks(model_client, requirement, source_tree, feedback)
+            raw = _normalize_initial_control_checks(requirement, raw, _source_placeholders(source_tree),
+                normalization_audit if normalization_audit is not None else [])
             checks = _validate_plan(requirement, raw, _source_placeholders(source_tree))
             if selector_plan is not None:
                 for old, new in zip(selector_plan, checks, strict=True):

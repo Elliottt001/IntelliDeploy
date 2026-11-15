@@ -1724,3 +1724,28 @@ async def test_source_readiness_does_not_precede_api_only_checks(new_job, sessio
     execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
     checks = await execution.compile_checks(Requirement(prompt='read', acceptance=[{'id': 'read', 'action': 'read', 'expected': 'readable'}]), ['index.html'])
     assert checks[0].actions == actions
+
+
+@pytest.mark.asyncio
+async def test_anonymous_control_compilation_persists_original_and_executed_check_audit(new_job, session_factory, tmp_path, monkeypatch):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    from app.jobs.models import Job
+    jid, _, _, generation = new_job
+    monkeypatch.setattr(settings, 'AGENT_WORKSPACE_ROOT', str(tmp_path))
+    root = tmp_path / jid
+    root.mkdir()
+    (root / 'index.html').write_text('<textarea id="editor" placeholder="hint"></textarea>')
+    raw = [{'item_id': 'open', 'actor': 'anonymous', 'expected': 'editable', 'actions': [{'type': 'expect_text', 'selector': '#editor', 'text': ''}]},
+           {'item_id': 'edit', 'actor': 'anonymous', 'expected': 'editable', 'actions': [{'type': 'fill', 'selector': '#editor', 'value': 'sample'}, {'type': 'expect_text', 'selector': '#editor', 'text': 'sample'}]}]
+    class Model:
+        async def complete(self, messages, tools, model):
+            return ModelTurn(assistant_message={'content': json.dumps(raw)})
+    execution = JobExecution(jid, 'worker', generation, session_factory=session_factory, model_client=Model())
+    checks = await execution.compile_checks(Requirement(prompt='anonymous editing', acceptance=[{'id': 'open', 'action': 'open editor', 'expected': 'editable'}, {'id': 'edit', 'action': 'edit', 'expected': 'editable'}]), ['index.html'])
+    with session_factory() as session:
+        audit = session.get(Job, jid).checkpoint['browser_check_normalizations']
+    assert audit[0]['before']['text'] == ''
+    assert audit[0]['after'] == checks[0].actions
+    assert checks[1].actions == raw[1]['actions']
