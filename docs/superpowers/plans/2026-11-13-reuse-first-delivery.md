@@ -315,3 +315,13 @@ Task 1–7 已实现并提交：61b51f9、2f44160、ef9ad8a、545dbb9、968432e�
 实际验收接线补充：96cb58a修正“不要求保存”不等于“禁止保存”；be2e24c优先根目录部署文件并允许真实匿名操作处理模型误判的用户操作前置；3c9bdec让有业务证据且无已确认核心缺失的官方候选先做实际验证来核对UNKNOWN访问条件。选择候选不标成功，全部CORE实际检查仍须通过。
 
 最终官方服务交付验收：713d0041-7baa-4516-b61f-0f3339aff719普通API、Baseline、无强制路线，在72.685秒SUCCEEDED；doocs/md官方https://md.doocs.org/三项CORE真实浏览器PASS，外观/可选同步差异不挡交付。满足“至少一个实际选中来源完成官方链接交付”。19候选assistant audit不冒称人类review；受支持官方部署、Compose持久性、B/C完整交付、成功配对仍保持未勾选/NOT_RUN。旧be2e24c Worker抢到部分试跑，JSON已标actual_snapshot_commit，最终成功由单一2a54fff Worker完成。
+
+## 2026-11-15 剩余执行记录
+
+Task 1–8现有实现保留，不重复重做。Task 5 GREEN已通过且真实官方Compose实际构建，存储写入与重启未验证，因此原复合验收勾选继续留空。Task 8普通官方链接保留历史SUCCEEDED；匿名实例候选CORE通过但最终发布未通过；B/C、用户本人保存与访问、无合适来源真实流程继续待验收。19候选assistant audit表已准备，未取得逐项人类判断，不能勾成人工完成。
+
+详见[本次真实验收](../../algorithm/reuse-first-delivery-acceptance-2026-11-15.md)。
+
+- [x] 2026-11-15：普通API自动选Source并沿官方Compose真实交付独立实例，72a456b2/acfbad9，84.998秒SUCCEEDED、三项最终CORE PASS。
+- [x] 受控实例API STOP→START，原URL恢复；运行参考价格与实际费用UNKNOWN分别保存。
+- [ ] 原句保存且仅本人访问、实际服务器卷写入重启、B/C与完整分类验收仍需继续，不能把匿名当次或浏览器本地保存替代这些条件。
