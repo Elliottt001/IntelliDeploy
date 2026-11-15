@@ -49,3 +49,14 @@ Files: existing page features/screens, source extractors and E2E tests only as f
 - [x] Perform READ ONLY checks of current dev PUBLIC posts and app details via controlled local app/database dependency; no auth bypass in product code and do not publish data externally. Record exact runtime vs snapshot nature.
 - [x] Update docs/superpowers/handoffs/2026-11-13-mobile-frontend-current-design-differences.md with current facts; new handoff references per-state audit and test logs.
 - [x] Independent spec+quality task reviews then whole-diff review; fix important findings and verify. Implementation review complete; subsequent local integration is explicitly authorized on 2026-11-15.
+
+## User-authorized local integration (2026-11-15)
+
+The user's later request to finish remaining steps and merge into main supersedes the implementation-stage no-commit/no-integration restriction.
+
+- [x] Re-run the full backend suite, source-enabled frontend units/types, API client, Web tests/build/browser checks and the full mobile nonvisual suite.
+- [x] Commit the reviewed implementation as `68a17f5`; preserve the concurrent main documentation commit `a94a185`.
+- [x] Merge locally into main as `22b4938`, then verify identical product hashes, repeat main unit/type/API/backend/mobile checks, component/motion suites and all-platform exports.
+- [x] Update delivery and difference documents with actual results and remaining native/strict-parity limits; preserve the existing worktree and evidence. No push or deployment.
+
+See [main integration report](../handoffs/2026-11-15-mobile-main-integration.md).

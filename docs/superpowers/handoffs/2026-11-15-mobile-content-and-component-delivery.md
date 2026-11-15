@@ -1,6 +1,6 @@
 # 移动端内容接通与组件修复交付
 
-日期：2026-11-15。用户批准的四项界面修改、必要内容API、回归与文档更新已执行；代码位于既有worktree `/Users/bytedance/Projects/my/byte-intelli/.worktrees/intellideploy-mobile-figma`，分支`codex/intellideploy-mobile-figma`，baseline49f4dee。实现阶段未提交或集成；用户随后于2026-11-15明确要求“完成剩下的所有步骤，然后合并入main”，本轮按此授权完成提交与本地集成收尾。最终结果和重新执行的检查见下方集成记录；原验收边界保持。
+日期：2026-11-15。用户批准的四项界面修改、必要内容API、回归与文档更新已执行，并按随后明确授权合入本地 `main`：实现提交 `68a17f5`，合并提交 `22b4938`。原开发baseline为 `49f4dee`，既有 `codex/intellideploy-mobile-figma` worktree及证据保留。未推送远端或发布；下文冻结验证是实现阶段记录，最新集成检查见[main集成记录](2026-11-15-mobile-main-integration.md)。
 
 ## 本轮变化
 
