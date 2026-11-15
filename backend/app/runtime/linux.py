@@ -105,6 +105,14 @@ else:
         port = int(host_port)
         if not 1 <= port <= 65535:
             raise RuntimeError("invalid gateway port mapping")
+        binding = f"127.0.0.1:{port}:{payload['web_port']}"
+        persisted_compose = json.loads(compose_file.read_text())
+        published = persisted_compose['services'][payload['web_service']]
+        if published.get('ports') != [binding]:
+            published['ports'] = [binding]
+            compose_file.write_text(json.dumps(persisted_compose, sort_keys=True))
+            run(['docker', 'compose', '-p', project, '-f', str(compose_file),
+                 'up', '-d', '--no-deps', payload['web_service']])
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         readiness = urllib.request.Request(f"http://127.0.0.1:{port}/", headers={"Host": payload['candidate_domain']})
         for attempt in range(60):

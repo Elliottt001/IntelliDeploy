@@ -376,11 +376,16 @@ def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_pa
             self.send_response(503 if len(calls)<3 else 200);self.end_headers();self.wfile.write(b'ready')
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     bindir=tmp_path/'bin';bindir.mkdir();docker=bindir/'docker'
-    docker.write_text('#!'+sys.executable+'\nimport sys\nif "port" in sys.argv: print("127.0.0.1:'+str(server.server_port)+'")\n');docker.chmod(0o755)
+    command_log = tmp_path / 'docker-commands.jsonl'
+    docker.write_text(f'''#!{sys.executable}
+import sys,json
+with open({str(command_log)!r}, 'a') as output: output.write(json.dumps(sys.argv[1:])+"\\n")
+if "port" in sys.argv: print("127.0.0.1:{server.server_port}")
+''');docker.chmod(0o755)
     caddy=bindir/'caddy';caddy.write_text('#!/bin/sh\nexit 0\n');caddy.chmod(0o755)
     root=tmp_path/'apps';root.mkdir();snippets=tmp_path/'snippets';snippets.mkdir()
     payload={'action':'prepare','deployment_root':str(root),'instance_id':'instance','version_id':'version',
-        'compose':{'services':{'web':{}}},'web_service':'web','web_port':80,'candidate_domain':'candidate.apps.test',
+        'compose':{'services':{'web':{'environment':{'SAMPLE':'kept'},'volumes':['data:/data']}}},'web_service':'web','web_port':80,'candidate_domain':'candidate.apps.test',
         'caddy_config_dir':str(snippets),'caddy_main_config':str(tmp_path/'Caddyfile'),'caddy_reload_mode':'admin','caddy_binary':str(caddy)}
     try:
         r=subprocess.run([sys.executable,'-c',REMOTE_SCRIPT],input=json.dumps(payload),capture_output=True,text=True,
@@ -388,5 +393,13 @@ def test_remote_prepare_waits_for_registered_gateway_before_returning_url(tmp_pa
         assert r.returncode==0,r.stderr
         assert json.loads(r.stdout)['candidate_url']=='https://candidate.apps.test'
         assert calls==['candidate.apps.test']*3
+        saved = json.loads((root/'instances'/'instance'/'versions'/'version'/'compose.json').read_text())
+        assert saved['services']['web']['ports'] == [f'127.0.0.1:{server.server_port}:80']
+        assert saved['services']['web']['environment'] == {'SAMPLE':'kept'}
+        assert saved['services']['web']['volumes'] == ['data:/data']
+        commands = [json.loads(line) for line in command_log.read_text().splitlines()]
+        starts = [command for command in commands if 'up' in command]
+        assert len(starts) == 2
+        assert starts[-1][-4:] == ['up', '-d', '--no-deps', 'web']
     finally:
         server.shutdown();server.server_close();thread.join()
