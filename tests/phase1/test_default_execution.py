@@ -655,6 +655,9 @@ async def test_default_generation_calls_existing_loop_on_a_prepared_scaffold(
 
     class Model(RequirementModel):
         async def complete(self, messages, tools, model):
+            if tools:
+                with session_factory() as session:
+                    assert session.get(Job, job_id).phase == "implementing"
             if tools and hybrid:
                 initial = json.loads(messages[1]["content"])
                 assert initial["gap_plan"]["requirement_revision"] == 1
@@ -713,6 +716,8 @@ async def test_default_generation_calls_existing_loop_on_a_prepared_scaffold(
 
     class FilesRunner:
         async def upload(self, job, root, generation):
+            with session_factory() as session:
+                assert session.get(Job, job).phase == "preparing"
             self.root = tmp_path / "runner"
             self.root.mkdir()
             unpack_source(source_archive(root), self.root)

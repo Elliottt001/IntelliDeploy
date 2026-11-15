@@ -39,6 +39,12 @@ const runningTitles = {
   verifying_live: "正在验证使用入口",
 } as const;
 
+const runtimeStages: Record<string, {kind: JobVisualKind; title: string}> = {
+  preparing: {kind: "implementing", title: "正在准备应用源码"},
+  reviewing: {kind: "implementing", title: "正在检查应用"},
+  starting: {kind: "building", title: "正在启动应用"},
+};
+
 const statusStates: Record<
   Exclude<Job["status"], "RUNNING">,
   Omit<JobVisualState, "detailItems">
@@ -107,11 +113,12 @@ export function getJobVisualState(job: Job | null): JobVisualState {
   }
 
   if (job.status === "RUNNING") {
+    const runtime = runtimeStages[job.phase];
     const knownPhase = job.phase as keyof typeof runningTitles;
     const title = runningTitles[knownPhase];
     return {
-      kind: title ? knownPhase : "working",
-      title: title ?? "正在处理需求",
+      kind: runtime?.kind ?? (title ? knownPhase : "working"),
+      title: runtime?.title ?? title ?? "正在处理需求",
       percentage: null,
       detailItems: [],
       canCompose: false,

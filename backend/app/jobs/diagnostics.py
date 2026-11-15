@@ -63,7 +63,7 @@ def _phase_durations(session, job: Job) -> list[PhaseDuration]:
         totals[phase] += _milliseconds(cursor, event.created_at)
         phase = str((event.public_payload or {}).get("phase") or phase)
         cursor = event.created_at
-    totals[job.phase or phase] += _milliseconds(cursor, job.updated_at)
+    totals[phase] += _milliseconds(cursor, job.updated_at)
     return [
         PhaseDuration(phase=name, duration_ms=duration)
         for name, duration in totals.items()

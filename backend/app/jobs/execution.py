@@ -582,10 +582,7 @@ class JobExecution:
         from app.agent_core.brains.github_retriever import GitHubRepositorySearchClient
         import base64
         selection_started = time.monotonic()
-        with self.sessions() as session:
-            job = self.job(session)
-            job.phase = 'retrieving'
-            session.commit()
+        self.set_phase("retrieving")
         checkpoint = self.algorithm_checkpoint()
         checkpoint.algorithm_version = 'reuse-v1'
         query = await plan_queries(requirement, self.model(f'query:{requirement.revision}')
@@ -669,10 +666,7 @@ class JobExecution:
         from app.agent.retrieval import retrieve_sources
         from app.agent.routing import choose_route
 
-        with self.sessions() as session:
-            job = self.job(session)
-            job.phase = "retrieving"
-            session.commit()
+        self.set_phase("retrieving")
 
         checkpoint = self.algorithm_checkpoint()
         started = time.monotonic()
@@ -864,6 +858,19 @@ class JobExecution:
         # Reserve six calls for independent checks/review; the global cap still fences every request.
         return max(0, min(32, settings.MAX_JOB_MODEL_CALLS - used - 6)) + int(model is not None and model.has_recorded_turn())
 
+    def set_phase(self, phase):
+        from app.jobs.pipeline import _event
+        messages = {"retrieving": "正在查找可复用项目", "preparing": "正在准备应用源码",
+                    "implementing": "正在实现应用", "reviewing": "正在检查应用",
+                    "building": "正在构建应用", "starting": "正在启动应用",
+                    "validating": "正在验证功能", "deploying": "正在发布应用"}
+        with self.sessions() as session:
+            job = self.job(session)
+            if job.phase != phase:
+                job.phase = phase
+                _event(session, job, messages[phase])
+                session.commit()
+
     def prepare_algorithm_inputs(self, requirement, plan, workspace):
         from app.agent.gaps import deterministic_gap_plan
         from app.agent.packaging import plan_packaging, apply_packaging_plan
@@ -942,6 +949,7 @@ class JobExecution:
                 metadata={'remote_uploaded':bool(saved.get('workspace_uploaded'))})
             session.commit()
         if saved.get("workspace_uploaded"):
+            self.set_phase("preparing")
             await self.runner.snapshot(job_id, workspace, self.generation)
             from app.agent.integration import verify_component_workspaces
             verify_component_workspaces(str(workspace), self.algorithm_checkpoint().component_workspaces)
@@ -985,6 +993,7 @@ class JobExecution:
                     plan.route = "COMPOSE_COMPONENTS"
             else:
                 plan = await self.choose_sources(requirement)
+                self.set_phase("preparing")
                 selected = self.algorithm_checkpoint().reuse_decision
                 if selected and selected.delivery_kind == 'HOSTED_INSTANCE' and plan.route != 'GENERATE_APP' and requirement.delivery_policy.preference != 'SELF_HOSTED':
                     self.wait_for_user('已找到可复用主体 '+plan.sources[0].url+'，尚未确认满足需求的官方在线服务。是否部署独立实例？也可以继续搜索官方服务。'
@@ -1006,6 +1015,7 @@ class JobExecution:
                     await __import__("asyncio").to_thread(
                         prepare_sources, str(workspace), plan
                     )
+            self.set_phase("preparing")
             await self.ensure_hosted_dependencies()
             if plan.route == 'DEPLOY_EXISTING' and attempt_index == 0 and not repair_evidence:
                 from app.runtime.official_deployment import plan_official_deployment, execute_official_deployment, can_execute_official_plan
@@ -1128,6 +1138,7 @@ class JobExecution:
                 f"implementation:{attempt_index}:r{requirement.revision}",
                 sum(m.get("role") == "assistant" for m in checkpoint.messages),
             )
+            self.set_phase("implementing")
             output = await run_generation(
                 job_id,
                 checkpoint,
@@ -1772,6 +1783,7 @@ async def build_hosted_dependencies(job_id, worker_id, generation, session_facto
         from app.runtime.validation import validate_application
 
         dependencies = PipelineDependencies(
+            set_phase=execution.set_phase,
             generate_candidate=execution.generate_candidate,
             review_candidate=execution.review_candidate,
             build_candidate=execution.build_candidate,
@@ -1807,7 +1819,7 @@ async def build_default_dependencies(job_id, worker_id, generation, session_fact
         return await execution.candidates.start(*args)
     async def stop(*args,**kwargs):
         return await execution.candidates.stop(*args,**kwargs)
-    return PipelineDependencies(generate_candidate=execution.generate_candidate,review_candidate=execution.review_candidate,
+    return PipelineDependencies(set_phase=execution.set_phase,generate_candidate=execution.generate_candidate,review_candidate=execution.review_candidate,
         compile_checks=execution.compile_checks,build_candidate=execution.build_candidate,start_candidate=start,stop_candidate=stop,
         validate_candidate=validate_application,
         runtime_controller=lambda id:execution.candidates.controller(id),deployer=execution.deploy,migration_runner=execution.migrate),execution

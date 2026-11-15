@@ -601,3 +601,22 @@ def test_pipeline_snapshot_survives_default_production_session_commit(pipeline_c
     assert job.kind == 'ADJUST'
     assert job.checkpoint is not None
     assert requirement.revision == 1
+
+
+@pytest.mark.asyncio
+async def test_pipeline_reports_build_and_validation_before_their_effects(session_factory, pipeline_context):
+    from app.jobs.pipeline import run_pipeline
+    dependencies=pipeline_dependencies(pipeline_context,candidate_results=[True],live_results=[True])
+    phases=[]
+    dependencies.set_phase=lambda phase:phases.append(phase)
+    build, validate = dependencies.build_candidate, dependencies.validate_candidate
+    async def checked_build(*args, **kwargs):
+        assert phases[-1]=='building'
+        return await build(*args,**kwargs)
+    async def checked_validate(*args, **kwargs):
+        assert phases[-1]=='validating'
+        return await validate(*args,**kwargs)
+    dependencies.build_candidate=checked_build
+    dependencies.validate_candidate=checked_validate
+    await run_pipeline(pipeline_context.job_id,session_factory=session_factory,dependencies=dependencies)
+    assert phases==['reviewing','building','starting','validating','deploying']

@@ -471,3 +471,19 @@ def test_requirement_diagnostic_projects_failure_without_private_draft(api_clien
     assert 'draft' not in compilation and 'review_history' not in compilation
     assert 'must-not-leak' not in response.text
     assert api_client.get(path, headers=other_headers).status_code == 404
+
+
+def test_terminal_time_is_attributed_to_last_recorded_active_phase(job_factory, session_factory):
+    from datetime import datetime, timedelta, timezone
+    from app.jobs.models import Job, JobEvent
+    from app.jobs.diagnostics import _phase_durations
+    job=job_factory(status='FAILED')
+    start=datetime(2026,11,15,tzinfo=timezone.utc)
+    with session_factory() as session:
+        row=session.get(Job,job.id)
+        row.created_at=start; row.updated_at=start+timedelta(seconds=10); row.phase='failed'
+        session.add(JobEvent(job_id=job.id,kind='pipeline',public_payload={'phase':'implementing'},created_at=start+timedelta(seconds=2)))
+        session.commit()
+        durations={d.phase:d.duration_ms for d in _phase_durations(session,row)}
+        assert durations['implementing']==8000
+        assert durations.get('failed',0)==0

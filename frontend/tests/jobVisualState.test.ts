@@ -656,3 +656,11 @@ test.each(["web", "ios", "android"])(
     }
   },
 );
+
+test.each([
+  ['preparing', 'implementing', '正在准备应用源码'],
+  ['reviewing', 'implementing', '正在检查应用'],
+  ['starting', 'building', '正在启动应用'],
+])('runtime phase %s keeps a visible business stage', (phase, kind, title) => {
+  expect(getJobVisualState(job('RUNNING', phase))).toMatchObject({kind, title, canCancel:true});
+});

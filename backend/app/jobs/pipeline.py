@@ -132,6 +132,7 @@ async def _default_review_candidate(attempt_id, draft, requirement):
 
 @dataclass
 class PipelineDependencies:
+    set_phase: Callable[[str], Any] = lambda phase: None
     generate_candidate: Callable[..., Awaitable[CandidateDraft]] = _unconfigured_generation
     review_candidate: Callable[..., Awaitable[list]] = _default_review_candidate
     build_candidate: Callable[..., Awaitable[AppManifest]] = _default_build
@@ -228,6 +229,7 @@ async def implement_and_build(
     if not isinstance(draft, CandidateDraft):
         draft = CandidateDraft(**draft)
     draft = replace(draft, requirement_revision=requirement.revision)
+    await _await(dependencies.set_phase("reviewing"))
     checks = draft.browser_checks
     if checks is None:
         checks = await _await(
@@ -263,6 +265,7 @@ async def implement_and_build(
                 f"candidate review found blocking issues: {details}"
             )
     try:
+        await _await(dependencies.set_phase("building"))
         built = await _await(
             dependencies.build_candidate(draft.workspace_id, draft.manifest, attempt_id)
         )
@@ -668,6 +671,7 @@ async def publish_verified_candidate(
 ) -> None:
     if not report.passed:
         raise RepairableCandidateError("core checks did not pass", report)
+    await _await(dependencies.set_phase("deploying"))
     version_id = _create_verified_version(session_factory, job_id, candidate, report)
     try:
         with session_factory() as session:
@@ -837,6 +841,7 @@ async def run_pipeline(
                     candidate = await implement_and_build(
                         job, requirement, attempt_index, repair_evidence, dependencies
                     )
+                await _await(dependencies.set_phase("starting"))
                 runtime = await _await(
                     dependencies.start_candidate(
                         job.id, candidate.attempt_id, candidate.manifest, requirement
@@ -850,6 +855,7 @@ async def run_pipeline(
                         str(Path(settings.ARTIFACTS_ROOT)/'validation'/candidate.attempt_id),job_id=job.id,app_id=job.app_id,
                         metadata={'attempt_id':candidate.attempt_id})
                     session.commit()
+                await _await(dependencies.set_phase("validating"))
                 report = await _await(
                     dependencies.validate_candidate(
                         runtime.base_url,
