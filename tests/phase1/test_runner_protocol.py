@@ -332,3 +332,24 @@ async def test_runner_client_distinguishes_rejected_arguments_from_unavailable_n
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r:httpx.Response(422,json={'detail':{'code':'TOOL_ARGUMENTS_INVALID','message':'relative path required'}})),base_url='https://runner.test') as client:
         with pytest.raises(RunnerToolRejected,match='relative path required'):
             await RunnerClient(client).tool('job',ToolCall(id='call',name='list_files',arguments={'path':'/workspace'}),1)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('name,args',[
+    ('read_file',{'path':'missing.config.js'}),
+    ('apply_patch',{'path':'missing.config.js','old_text':'old','new_text':'new'}),
+    ('read_file',{'path':'assets'}),
+])
+async def test_runner_missing_file_feedback_is_completed_and_replayable(tmp_path,name,args):
+    from app.runner.service import RunnerService,create_app
+    service=RunnerService(tmp_path)
+    headers={'Authorization':'Bearer test-rpc-token','X-Lease-Generation':'1'}
+    path='/v1/jobs/12345678-1234-1234-1234-123456789abc'
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=create_app(service,'test-rpc-token'),raise_app_exceptions=False),base_url='https://runner.test') as c:
+        assert (await c.post(path+'/workspace',content=bundle('assets/readme.txt','text'),headers=headers)).status_code==200
+        call={'id':'missing','name':name,'arguments':args}
+        result=await c.post(path+'/tools',json={'call':call},headers=headers)
+        assert result.status_code==200
+        assert result.json()['result']['ok'] is False
+        assert (await c.get(path+'/tools/missing',headers=headers)).json()['state']=='COMPLETED'
+        assert (await c.post(path+'/tools',json={'call':call},headers=headers)).json()==result.json()

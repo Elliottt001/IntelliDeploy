@@ -143,7 +143,12 @@ def execute_tool(workspace_id: str, call: ToolCall, executor: CommandExecutor | 
                             if path.is_file() and ".tool-results" not in path.parts)
         return ToolResult(call_id=call.id, ok=True, content=content)
     if call.name == "read_file":
-        return ToolResult(call_id=call.id, ok=True, content=_public_output(safe_path(root, args.path).read_text()))
+        path = safe_path(root, args.path)
+        try:
+            content = path.read_text()
+        except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
+            return ToolResult(call_id=call.id, ok=False, content="文件不存在、是目录或不是文本文件；请列出文件并纠正相对路径。")
+        return ToolResult(call_id=call.id, ok=True, content=_public_output(content))
     if call.name == "write_file":
         path = safe_path(root, args.path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -151,7 +156,10 @@ def execute_tool(workspace_id: str, call: ToolCall, executor: CommandExecutor | 
         return ToolResult(call_id=call.id, ok=True, content="written")
     if call.name == "apply_patch":
         path = safe_path(root, args.path)
-        original = path.read_text()
+        try:
+            original = path.read_text()
+        except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError):
+            return ToolResult(call_id=call.id, ok=False, content="补丁目标不存在、是目录或不是文本文件；未执行写入，请纠正相对路径。")
         if not args.old_text or original.count(args.old_text) != 1:
             return ToolResult(call_id=call.id, ok=False, content="patch context must match exactly once")
         path.write_text(original.replace(args.old_text, args.new_text, 1))
