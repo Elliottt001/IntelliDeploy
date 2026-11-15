@@ -381,9 +381,16 @@ def create_app(service, token):
                     r"Module not found: Can't resolve ['\"][^'\"]+['\"]",
                     str(exc),
                 )
+                dependency = re.search(
+                    r"git ls-remote[^\n]*\s(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)(?=[\s/'\"]|$)",
+                    str(exc),
+                )
+                summary = match.group(0) if match else None
+                if dependency and ("Authentication failed" in str(exc) or "Repository not found" in str(exc)):
+                    summary = "public source dependency unavailable: " + dependency.group(1)
                 detail = {
                         "code": "BUILD_FAILED",
-                        "message": "candidate build failed" + (f": {match.group(0)}" if match else ""),
+                        "message": "candidate build failed" + (f": {summary}" if summary else ""),
                     }
                 service.save(status_path, {'state': 'FAILED', 'request_hash': request_hash, 'error': detail,
                                           'duration_ms': max(1, int((time.monotonic() - started) * 1000))})

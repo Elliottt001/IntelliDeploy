@@ -176,6 +176,8 @@ async def test_runner_client_retries_readonly_snapshot_once(tmp_path):
     ('build_output','expected_message'),
     [
         ('private build output','candidate build failed'),
+        ("npm ERR! /usr/bin/git ls-remote -h -t https://github.com/paulrosen/MIDI.js.git\nnpm ERR! fatal: Authentication failed",
+         'candidate build failed: public source dependency unavailable: https://github.com/paulrosen/MIDI.js.git'),
         ("private prefix\nModule not found: Can't resolve '@/components/note-editor'\nprivate suffix",
          "candidate build failed: Module not found: Can't resolve '@/components/note-editor'"),
     ],
