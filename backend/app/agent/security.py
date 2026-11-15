@@ -12,8 +12,22 @@ _BINARY_SUFFIXES = {".bin", ".dll", ".dylib", ".exe", ".so"}
 _SECRET_PATTERN = re.compile(
     r"(?im)^\s*(?:api[_-]?key|secret|token|password)\s*=\s*[^$<{][^\s]{7,}\s*$"
 )
+_SOURCE_SECRET_PATTERN = re.compile(
+    r"(?im)^\s*(?:api[_-]?key|secret|token|password)\s*=\s*(['\"])[^$<{\s][^\r\n]{7,}\1\s*;?\s*$"
+)
 _REMOTE_PIPE = re.compile(r"(?i)\b(?:curl|wget)\b[^\n|]*\|\s*(?:ba)?sh\b")
 _ROOT_USER = re.compile(r"(?im)^\s*USER\s+(?:0|root)\s*$")
+_ASSET_HEADERS = {
+    ".png": (b"\x89PNG\r\n\x1a\n",), ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",),
+    ".gif": (b"GIF87a", b"GIF89a"), ".ico": (b"\x00\x00\x01\x00",),
+    ".woff": (b"wOFF",), ".woff2": (b"wOF2",),
+    ".ttf": (b"\x00\x01\x00\x00",), ".otf": (b"OTTO",), ".psd": (b"8BPS\x00\x01",),
+}
+_HOST_MOUNT = re.compile(
+    r"(?im)(?:/(?:proc|sys|dev|etc)(?:/[^\s:'\"]*)?:/"
+    r"|\bmount\s+(?:-[^\s]+\s+)*['\"]?/(?:proc|sys|dev|etc)(?:/|\s|$)"
+    r"|\b(?:source|src)\s*[:=]\s*['\"]?/(?:proc|sys|dev|etc)(?:/|[,\s'\"]|$))"
+)
 
 
 def _finding(attempt_id, digest, finding_id, severity, message):
@@ -30,11 +44,21 @@ def _finding(attempt_id, digest, finding_id, severity, message):
 def _candidate_files(draft):
     root = Path(draft.workspace_id).resolve()
     for relative in draft.source_tree:
-        path = (root / relative).resolve()
-        if root not in path.parents or not path.is_file() or path.is_symlink():
+        original = root / relative
+        path = original.resolve()
+        if root not in path.parents or not path.is_file() or original.is_symlink():
             yield relative, None, True
             continue
         data = path.read_bytes()
+        suffix = path.suffix.lower()
+        passive_asset = len(data) >= 12 and data.startswith(_ASSET_HEADERS.get(suffix, ()))
+        if suffix == ".webp":
+            passive_asset = data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+        elif suffix == ".eot":
+            passive_asset = len(data) >= 82 and data[34:36] == b"LP" and int.from_bytes(data[:4], "little") == len(data)
+        if passive_asset:
+            yield relative, None, False
+            continue
         is_binary = path.suffix.lower() in _BINARY_SUFFIXES or b"\x00" in data
         text = None if is_binary else data[:262_144].decode("utf-8", errors="replace")
         yield relative, text, is_binary
@@ -75,15 +99,16 @@ def scan_security(attempt_id, draft, profile, policy) -> ReviewReport:
                 "BLOCKING",
                 "候选容器显式以 root 用户运行",
             )
-        if _SECRET_PATTERN.search(text):
+        secret_pattern = (_SOURCE_SECRET_PATTERN if Path(relative).suffix.lower() in
+                          {".js", ".jsx", ".ts", ".tsx", ".py", ".go", ".java", ".rb"}
+                          else _SECRET_PATTERN)
+        if secret_pattern.search(text):
             add(
                 "security:secret-literal",
                 "BLOCKING",
                 "候选源码包含疑似明文凭据",
             )
-        if "/var/run/docker.sock" in text or re.search(
-            r"(?m)(?:^|[\s:-])/(?:proc|sys|dev|etc)(?:/|\s|$)", text
-        ):
+        if "/var/run/docker.sock" in text or _HOST_MOUNT.search(text):
             add(
                 "security:unsafe-mount",
                 "BLOCKING",

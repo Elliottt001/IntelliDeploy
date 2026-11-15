@@ -331,3 +331,38 @@ async def test_independent_review_receives_strict_output_schema(tmp_path,kind):
         deterministic=scan_security('attempt',candidate,None,None)
         report=await security_review_with_model('attempt',candidate,None,deterministic,Model())
     assert report.findings==[]
+
+
+def test_security_distinguishes_passive_assets_and_readme_markers_from_executables(tmp_path):
+    import base64
+    from app.agent.security import scan_security
+    candidate=draft(tmp_path)
+    tmp_path=Path(candidate.workspace_id)
+    (tmp_path/'logo.png').write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII='))
+    (tmp_path/'README.md').write_text('Development section\n<!-- /dev -->\n')
+    (tmp_path/'Dockerfile').write_text('FROM nginx:alpine\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nUSER nginx\n')
+    candidate.source_tree.extend(['logo.png','README.md','Dockerfile'])
+    findings=scan_security('assets',candidate,profile(),policy()).findings
+    assert not [f for f in findings if f.severity=='BLOCKING']
+    (tmp_path/'logo.png').write_bytes(b'\x7fELF\x00executable-disguised-as-image')
+    assert 'security:suspicious-binary' in {f.id for f in scan_security('disguised',candidate,profile(),policy()).findings}
+
+
+@pytest.mark.parametrize('body', ['volumes:\n  - /etc:/host\n', 'docker run -v /dev:/devices image', 'mount /proc /data', 'source: /sys\ntarget: /data'])
+def test_security_still_rejects_actual_host_mount_syntax(tmp_path, body):
+    from app.agent.security import scan_security
+    candidate=draft(tmp_path)
+    tmp_path=Path(candidate.workspace_id)
+    (tmp_path/'deploy.sh').write_text(body)
+    candidate.source_tree.append('deploy.sh')
+    assert 'security:unsafe-mount' in {f.id for f in scan_security('mount',candidate,profile(),policy()).findings}
+
+
+def test_secret_scanner_distinguishes_source_expressions_from_literal_secrets(tmp_path):
+    from app.agent.security import scan_security
+    candidate=draft(tmp_path);root=Path(candidate.workspace_id)
+    (root/'provider.js').write_text("token = store.getters['data/githubTokensBySub'][workspace.sub];\n")
+    candidate.source_tree.append('provider.js')
+    assert 'security:secret-literal' not in {f.id for f in scan_security('expression',candidate,profile(),policy()).findings}
+    (root/'provider.js').write_text('token = "plain-secret-value";\n')
+    assert 'security:secret-literal' in {f.id for f in scan_security('literal',candidate,profile(),policy()).findings}
