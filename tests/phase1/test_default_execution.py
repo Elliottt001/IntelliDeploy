@@ -1444,3 +1444,47 @@ async def test_rejected_write_path_returns_feedback_and_generation_can_continue(
     assert result.checkpoint.completed_calls['bad'].ok is False
     assert result.checkpoint.completed_calls['good'].ok is True
     assert writes == ['app/check.js']
+
+
+@pytest.mark.asyncio
+async def test_repair_reopens_implementation_after_a_submitted_candidate(new_job, session_factory, tmp_path, monkeypatch):
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Checkpoint, Requirement, ToolCall
+    from test_agent_loop import MANIFEST, turn
+    from app.agent.tools import execute_tool
+    from app.runtime.artifacts import source_archive, unpack_source
+
+    job_id, _, _, generation = new_job
+    monkeypatch.setattr(settings, 'AGENT_WORKSPACE_ROOT', str(tmp_path/'control'))
+    remote = tmp_path/'remote'; remote.mkdir()
+    (remote/'Dockerfile').write_text('FROM scratch\n')
+    checkpoint = Checkpoint(workspace=str(tmp_path/'control'/job_id), requirement_revision=1,
+        generation_phase='FINALIZE', finalization_corrections=1)
+    with session_factory() as session:
+        job = session.get(Job, job_id)
+        job.checkpoint = {**job.checkpoint, 'workspace_uploaded':True, 'loop':checkpoint.model_dump(mode='json'),
+            'generation_manifest':MANIFEST, 'implementation_attempt':0}
+        session.commit()
+
+    class Runner:
+        async def snapshot(self, job_id, root, generation):
+            return unpack_source(source_archive(remote),root)
+        async def tool(self, job_id, call, generation):
+            return {'duration_ms':1,'result':execute_tool(str(remote),call).model_dump(mode='json')}
+
+    class Model:
+        calls=0
+        async def complete(self, messages, tools, model):
+            self.calls += 1
+            if self.calls == 1:
+                assert 'write_file' in {t['function']['name'] for t in tools}
+                return turn([ToolCall(id='repair',name='write_file',arguments={'path':'Dockerfile','content':'FROM scratch\nCOPY server /server\n'})])
+            return turn([ToolCall(id='submit-repair',name='finish_implementation',arguments={'manifest':MANIFEST})])
+
+    execution = JobExecution(job_id,'worker',generation,session_factory=session_factory,runner=Runner(),model_client=Model())
+    with session_factory() as session: job=session.get(Job,job_id)
+    result=await execution.generate_candidate(job_id=job_id,job=job,requirement=Requirement(prompt='edit',acceptance=[]),
+        attempt_index=1,repair_evidence=[{'message':'Dockerfile missing COPY'}])
+    assert result.manifest.web_service=='web'
+    assert 'COPY server' in (remote/'Dockerfile').read_text()

@@ -1076,7 +1076,11 @@ class JobExecution:
         ):
             manifest = AppManifest.model_validate(saved["generation_manifest"])
         else:
-            if repair_evidence:
+            if repair_evidence and saved.get("generation_attempt") != attempt_index:
+                checkpoint.generation_phase = "IMPLEMENT"
+                checkpoint.finalization_corrections = 0
+                checkpoint.model_protocol_failures = 0
+                checkpoint.stalled_rounds = 0
                 algorithm = self.algorithm_checkpoint()
                 if algorithm.mode == "hybrid" and algorithm.gap_plan:
                     failed = {item for evidence in repair_evidence for item in evidence.get("acceptance_ids", [])}
@@ -1092,6 +1096,7 @@ class JobExecution:
                         + json.dumps(repair_evidence, ensure_ascii=False),
                     }
                 )
+                self.save(generation_attempt=attempt_index, loop=checkpoint.model_dump(mode="json"))
             if checkpoint.pending_calls:
                 for call in checkpoint.pending_calls:
                     if call.id not in checkpoint.completed_calls:
