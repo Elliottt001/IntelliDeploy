@@ -113,6 +113,467 @@ export const storeCardRenderEvidence={
       "NOISE"
     ]
   },
+  "controls": {
+    "sourceNodeId": "270:26629",
+    "size": {
+      "x": 282,
+      "y": 22
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 27.084259033203125,
+      "m10": 0,
+      "m11": 1,
+      "m12": 63
+    },
+    "items": [
+      {
+        "key": "ranking",
+        "surface": {
+          "sourceNodeId": "270:26630",
+          "size": {
+            "x": 100,
+            "y": 22
+          },
+          "matrix": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 0,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "cornerRadius": 20,
+          "strokeWeight": 1,
+          "fill": {
+            "blendMode": "NORMAL",
+            "color": {
+              "alpha": 1,
+              "hex": "#E3DAFF"
+            },
+            "imageHash": null,
+            "opacity": 1,
+            "type": "SOLID",
+            "visible": true
+          },
+          "strokes": [],
+          "effects": [
+            {
+              "blendMode": "NORMAL",
+              "chromaticAberration": null,
+              "color": {
+                "alpha": 0.25,
+                "hex": "#FFFFFF"
+              },
+              "density": null,
+              "offset": {
+                "x": 2,
+                "y": 2
+              },
+              "opacity": null,
+              "radius": 4,
+              "rawType": "INNER_SHADOW",
+              "refractionIntensity": null,
+              "refractionRadius": null,
+              "seed": null,
+              "specularAngle": null,
+              "specularIntensity": null,
+              "spread": 0,
+              "visible": true
+            }
+          ]
+        },
+        "text": {
+          "sourceNodeId": "270:26631",
+          "fontSize": 8,
+          "fontName": {
+            "family": "PingFang SC",
+            "style": "Medium",
+            "postscript": "PingFangSC-Medium"
+          },
+          "lineHeight": 16,
+          "size": {
+            "x": 43,
+            "y": 16
+          },
+          "textColor": "#000000",
+          "label": "🔥 热门榜单",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 27,
+            "m10": 0,
+            "m11": 1,
+            "m12": 3
+          }
+        },
+        "geometry": [
+          {
+            "sourceNodeId": "270:26630",
+            "path": "M0 11 C0 4.924868 4.924868 0 11 0 L89 0 C95.075134 0 100 4.924868 100 11 L100 11 C100 17.075132 95.075134 22 89 22 L11.000002 22 C4.92487 22 0 17.075132 0 11 L0 11 Z",
+            "fillRule": "nonzero",
+            "fill": "#E3DAFF",
+            "opacity": 1,
+            "sourceEffects": [
+              {
+                "blendMode": "NORMAL",
+                "color": "#FFFFFF",
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "opacity": 0.25,
+                "radius": 4,
+                "rawFields": {
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawPayload": {
+                  "type": "INNER_SHADOW",
+                  "offset": {
+                    "x": 2,
+                    "y": 2
+                  },
+                  "radius": 4,
+                  "visible": true,
+                  "blendMode": "NORMAL",
+                  "spread": 0,
+                  "showShadowBehindNode": false,
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 0.25
+                  },
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawType": "INNER_SHADOW",
+                "showShadowBehindNode": false,
+                "sourceColor": {
+                  "a": 0.25,
+                  "b": 1,
+                  "g": 1,
+                  "r": 1
+                },
+                "sourceNodeId": "270:26630",
+                "spread": 0,
+                "type": "INNER_SHADOW",
+                "visible": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "category",
+        "surface": {
+          "sourceNodeId": "270:26632",
+          "size": {
+            "x": 100,
+            "y": 22
+          },
+          "matrix": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 110,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "cornerRadius": 20,
+          "strokeWeight": 1,
+          "fill": {
+            "blendMode": "NORMAL",
+            "color": {
+              "alpha": 1,
+              "hex": "#FFCBFF"
+            },
+            "imageHash": null,
+            "opacity": 0.6000000238418579,
+            "type": "SOLID",
+            "visible": true
+          },
+          "strokes": [],
+          "effects": [
+            {
+              "blendMode": "NORMAL",
+              "chromaticAberration": null,
+              "color": {
+                "alpha": 0.25,
+                "hex": "#FFFFFF"
+              },
+              "density": null,
+              "offset": {
+                "x": 2,
+                "y": 2
+              },
+              "opacity": null,
+              "radius": 4,
+              "rawType": "INNER_SHADOW",
+              "refractionIntensity": null,
+              "refractionRadius": null,
+              "seed": null,
+              "specularAngle": null,
+              "specularIntensity": null,
+              "spread": 0,
+              "visible": true
+            }
+          ]
+        },
+        "text": {
+          "sourceNodeId": "270:26633",
+          "fontSize": 8,
+          "fontName": {
+            "family": "PingFang SC",
+            "style": "Medium",
+            "postscript": "PingFangSC-Medium"
+          },
+          "lineHeight": 16,
+          "size": {
+            "x": 32,
+            "y": 16
+          },
+          "textColor": "#000000",
+          "label": "APP分类",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 32.5,
+            "m10": 0,
+            "m11": 1,
+            "m12": 3
+          }
+        },
+        "geometry": [
+          {
+            "sourceNodeId": "270:26632",
+            "path": "M0 11 C0 4.924868 4.924868 0 11 0 L89 0 C95.075134 0 100 4.924868 100 11 L100 11 C100 17.075132 95.075134 22 89 22 L11.000002 22 C4.92487 22 0 17.075132 0 11 L0 11 Z",
+            "fillRule": "nonzero",
+            "fill": "#FFCBFF",
+            "opacity": 0.6000000238418579,
+            "sourceEffects": [
+              {
+                "blendMode": "NORMAL",
+                "color": "#FFFFFF",
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "opacity": 0.25,
+                "radius": 4,
+                "rawFields": {
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawPayload": {
+                  "type": "INNER_SHADOW",
+                  "offset": {
+                    "x": 2,
+                    "y": 2
+                  },
+                  "radius": 4,
+                  "visible": true,
+                  "blendMode": "NORMAL",
+                  "spread": 0,
+                  "showShadowBehindNode": false,
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 0.25
+                  },
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawType": "INNER_SHADOW",
+                "showShadowBehindNode": false,
+                "sourceColor": {
+                  "a": 0.25,
+                  "b": 1,
+                  "g": 1,
+                  "r": 1
+                },
+                "sourceNodeId": "270:26632",
+                "spread": 0,
+                "type": "INNER_SHADOW",
+                "visible": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "filter",
+        "surface": {
+          "sourceNodeId": "270:26634",
+          "size": {
+            "x": 62,
+            "y": 22
+          },
+          "matrix": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 220,
+            "m10": 0,
+            "m11": 1,
+            "m12": 0
+          },
+          "cornerRadius": 20,
+          "strokeWeight": 1,
+          "fill": {
+            "blendMode": "NORMAL",
+            "color": {
+              "alpha": 1,
+              "hex": "#C5E6FF"
+            },
+            "imageHash": null,
+            "opacity": 1,
+            "type": "SOLID",
+            "visible": true
+          },
+          "strokes": [],
+          "effects": [
+            {
+              "blendMode": "NORMAL",
+              "chromaticAberration": null,
+              "color": {
+                "alpha": 0.25,
+                "hex": "#FFFFFF"
+              },
+              "density": null,
+              "offset": {
+                "x": 2,
+                "y": 2
+              },
+              "opacity": null,
+              "radius": 4,
+              "rawType": "INNER_SHADOW",
+              "refractionIntensity": null,
+              "refractionRadius": null,
+              "seed": null,
+              "specularAngle": null,
+              "specularIntensity": null,
+              "spread": 0,
+              "visible": true
+            }
+          ]
+        },
+        "text": {
+          "sourceNodeId": "270:26635",
+          "fontSize": 8,
+          "fontName": {
+            "family": "PingFang SC",
+            "style": "Medium",
+            "postscript": "PingFangSC-Medium"
+          },
+          "lineHeight": 16,
+          "size": {
+            "x": 16,
+            "y": 16
+          },
+          "textColor": "#000000",
+          "label": "筛选",
+          "transform": {
+            "m00": 1,
+            "m01": 0,
+            "m02": 21.5,
+            "m10": 0,
+            "m11": 1,
+            "m12": 3
+          }
+        },
+        "geometry": [
+          {
+            "sourceNodeId": "270:26634",
+            "path": "M0 11 C0 4.924868 4.924868 0 11 0 L51 0 C57.07513 0 62 4.924868 62 11 L62 11 C62 17.075132 57.075134 22 51 22 L11.000001 22 C4.924869 22 0 17.075132 0 11 L0 11 Z",
+            "fillRule": "nonzero",
+            "fill": "#C5E6FF",
+            "opacity": 1,
+            "sourceEffects": [
+              {
+                "blendMode": "NORMAL",
+                "color": "#FFFFFF",
+                "offset": {
+                  "x": 2,
+                  "y": 2
+                },
+                "opacity": 0.25,
+                "radius": 4,
+                "rawFields": {
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawPayload": {
+                  "type": "INNER_SHADOW",
+                  "offset": {
+                    "x": 2,
+                    "y": 2
+                  },
+                  "radius": 4,
+                  "visible": true,
+                  "blendMode": "NORMAL",
+                  "spread": 0,
+                  "showShadowBehindNode": false,
+                  "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 0.25
+                  },
+                  "authoredColor": {
+                    "space": "DEFAULT",
+                    "c0": 1,
+                    "c1": 1,
+                    "c2": 1,
+                    "c3": 0.25
+                  }
+                },
+                "rawType": "INNER_SHADOW",
+                "showShadowBehindNode": false,
+                "sourceColor": {
+                  "a": 0.25,
+                  "b": 1,
+                  "g": 1,
+                  "r": 1
+                },
+                "sourceNodeId": "270:26634",
+                "spread": 0,
+                "type": "INNER_SHADOW",
+                "visible": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "carousel": {
     "sourceNodeId": "270:26636",
     "size": {

@@ -48,6 +48,7 @@ export function createApiClient(options: ClientOptions) {
     resumeJob: (jobId: string, operationId: string, budgetUnits?: number) => request<Schema['JobRef']>(`/api/jobs/${id(jobId)}/resume`, 'POST', { budget_units: budgetUnits }, operationId),
     cancelJob: (jobId: string, operationId: string) => request<Schema['JobRef']>(`/api/jobs/${id(jobId)}/cancel`, 'POST', undefined, operationId),
     listPublications: (cursor?: string) => request<Schema['PublicationPage']>('/api/community/apps'+(cursor?`?cursor=${id(cursor)}`:'')),
+    listCommunityPosts: (cursor?: string) => request<Schema['CommunityPostPage']>('/api/community/posts'+(cursor?`?cursor=${id(cursor)}`:'')),
     getPublication: (publicationId: string) => request<Schema['PublicationResponse']>(`/api/publications/${id(publicationId)}`),
     publish: (appId: string, settings: Schema['PublishRequest']) => request<Schema['PublicationResponse']>(`/api/apps/${id(appId)}/publish`,'POST',settings),
     unpublish: (publicationId: string) => request<{ok:boolean}>(`/api/publications/${id(publicationId)}`,'DELETE'),

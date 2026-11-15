@@ -91,3 +91,16 @@ test('community copies, instance operations and login exchange share authenticat
   expect(new Headers(calls[0][1]?.headers).get('Idempotency-Key')).toBe('copy-once');
   expect(calls.every(([url])=>!url.includes('private-platform-token'))).toBe(true);
 });
+
+test('public posts use the feed endpoint and encode pagination cursors without auth', async () => {
+  const page = { items: [{ id: 'post-1', author: '实际作者', title: null, body: '完整正文', tags: ['开发'], created_at: '2026-11-14T00:00:00Z' }], next_cursor: 'next+/=&?' };
+  const fetchImpl = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(page)));
+  const api = createApiClient({ baseUrl: 'https://api.test/', fetchImpl });
+  expect(await api.listCommunityPosts()).toEqual(page);
+  expect(await api.listCommunityPosts(page.next_cursor)).toEqual(page);
+  expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([
+    'https://api.test/api/community/posts',
+    'https://api.test/api/community/posts?cursor=next%2B%2F%3D%26%3F',
+  ]);
+  expect(fetchImpl.mock.calls.every(([, init]) => init?.method === 'GET' && !new Headers(init.headers).has('Authorization'))).toBe(true);
+});

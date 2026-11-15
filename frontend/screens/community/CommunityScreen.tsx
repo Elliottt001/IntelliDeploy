@@ -1,6 +1,8 @@
+import FeaturedPublication from '../../features/community/FeaturedPublication';
+import {useCommunityPosts} from '../../features/community/useCommunityPosts';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import {useCallback,useRef,useState} from 'react';
-import {ScrollView,StyleSheet,Text,View} from 'react-native';
+import {ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {Stack,useFocusEffect,useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ApiError,type components} from '@intellideploy/api-client';
@@ -8,12 +10,12 @@ import {phase1Api} from '../../services/api';
 import WorkspacePage,{Action,workspaceStyles} from '../../components/WorkspacePage';
 import {CircleAction,EmptyState,ErrorState} from '../../components/mobile';
 import CommunityBackground from '../../features/community/CommunityBackground';
-import {CommunitySourceHeading,CommunitySourceRail} from '../../features/community/DiscoveryCard';
-import {unavailablePostCopy} from '../../features/community/communityViewModel';
+import {CommunitySourceHeading,CommunitySourceRail,CommunitySourceControls} from '../../features/community/DiscoveryCard';
+import {unavailablePostCopy,toPostCopy} from '../../features/community/communityViewModel';
 import {communityEvidence as source} from '../../features/community/communityEvidence';
 import {mobileFontFamilies} from '../../theme/typography';
 export default function CommunityScreen({library}:{library?:'favorites'|'recent'}){
- const router=useRouter();const insets=useSafeAreaInsets();
+ const router=useRouter();const insets=useSafeAreaInsets();const viewport=useWindowDimensions();const narrow=viewport.width-insets.left-insets.right<375;const posts=useCommunityPosts(!library);
  const[data,setData]=useState<components['schemas']['PublicationPage']|null>(null);const[error,setError]=useState('');const[loading,setLoading]=useState(false);const[revision,setRevision]=useState(0);
  const busy=useRef(false);const epoch=useRef(0);
  const read=library==='favorites'?phase1Api.listFavorites:library==='recent'?phase1Api.listRecentApps:phase1Api.listPublications;
@@ -35,16 +37,26 @@ export default function CommunityScreen({library}:{library?:'favorites'|'recent'
  return <CommunityBackground insets={insets}>
   <Stack.Screen options={{headerShown:false}}/>
   <View style={styles.header}><CircleAction accessibilityLabel="返回首页" icon="back" sourceMotion={getSourceMotion("825:6672","ON_CLICK")} canonicalTarget="/" onPress={()=>router.push('/')}/><Text style={styles.headerTitle}>广场</Text><CircleAction accessibilityLabel="分享暂未开放" disabled icon="share" onPress={()=>undefined}/></View>
-  <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-   <View style={styles.heading}><CommunitySourceHeading kind="title"/><CommunitySourceHeading kind="subtitle"/></View>
+  <ScrollView style={{marginHorizontal:-source.rail.transform.m02}} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+   <View style={[styles.heading,narrow&&{marginBottom:60}]}><CommunitySourceHeading kind="title"/><CommunitySourceHeading kind="subtitle"/><CommunitySourceControls narrow={narrow}/></View>
    <View style={styles.railWrap}>
-    <CommunitySourceRail onAvatarNavigateHome={()=>router.push({pathname:'/',params:{sourceAvatar:'hover'}})} cards={[{id:'primary',copy:unavailablePostCopy},{id:'standard',copy:unavailablePostCopy,kind:'standard'},{id:'square',copy:unavailablePostCopy,kind:'square'}]}/>
+    <CommunitySourceRail featured={<FeaturedPublication/>} onAvatarNavigateHome={()=>router.push({pathname:'/',params:{sourceAvatar:'hover'}})} cards={(['primary','standard','square'] as const).map((id,index)=>({id,copy:posts.data?.items[index]?toPostCopy(posts.data.items[index]):unavailablePostCopy,kind:index===0?'tall':index===1?'standard':'square'}))}/>
    </View>
-   <View testID="community-content-unavailable" style={styles.unavailable}>
-    <Text style={styles.unavailableTitle}>帖子内容暂未开放</Text>
-    <Text style={styles.unavailableText}>这里会保留发现流的位置；当前只显示真实可用的页面结构。</Text>
+   <View style={styles.unavailable}>
+    <Text accessibilityRole="header" style={styles.unavailableTitle}>最新公开帖子</Text>
+    <Text style={styles.unavailableText}>按发布时间排列，非热度排名。下方可阅读全部正文。</Text>
+    {posts.loading&&<Text testID="community-loading" style={styles.unavailableText}>正在读取帖子…</Text>}
+    {!!posts.error&&<ErrorState message={posts.error} onRetry={posts.data?()=>void posts.more():posts.retry}/>}
+    {posts.data?.items.length===0&&<EmptyState title="暂时没有公开帖子" actionLabel="重试" onAction={posts.retry}/>}
+    {posts.data?.items.map(post=><View key={post.id} testID={`community-post-${post.id}`} style={styles.post}>
+     <Text selectable style={styles.unavailableTitle}>{post.title}</Text>
+     <Text selectable style={styles.unavailableText}>{post.author} · {post.created_at.slice(0,10)}</Text>
+     <Text selectable style={styles.postBody}>{post.body}</Text>
+     {!!post.tags.length&&<Text selectable style={styles.unavailableText}>{post.tags.join(' · ')}</Text>}
+    </View>)}
+    {!!posts.data?.next_cursor&&<Action label={posts.loading?'正在加载…':'加载更多帖子'} disabled={posts.loading} onPress={()=>void posts.more()}/>}
    </View>
   </ScrollView>
  </CommunityBackground>;
 }
-const styles=StyleSheet.create({header:{marginHorizontal:source.title.transform.m02-source.rail.transform.m02,flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:44},headerTitle:{fontFamily:mobileFontFamilies.emphasis,fontSize:16,lineHeight:22,color:'#494A64'},content:{paddingBottom:24},heading:{marginLeft:source.title.transform.m02-source.rail.transform.m02,marginTop:17,marginBottom:16},railWrap:{height:source.rail.size.y,marginLeft:source.rail.transform.m02,marginTop:16,overflow:'hidden'},unavailable:{marginHorizontal:source.title.transform.m02-source.rail.transform.m02,marginTop:16,borderRadius:16,borderWidth:1,borderColor:'rgba(124,98,255,.18)',backgroundColor:'rgba(255,255,255,.62)',padding:16},unavailableTitle:{fontFamily:mobileFontFamilies.emphasis,fontSize:15,lineHeight:22,color:'#494A64'},unavailableText:{marginTop:4,fontFamily:mobileFontFamilies.body,fontSize:13,lineHeight:20,color:'#7F80A1'}});
+const styles=StyleSheet.create({post:{marginTop:20,gap:4},postBody:{fontFamily:mobileFontFamilies.body,fontSize:14,lineHeight:22,color:'#494A64'},header:{marginHorizontal:source.title.transform.m02-source.rail.transform.m02,flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:44},headerTitle:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:16,lineHeight:22,color:'#494A64'},content:{paddingBottom:24,paddingHorizontal:source.rail.transform.m02},heading:{marginLeft:source.title.transform.m02-source.rail.transform.m02,marginTop:17,marginBottom:16},railWrap:{height:source.indicator.transform.m12-source.rail.transform.m12+source.indicator.size.y,marginTop:16},unavailable:{marginHorizontal:source.title.transform.m02-source.rail.transform.m02,marginTop:16,borderRadius:16,borderWidth:1,borderColor:'rgba(124,98,255,.18)',backgroundColor:'rgba(255,255,255,.62)',padding:16},unavailableTitle:{fontFamily:mobileFontFamilies.emphasis,fontSize:15,lineHeight:22,color:'#494A64'},unavailableText:{marginTop:4,fontFamily:mobileFontFamilies.body,fontSize:13,lineHeight:20,color:'#7F80A1'}});

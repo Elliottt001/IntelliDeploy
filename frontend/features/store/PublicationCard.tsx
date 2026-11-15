@@ -181,6 +181,7 @@ export function RearPublicationCard({
         ]}
       >
         <Text
+          numberOfLines={1}
           style={[
             styles.rearName,
             {
@@ -194,6 +195,7 @@ export function RearPublicationCard({
           {item.name}
         </Text>
         <Text
+          numberOfLines={1}
           style={[
             styles.rearMetadata,
             {
@@ -220,6 +222,7 @@ export function RearPublicationCard({
         ]}
       />
       <Text
+        numberOfLines={4}
         style={[
           styles.rearSummary,
           slot(content.summary.matrix),
@@ -515,6 +518,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   rearSummary: {
+    overflow: 'hidden',
     fontFamily: mobileFontFamilies.pingFang,
     fontWeight: '300',
     height: 60,

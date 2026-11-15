@@ -171,6 +171,10 @@ test.skipIf(!process.env.INTELLIDEPLOY_FIGMA_SOURCE).each(evidenceGenerators)(
       path.join(scripts, 'write-evidence-pair.mjs'),
       readFileSync(path.join('scripts', 'write-evidence-pair.mjs')),
     );
+    writeFileSync(
+      path.join(scripts, 'extract-mobile-component-evidence.mjs'),
+      readFileSync(path.join('scripts', 'extract-mobile-component-evidence.mjs')),
+    );
     const result = spawnSync(process.execPath, [path.join(scripts, script)], {
       cwd: path.resolve('.'),
       encoding: 'utf8',

@@ -329,10 +329,12 @@ test('home expansion can reverse rapidly without leaving a stale source animatio
   const moving = (await card.boundingBox())!;
   expect(moving.y).toBeLessThan(start.y);
 
-  await card.click();
+  // Locator.click auto-scrolls a moving surface (baseline trace: scrollTop 18).
+  // Dispatch the reversal immediately so this measures source motion, not actionability scrolling.
+  await card.dispatchEvent('click');
   await page.clock.runFor(16);
   if ((await card.getAttribute('aria-expanded')) === 'true') {
-    await card.click();
+    await card.dispatchEvent('click');
   }
   await page.clock.runFor(3000);
   const end = (await card.boundingBox())!;
@@ -367,4 +369,29 @@ test('home source controls stay in bounds on short and long mobile screens', asy
     await expectTouchTarget(page.getByTestId('home-card-profile-open'));
     await expectNoHorizontalOverflow(page);
   }
+});
+
+test('community expansion binds latest public post instead of application placeholder',async({page})=>{
+ await installMobileSourceFixtures(page);await page.goto('/');
+ await page.getByTestId('home-card-community').click();
+ await expect(page.getByTestId('home-community-latest')).toContainText('真实测试标题 1');
+ await expect(page.getByTestId('home-community-latest')).toContainText('测试正文 1');
+ await expect(page.getByTestId('home-community-latest')).toContainText('最新公开帖子');
+});
+
+test('home latest posts recover in place after the identity token changes',async({page})=>{
+ // Keep the retry pointer target stationary while testing identity recovery.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await installMobileSourceFixtures(page);let request=0,release:()=>void=()=>{};const gate=new Promise<void>(resolve=>release=resolve);
+ await page.route('**/api/community/posts**',async route=>{
+  const first=++request===1;if(first)await gate;
+  await route.fulfill({json:{items:[{id:first?'old-account':'new-account',author:'公开作者',title:'恢复后的公开帖子',body:first?'旧身份正文':'新身份重新读取成功',tags:[],created_at:'2026-11-14T00:00:00Z'}],next_cursor:null}});
+ });
+ await page.goto('/');await page.getByTestId('home-card-community').click();
+ await expect(page.getByTestId('home-community-latest')).toContainText('正在读取帖子');
+ await page.evaluate(()=>localStorage.setItem('token','replacement-account-token'));release();
+ await page.getByRole('button',{name:'重试读取帖子',exact:true}).click();
+ await expect(page.getByTestId('home-community-latest')).toContainText('新身份重新读取成功');
+ await expect(page.getByTestId('home-community-latest')).not.toContainText('旧身份正文');
+ await expect(page).toHaveURL(/\/$/);
 });

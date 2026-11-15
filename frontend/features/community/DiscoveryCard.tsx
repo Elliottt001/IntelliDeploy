@@ -1,3 +1,4 @@
+import {FigmaGeometry} from '../../components/mobile/FigmaGeometry';
 import {SourceAvatarMotion} from '../../components/mobile/SourceAvatarMotion';
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
@@ -25,7 +26,7 @@ export function communitySurface(definition:FigmaPrimitiveEvidence):ViewStyle {
  const shadow=definition.surfaceEffects?.find(e=>e.type==='DROP_SHADOW');const blur=definition.surfaceEffects?.find(e=>e.type==='BACKGROUND_BLUR');
  return {backgroundColor:fill?.color?rgba(fill.color,fill.opacity):undefined,borderColor:stroke?.color?rgba(stroke.color,stroke.opacity):undefined,borderWidth:definition.borderWidths?.top,borderRadius:definition.cornerRadii?.topLeft,shadowColor:shadow?.color,shadowOpacity:shadow?.opacity,shadowRadius:shadow?.radius,shadowOffset:shadow?.offset?{width:shadow.offset.x,height:shadow.offset.y}:undefined,...(Platform.OS==='web'&&blur?{backdropFilter:`blur(${blur.radius}px)`}: {}),...sourceSurfacePaintStyle(definition.surfaceNodeId)};
 }
-export function CommunitySourceHeading({kind}:{kind:'title'|'subtitle'}) {
+export function CommunitySourceHeading({kind}:{kind:'title'|'subtitle'|'topLabel'}) {
  const evidence=source[kind];const shadow=evidence.effects.find(effect=>effect.type==='DROP_SHADOW');
  return <View accessibilityLabel={evidence.characters} accessibilityRole="header">
   <Svg testID={`community-source-${kind}`} {...(Platform.OS==='web'?{'aria-hidden':true}:{accessibilityElementsHidden:true})} width={evidence.size.x} height={evidence.size.y} viewBox={`0 0 ${evidence.size.x} ${evidence.size.y}`} style={{overflow:'visible'}}>
@@ -39,24 +40,32 @@ export function PublicationPreview({card,tall=false}:{card:DiscoveryCardModel;ta
  return <Image key={card.previewUrl} accessibilityLabel={card.previewUrl&&!failed?`${card.title}预览`:`${card.title}暂无预览`} source={card.previewUrl&&!failed?{uri:card.previewUrl}:neutralArtwork} onError={()=>setFailed(true)} resizeMode={card.previewUrl&&!failed?'cover':'contain'} style={tall?{width:source.preview.size.x,height:source.preview.size.y,borderRadius:source.preview.cornerRadius}:styles.preview} />;
 }
 export function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{copy:CommunityCardCopy;id:string;onAvatarNavigateHome?:()=>void;kind?:'tall'|'standard'|'square'}) {
- const definition=source[kind],surface=communitySurface(definition),tall=kind==='tall';
- const glass=definition.surfaceEffects.some(effect=>effect.rawType==='BACKGROUND_BLUR')?'NOT_IMPLEMENTED':'NONE';
- return <WebDataView testID={`community-source-card-${id}`} dataSet={{sourceGlass:glass}} style={[surface,styles.card,{width:definition.size.width,height:definition.size.height},tall&&{padding:0,borderWidth:0}]}>
+ const definition=source[kind],surface=communitySurface(definition),square=kind==='square';
+ const summary=kind==='tall'?{x:slots.summary.x,y:slots.summary.y,width:slots.summary.width,height:slots.summary.height}:kind==='standard'?{x:source.standardSummary.transform.m02,y:source.standardSummary.transform.m12,width:source.standardSummary.size.x,height:source.standardSummary.size.y}:{x:source.squareSummary.transform.m02,y:source.squareSummary.transform.m12,width:source.squareSummary.size.x,height:source.squareSummary.size.y};
+ return <WebDataView testID={`community-source-card-${id}`} dataSet={{sourceGlass:definition.surfaceEffects.some(effect=>effect.rawType==='BACKGROUND_BLUR')?'NOT_IMPLEMENTED':'NONE'}} style={[surface,{width:definition.size.width,height:definition.size.height,borderWidth:0}]}>
+  <View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:surface.borderWidth,borderColor:surface.borderColor,borderRadius:surface.borderRadius}]}/>
   <SourceGlassSurface sourceNodeId={definition.surfaceNodeId}/>
-  {tall?<>
-   <View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:sourceSurfacePaintStyle(definition.surfaceNodeId)?0:surface.borderWidth,borderColor:surface.borderColor,borderRadius:surface.borderRadius}]} />
-   <View style={{position:'absolute',left:slots.avatar.x,top:slots.avatar.y,width:slots.avatar.width,height:slots.avatar.height}}><SourceAvatarMotion sourceNodeId="825:6080" interactive onNavigateHome={onAvatarNavigateHome} testID={`community-source-mascot-${id}`}/></View>
-   {copy.author!==null&&<Text testID="community-card-author" numberOfLines={1} style={[communityCardStyles.creator,{position:'absolute',left:slots.copy.x,top:slots.copy.y+slots.creator.y,width:slots.header.width-slots.copy.x}]}>{copy.author}</Text>}
-   {copy.time!==null&&<Text testID="community-card-time" numberOfLines={1} style={[communityCardStyles.creator,{position:'absolute',left:slots.summary.x,top:slots.copy.y+slots.creator.y,width:slots.summary.width,textAlign:'right'}]}>{copy.time}</Text>}
-   {copy.body!==null&&<ScrollView testID="community-card-body" style={{position:'absolute',left:slots.summary.x,top:slots.summary.y,width:slots.summary.width,maxHeight:slots.summary.height}}><Text style={communityCardStyles.summary}>{copy.body}</Text></ScrollView>}
-  </>:<>
-   {copy.author!==null&&<Text testID="community-card-author" numberOfLines={1} style={styles.creator}>{copy.author}</Text>}
-   {copy.time!==null&&<Text testID="community-card-time" numberOfLines={1} style={styles.creator}>{copy.time}</Text>}
-   {copy.body!==null&&<ScrollView testID="community-card-body" style={styles.bodyScroll}><Text style={styles.summary}>{copy.body}</Text></ScrollView>}
+  {!square&&<>
+   <View style={{position:'absolute',left:slots.header.x,top:slots.header.y,width:44,height:44}}><SourceAvatarMotion sourceNodeId={kind==='tall'?'825:6080':'825:6100'} interactive onNavigateHome={onAvatarNavigateHome} testID={`community-source-mascot-${id}`}/></View>
+   {copy.author!==null&&<Text testID="community-card-author" numberOfLines={1} style={[communityCardStyles.title,{position:'absolute',left:slots.header.x+slots.copy.x,top:slots.header.y+slots.copy.y,width:definition.size.width-slots.header.x*2-slots.copy.x}]}>{copy.author}</Text>}
+   {copy.time!==null&&<Text testID="community-card-time" numberOfLines={1} style={[communityCardStyles.creator,{position:'absolute',left:slots.header.x+slots.copy.x,top:slots.header.y+slots.copy.y+slots.creator.y,width:definition.size.width-slots.header.x*2-slots.copy.x}]}>{copy.time}</Text>}
   </>}
+  {copy.body!==null&&<ScrollView testID="community-card-body" style={{position:'absolute',left:summary.x,top:summary.y,width:summary.width,height:summary.height}}>
+   {!!copy.title&&<Text style={[communityCardStyles.title,square&&{fontSize:source.squareText.fontSize,lineHeight:source.squareText.lineHeight.value}]}>{copy.title}</Text>}
+   {!square&&<Text style={[communityCardStyles.summary,kind==='standard'&&communityCardStyles.standardSummary]}>{copy.body}</Text>}
+   {!square&&!!copy.tags?.length&&<Text style={communityCardStyles.creator}>{copy.tags.join(' · ')}</Text>}
+  </ScrollView>}
  </WebDataView>;
 }
-export function CommunitySourceRail({cards,onAvatarNavigateHome}:{onAvatarNavigateHome?:()=>void;cards:readonly {id:string;copy:CommunityCardCopy;kind?:'tall'|'standard'|'square'}[]}) {
+export function CommunitySourceControls({narrow=false}:{narrow?:boolean}){
+ return <View style={{position:'absolute',left:0,top:narrow?51:0,width:'100%'}}>
+  {(['top','search','bell'] as const).map((key,index)=>{const control=source.controls[key];return <Pressable key={key} disabled accessibilityRole="button" accessibilityLabel={`${key==='top'?'今日十大':key==='search'?'搜索':'通知'}暂未开放`} testID={`community-control-${key}`} style={{position:'absolute',left:narrow?index*79:control.node.transform.m02-source.title.transform.m02-(key==='search'?9:0),top:control.node.transform.m12-source.title.transform.m12,width:Math.max(44,control.node.size.x),height:44}}>
+   <View pointerEvents="none" style={{marginLeft:!narrow&&key==='search'?9:0,width:control.node.size.x,height:control.node.size.y}}><FigmaGeometry geometry={control.art.geometry} width={control.node.size.x} height={control.node.size.y} prefix={`community-${key}`}/>{key==='top'&&<View style={{position:'absolute',left:source.topLabel.transform.m02,top:source.topLabel.transform.m12}}><CommunitySourceHeading kind="topLabel"/></View>}</View>
+  </Pressable>;})}
+ </View>;
+}
+
+export function CommunitySourceRail({cards,onAvatarNavigateHome,featured}:{featured?:ReactNode;onAvatarNavigateHome?:()=>void;cards:readonly {id:string;copy:CommunityCardCopy;kind?:'tall'|'standard'|'square'}[]}) {
  const motion=useMemo(()=>getSourceMotion('825:5887','DRAG','825:6452'),[]);
  const reverse=useMemo(()=>getSourceMotion('825:6488','DRAG','168:6358'),[]);
  const {animateTo,progress,settle}=useSourceMotion(motion);
@@ -128,13 +137,17 @@ export function CommunitySourceRail({cards,onAvatarNavigateHome}:{onAvatarNaviga
   documentRef.addEventListener('pointercancel',cancel);
  },[clearPointer,pointerCancel,setTarget]);
  const panHandlers=nativePanHandlers(responder.panHandlers);
- return <WebWheelView testID="community-source-drag-responder" dataSet={{sourceResponder:'pan'}} style={{height:source.rail.size.y,overflow:'hidden',...(Platform.OS==='web'?{touchAction:'pan-y'}:{})}} onWheel={handleWheel} {...(Platform.OS==='web'?{onPointerDown:pointerDown,onLostPointerCapture:pointerCancel}:{})} {...panHandlers}>
+ return <View><WebWheelView testID="community-source-drag-responder" dataSet={{sourceResponder:'pan'}} style={{height:source.rail.size.y,overflow:'hidden',...(Platform.OS==='web'?{touchAction:'pan-y'}:{})}} onWheel={handleWheel} {...(Platform.OS==='web'?{onPointerDown:pointerDown,onLostPointerCapture:pointerCancel}:{})} {...panHandlers}>
   <WebAnimatedView testID="community-source-rail" dataSet={{sourceMotion:`${motion?.nodeId}->${motion?.targetNodeId}`,sourceReverseMotion:`${reverse?.nodeId}->${reverse?.targetNodeId}`,sourceDurationMs:String(motion?.durationMs),sourceEasing:motion?.easingType??'',sourceProgress:position>.5?'1':'0'}} style={{position:'absolute',left:0,top:0,width:source.rail.size.x,height:source.rail.size.y,transform:[{translateX:offset}]}} {...panHandlers}>
    <View style={{position:'absolute',left:0,top:0}}><CommunitySourceCard onAvatarNavigateHome={onAvatarNavigateHome} id={cards[0]?.id??'primary'} copy={cards[0]?.copy??{author:null,time:null,body:null}} kind={cards[0]?.kind}/></View>
    <View style={{position:'absolute',left:source.standardNode.transform.m02,top:0}}><CommunitySourceCard onAvatarNavigateHome={onAvatarNavigateHome} id={cards[1]?.id??'standard'} copy={cards[1]?.copy??{author:null,time:null,body:null}} kind={cards[1]?.kind??'standard'}/></View>
    <View style={{position:'absolute',left:source.squareNode.transform.m02,top:source.standard.size.height+(source.squareNode.transform.m12-source.standard.size.height)}}><CommunitySourceCard onAvatarNavigateHome={onAvatarNavigateHome} id={cards[2]?.id??'square'} copy={cards[2]?.copy??{author:null,time:null,body:null}} kind={cards[2]?.kind??'square'}/></View>
+   <View style={{position:'absolute',left:source.featuredNode.transform.m02,top:source.featuredNode.transform.m12,width:source.featured.size.width}}>{featured}</View>
   </WebAnimatedView>
- </WebWheelView>;
+ </WebWheelView>
+ <View testID="community-indicator" accessibilityLabel="发现流滚动位置" style={{position:'absolute',left:source.indicator.transform.m02-source.rail.transform.m02,top:source.indicator.transform.m12-source.rail.transform.m12,width:source.indicator.size.x,height:source.indicator.size.y,borderRadius:source.indicator.cornerRadius,backgroundColor:source.indicator.textColor??'#E1E2E7'}}>
+  <Animated.View testID="community-indicator-handle" style={{width:source.indicatorHandle.size.x,height:source.indicatorHandle.size.y,borderRadius:source.indicatorHandle.cornerRadius,backgroundColor:source.indicatorHandle.textColor??'#7F80A1',transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[0,source.indicatorTarget.transform.m02-source.indicatorHandle.transform.m02]})}]}}/>
+ </View></View>;
 }
 export default function DiscoveryCard({card,kind='tall',onOpen}:{card:DiscoveryCardModel;kind?:'tall'|'standard'|'square';onOpen:()=>void}) {
  const definition=source[kind];const tall=kind==='tall';
@@ -156,15 +169,16 @@ export default function DiscoveryCard({card,kind='tall',onOpen}:{card:DiscoveryC
   </>:<>
    <Text numberOfLines={1} style={styles.title}>{card.title}</Text>
    <Text numberOfLines={1} style={styles.creator}>{card.creator}</Text>
-   <Text numberOfLines={2} style={styles.summary}>{card.summary}</Text>
+   <Text numberOfLines={2} style={[styles.summary,kind==='standard'&&communityCardStyles.standardSummary]}>{card.summary}</Text>
    <Text style={styles.availability}>{card.availability}</Text>
   </>}
  </Pressable>;
 }
 export const communityCardStyles=StyleSheet.create({
  title:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.cardTitle.fontSize,lineHeight:source.cardTitle.lineHeight.value,color:source.cardTitle.textColor},
- creator:{fontFamily:mobileFontFamilies.pingFang,fontSize:source.creatorLine.fontSize,lineHeight:source.creatorLine.lineHeight.value,color:source.creatorLine.textColor},
+ creator:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.creatorLine.fontSize,lineHeight:source.creatorLine.lineHeight.value,color:source.creatorLine.textColor},
  summary:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.summary.fontSize,lineHeight:source.summary.lineHeight.value,color:source.summary.textColor},
+ standardSummary:{lineHeight:source.standardBodyText.lineHeight.value},
  availability:{fontFamily:mobileFontFamilies.pingFang,fontSize:source.creatorLine.fontSize,lineHeight:source.creatorLine.lineHeight.value,color:source.creatorLine.textColor},
  featuredTitle:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.featuredTitle.fontSize,lineHeight:source.featuredTitle.lineHeight.value,color:source.featuredTitle.textColor},
  featuredSummary:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.featuredSummary.fontSize,lineHeight:source.featuredSummary.lineHeight.value,color:source.featuredSummary.textColor},

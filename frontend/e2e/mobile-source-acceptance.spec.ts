@@ -19,7 +19,7 @@ type SourceAcceptanceRecord = {
 // This collector already stores measurements; tracing every large SVG/texture payload
 // duplicates them and can stall trace finalization after a timeout.
 test.use({ trace: 'off' });
-const output = 'artifacts/source-acceptance';
+const output = process.env.INTELLIDEPLOY_SOURCE_ACCEPTANCE_OUTPUT || 'artifacts/source-acceptance';
 async function boundedAction<T>(label: string, action: () => Promise<T>, timeout = 10_000): Promise<T> {
   console.log(`[source-acceptance] start ${label}`);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -72,13 +72,34 @@ async function sample(page: Page) {
       const r = element.getBoundingClientRect();
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     };
-    const elements = Array.from(document.querySelectorAll('[data-testid], [data-source-node], [data-source-group], svg[aria-label]')).map(element => {
+    const presentation = (element: Element) => {
+      const ancestors = [];
+      let current: Element | null = element;
+      while (current) {
+        const css = getComputedStyle(current);
+        if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) < 1
+          || css.overflowX !== 'visible' || css.overflowY !== 'visible' || css.clipPath !== 'none'
+          || current.hasAttribute('clip-path') || current.hasAttribute('mask')) {
+          ancestors.push({ tag: current.tagName, sourceId: current.getAttribute('data-source-node') ?? current.getAttribute('data-source-group'),
+            testId: current.getAttribute('data-testid'), box: box(current), display: css.display, visibility: css.visibility,
+            opacity: css.opacity, overflowX: css.overflowX, overflowY: css.overflowY,
+            clipPath: css.clipPath, svgClipPath: current.getAttribute('clip-path'), mask: current.getAttribute('mask') });
+        }
+        current = current.parentElement;
+      }
+      return { ancestors, effectiveVisible: !ancestors.some(a => a.display === 'none' || a.visibility !== 'visible' || Number(a.opacity) === 0),
+        preciseClipIntersection: 'NOT_RUN' };
+    };
+    const elements = Array.from(document.querySelectorAll('[data-testid], [data-source-node], [data-source-group], [aria-label], [role="heading"], h1,h2,h3,h4,h5,h6, svg')).map(element => {
       const css = getComputedStyle(element);
       const svg = element instanceof SVGGraphicsElement ? element : null;
       const matrix = svg?.getScreenCTM();
       return {
         tag: element.tagName, testId: element.getAttribute('data-testid'), label: element.getAttribute('aria-label'),
+        ancestorLabel: element.closest('[aria-label]')?.getAttribute('aria-label'), sourceFrame: element.getAttribute('data-source-frame'),
         sourceId: element.getAttribute('data-source-node') ?? element.getAttribute('data-source-group'),
+        sourceTemplateSize: element.tagName.toLowerCase() === 'svg' ? { width: Number(element.getAttribute('width')), height: Number(element.getAttribute('height')) } : null,
+        presentation: presentation(element),
         box: box(element), transform: css.transform, localTransform: element.getAttribute('transform'),
         screenMatrix: matrix ? [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f] : null,
         display: css.display, visibility: css.visibility, opacity: css.opacity,
@@ -91,21 +112,31 @@ async function sample(page: Page) {
         strokeWidth: element.getAttribute('stroke-width'), path: element.getAttribute('d'),
         text: element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element.value : element.textContent,
         expanded: element.getAttribute('aria-expanded'), scrollTop: element.scrollTop,
-        glyphs: element.tagName === 'svg' && element.hasAttribute('aria-label') ? Array.from(element.querySelectorAll('path')).map(p => ({ path: p.getAttribute('d'), transform: p.getAttribute('transform'), fill: p.getAttribute('fill'), opacity: p.getAttribute('opacity') })) : [],
+        glyphs: element.tagName.toLowerCase() === 'svg' ? Array.from(element.querySelectorAll('path')).map(p => ({ path: p.getAttribute('d'), transform: p.getAttribute('transform'), fill: p.getAttribute('fill'), opacity: p.getAttribute('opacity') })) : [],
       };
     });
-    const nativeText = Array.from(document.querySelectorAll('input,textarea,div,span')).filter(element =>
+    const nativeText = Array.from(document.querySelectorAll('input,textarea,div,span,[role="heading"],h1,h2,h3,h4,h5,h6')).filter(element =>
       element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
       || Array.from(element.childNodes).some(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
     ).map(element => {
       const css = getComputedStyle(element);
+      const placeholderCss = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? getComputedStyle(element, '::placeholder') : null;
       return { text: element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element.value : element.textContent,
+        testId: element.getAttribute('data-testid'), closestTestId: element.closest('[data-testid]')?.getAttribute('data-testid'),
+        containerTestId: element.closest('[data-testid^="community-source-card-"], [data-testid^="store-carousel-card-"], [data-testid="store-carousel-back-5"], [data-testid="store-carousel-back-10"]')?.getAttribute('data-testid'),
+        domSiblingIndex: element.parentElement ? Array.from(element.parentElement.children).indexOf(element) : null,
+        placeholder: element.getAttribute('placeholder'), presentation: presentation(element),
+        placeholderStyle: placeholderCss ? { fontFamily: placeholderCss.fontFamily, fontSize: placeholderCss.fontSize,
+          fontWeight: placeholderCss.fontWeight, lineHeight: placeholderCss.lineHeight, color: placeholderCss.color } : null,
         box: box(element), font: css.font, fontFamily: css.fontFamily, fontSize: css.fontSize,
-        lineHeight: css.lineHeight, letterSpacing: css.letterSpacing, color: css.color,
+        fontWeight: css.fontWeight, lineHeight: css.lineHeight, letterSpacing: css.letterSpacing, color: css.color,
         fontLoaded: document.fonts.check(`${css.fontSize} ${css.fontFamily}`) };
     });
     const painted = await Promise.all(Array.from(document.querySelectorAll('svg path,svg stop,svg filter,svg mask,svg clipPath,svg linearGradient,svg radialGradient')).map(async element => ({
       tag: element.tagName, attributes: Object.fromEntries(Array.from(element.attributes).map(a => [a.name, a.value])),
+      sourceOwner: element.closest('[data-source-node], [data-source-group]')?.getAttribute('data-source-node')
+        ?? element.closest('[data-source-node], [data-source-group]')?.getAttribute('data-source-group'),
+      screenMatrix: element instanceof SVGGraphicsElement ? (() => { const m = element.getScreenCTM(); return m ? [m.a, m.b, m.c, m.d, m.e, m.f] : null; })() : null,
       box: box(element), children: ['filter', 'mask', 'clipPath'].includes(element.tagName) ? { length: element.innerHTML.length, sha256: await hash(element.innerHTML) } : undefined,
     })));
     const fontFaces: Array<{family: string; status: string; weight: string; style: string}> = [];
@@ -114,7 +145,7 @@ async function sample(page: Page) {
       documentWidth: document.documentElement.scrollWidth, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       fontFaces,
       images: await Promise.all(Array.from(document.images).map(async img => { const url = img.currentSrc || img.src; return { url: url.startsWith('data:') ? url.slice(0, url.indexOf(',')) : url, urlLength: url.length, dataUriSha256: url.startsWith('data:') ? await hash(url) : null, complete: img.complete,
-        naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, box: box(img), objectFit: getComputedStyle(img).objectFit }; })),
+        naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, box: box(img), presentation: presentation(img), objectFit: getComputedStyle(img).objectFit }; })),
       activeInput: document.activeElement?.getAttribute('data-testid'), elements, nativeText, painted };
   }));
 }
@@ -136,7 +167,7 @@ async function enterState(page: Page, family: string, number: number) {
       await expect(page.locator('g[data-source-group="188:16338"]')).toBeVisible();
     }
     const key = ({ 32: 'store', 33: 'products', 34: 'community', 35: 'profile' } as Record<number, string>)[number];
-    if (key) { await page.getByTestId(`home-card-${key}`).click(); await expect(page.getByTestId(`home-card-${key}-open`)).toBeVisible(); }
+    if (key) { await page.getByTestId(`home-card-${key}`).click({ position: { x: 80, y: 20 } }); await expect(page.getByTestId(`home-card-${key}-open`)).toBeVisible(); }
   } else if (family === 'store') {
     if (number === 40) await page.route('**/api/community/apps**', r => r.fulfill({ json: { items: visualRankingPublications, next_cursor: null } }));
     await page.goto(number === 3 ? '/store' : '/store/ranking');
@@ -152,7 +183,17 @@ async function enterState(page: Page, family: string, number: number) {
       if (app.conversation.length > 1) expect((await page.getByTestId('latest-assistant-reply').textContent())!.replace(/\s/g, '')).toBe(app.conversation.at(-1)!.content.replace(/\s/g, ''));
     } else {
       await page.goto('/chatbot'); await expect(page.getByTestId('create-prompt')).toBeVisible();
-      if (number === 47) { await page.getByTestId('create-prompt').fill(visualPrompt); await page.getByTestId('create-prompt').blur(); }
+      if (number === 47) {
+        // Hold only this local fixture POST to sample the actual submitting
+        // state. No unresolved handler promise; context.close aborts the route.
+        await page.route('**/api/apps', route => route.request().method() === 'POST' ? undefined : route.fallback());
+        await page.getByTestId('create-prompt').fill(visualPrompt);
+        await page.getByTestId('create-app').click();
+        await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame', '846:3544');
+        await expect(page.getByRole('heading').filter({ hasText: 'Mibo 正在思考中' })).toBeVisible();
+        await expect(page.getByTestId('create-prompt')).not.toBeEditable();
+        await expect(page.getByTestId('create-app')).toBeDisabled();
+      }
     }
   } else if (family === 'products') {
     await page.goto('/app-gallery'); await expect(page.getByTestId('product-folder-created')).toBeVisible();
@@ -200,9 +241,9 @@ test('collects actual 26 source states without upgrading partial or fixture evid
     // Source motion is implemented; this partial collector does not certify the
     // whole per-state action inventory or native presentation.
     checks.MOTION_INTERACTION = 'NOT_RUN';
-    checks.DATA_BINDING = family === 'community' || (family === 'home' && number === 34) ? 'API_UNAVAILABLE' : 'NOT_RUN';
+    checks.DATA_BINDING = 'NOT_RUN'; // Public-post API exists; fixtures still cannot certify live database data.
     const record: SourceAcceptanceRecord & Record<string, unknown> = {
-      frameId, sourceSha256, dataEvidence: checks.DATA_BINDING === 'API_UNAVAILABLE' ? 'unavailable' : 'fixture', checks,
+      frameId, sourceSha256, dataEvidence: 'fixture', checks,
       evidence: [`${output}/frame-${frameId.replace(':', '-')}.json`, 'Original Kiwi nodes/paths and actual browser measurements; fixture API does not certify real data',
         'Full structure/text/geometry inventories are not completely compared: NOT_RUN; native safe-area/keyboard/device/font scaling NOT_RUN',
         'Source GLASS/NOISE are implemented; supported filter samples do not certify an entire effect stack or proprietary parity',
@@ -217,6 +258,10 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       await installMobileSourceFixtures(page);
       await boundedAction(`${frameId} origin`, () => page.goto('/login')); // Establish origin before clearing login token.
       await boundedAction(`${frameId} enter-state`, () => enterState(page, family, number), 20_000);
+      if (family === 'chatbot') await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame', frameId);
+      // Keep viewport changes from hovering a different card. The pressed
+      // avatar state intentionally retains its pointer until the release sample.
+      if (!(family === 'home' && number === 30)) await page.mouse.move(0, 0);
       for (const viewport of viewports) {
         await boundedAction(`${frameId} viewport ${viewport.width}x${viewport.height}`, () => page.setViewportSize(viewport)); await page.waitForTimeout(80);
         const actual = await sample(page); snapshots.push(actual);
@@ -242,6 +287,7 @@ test('collects actual 26 source states without upgrading partial or fixture evid
         actual: p, candidates: sourcePaths.get(pathKey(p.attributes.d)) ?? [],
         placementCheck: 'NOT_RUN', fullPaintStackCheck: 'NOT_RUN',
       }));
+      record.runtime = { viewports: snapshots, runtimeSourcePathMatches, responses };
       // Compare actual runtime paths against original raw commands. Missing
       // IDs/unsupported paints are retained as gaps, not treated as PASS.
       const comparisons = reference.elements.filter(e => e.sourceId && nodes.has(e.sourceId) && e.path).map(e => {
@@ -255,6 +301,7 @@ test('collects actual 26 source states without upgrading partial or fixture evid
         return { sourceId: e.sourceId, actual: e.path, expected: expectedPaths, coordinateTolerance: 0.000001, pathMatch: expectedPaths.some((p: string) => equivalentPath(e.path!, p)),
           actualFill: e.fill, expectedColors, colorComparable, colorMatch: colorComparable ? expectedColors.includes(e.fill!.toUpperCase()) : null, inFrame: subtree.has(e.sourceId!) };
       });
+      Object.assign(record.runtime as object, { comparisons });
       activeAspect = 'STRUCTURE';
       for (const comparison of comparisons) if (comparison.expected.length) expect(comparison.pathMatch, `${frameId} actual path ${comparison.sourceId}`).toBe(true);
       activeAspect = 'PAINT_EFFECT';
@@ -268,7 +315,8 @@ test('collects actual 26 source states without upgrading partial or fixture evid
         const sourceNavLabel = ancestors.includes('底部文字框');
         // The same Chinese label is used for a 16pt home title and a 7pt nav
         // label. Bind their structural roles before comparing glyph metrics.
-        const actualGlyphs = reference.elements.filter(e => e.label === n.textData.characters && e.glyphs.length
+        const actualGlyphs = reference.elements.filter(e => (e.label ?? e.ancestorLabel) === n.textData.characters && e.glyphs.length
+          && e.sourceTemplateSize?.width === n.size.x && e.sourceTemplateSize?.height === n.size.y
           && Boolean(e.testId?.startsWith('bottom-nav-label-')) === sourceNavLabel);
         const expectedGlyphs = (n.derivedTextData?.glyphs ?? []).map((g: { commandsBlob: number; position: {x: number; y: number}; fontSize: number }) => ({ path: sourcePath(document.blobs[g.commandsBlob]), position: g.position, fontSize: g.fontSize }));
         for (const svg of actualGlyphs) {
@@ -311,8 +359,21 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       const before = await sample(page);
       if (family === 'products') await page.getByTestId('product-folder-created').click();
       else if (family === 'home' && number === 30) { await page.mouse.up(); await expect(page.getByTestId('create-prompt')).toBeVisible(); }
-      else if (family === 'home') await page.getByTestId(number >= 32 ? `home-card-${({32:'store',33:'products',34:'community',35:'profile'} as Record<number,string>)[number]}` : 'home-inspiration-refresh').click();
+      else if (family === 'home' && number >= 32) {
+        const card = page.getByTestId(`home-card-${({32:'store',33:'products',34:'community',35:'profile'} as Record<number,string>)[number]}`);
+        // Expanded bodies contain real scrollable content. Toggle through the
+        // unobstructed source header instead of clicking the body's center.
+        await card.click({ position: { x: 80, y: 20 } });
+        await page.mouse.move(0, 0);
+        await expect(card).toHaveAttribute('aria-expanded', 'false');
+      }
+      else if (family === 'home') await page.getByTestId('home-inspiration-refresh').click();
       else if (family === 'community') { await page.getByTestId('community-source-rail').hover(); await page.mouse.wheel(number === 60 ? -94 : 94, 0); }
+      else if (family === 'chatbot' && number === 47) {
+        await expect(page.getByTestId('create-prompt')).not.toBeEditable();
+        await expect(page.getByTestId('create-app')).toBeDisabled();
+        await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame', frameId);
+      }
       else if (family === 'chatbot') { const input = page.getByTestId(number < 48 ? 'create-prompt' : 'message-input'); await input.focus(); await input.fill(`${visualPrompt}\nTask11 live input`); }
       else if (family === 'store') await page.mouse.wheel(0, 180);
       else { await page.getByTestId('login-account').fill('task11-local-account'); await page.getByTestId('login-account').focus(); }
@@ -330,7 +391,8 @@ test('collects actual 26 source states without upgrading partial or fixture evid
         sourceTextComplete: 'NOT_RUN', nativeKeyboardAndLargeFont: 'NOT_RUN', everyLocalSourceMotion: 'NOT_RUN' };
     } catch (error) {
       const message = String(error); failures.push(`${frameId}: ${message}`); record.error = message;
-      record.checks[activeAspect] = 'FAIL'; record.failedAspect = activeAspect; record.runtime = { viewports: snapshots, responses };
+      record.checks[activeAspect] = 'FAIL'; record.failedAspect = activeAspect;
+      record.runtime ??= { viewports: snapshots, responses };
     } finally {
       record.source = { nodes: rawNodes, effects: rawEffects, unsupportedEffects: unsupported,
         rawInteractions: rawNodes.filter(n => n.prototypeInteractions?.length || n.symbolData || n.symbolOverrides),
@@ -347,7 +409,9 @@ test('collects actual 26 source states without upgrading partial or fixture evid
   const capabilityBytes = await readFile(capabilityPath);
   const capability = JSON.parse(capabilityBytes.toString());
   const readonlyCapability = { path: capabilityPath, sha256: createHash('sha256').update(capabilityBytes).digest('hex'), snapshot: capability,
-    status: 'readonly-api-snapshot', detailChecks: capability.getResults.filter((r: { status: number }) => r.status === 500).map((r: {path: string; status: number}) => ({ ...r, check: 'BACKEND_BLOCKED' })), runtimeRealJob: 'NOT_RUN' };
+    status: 'readonly-api-snapshot', historical: true,
+    caveat: 'Historical capability snapshot, not a current API check. Current six-post verification is documented in live-post-display-report.md; fixture state collection does not certify live data.',
+    detailChecks: capability.getResults.filter((r: { status: number }) => r.status === 500).map((r: {path: string; status: number}) => ({ ...r, check: 'BACKEND_BLOCKED' })), runtimeRealJob: 'NOT_RUN' };
   const supplemental = [];
   for (const path of ['community-component.json', 'product-safe-area.json']) {
     const artifact = await readFile(`${output}/${path}`).catch(() => null);

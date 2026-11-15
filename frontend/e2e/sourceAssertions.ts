@@ -30,6 +30,7 @@ export async function installMobileSourceFixtures(page: Page) {
       },
     }),
   );
+  await page.route('**/api/community/posts**', route=>route.fulfill({json:{items:Array.from({length:6},(_,i)=>({id:`post-${i+1}`,author:'很长的作者名字 - 测试作者',title:`真实测试标题 ${i+1}`,body:`测试正文 ${i+1} ${'长文本内容。'.repeat(50)}正文末尾完整可读`,tags:['测试标签'],created_at:'2026-11-14T01:00:00Z'})),next_cursor:null}}));
   await page.route('**/api/community/apps**', (route) => {
     const url = new URL(route.request().url());
     const family = url.pathname.includes('/ranking')

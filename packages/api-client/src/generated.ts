@@ -704,6 +704,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/community/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Posts */
+        get: operations["posts_api_community_posts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/publications/{publication_id}": {
         parameters: {
             query?: never;
@@ -970,6 +987,31 @@ export interface components {
             messages: Record<string, never>[];
             /** Model */
             model: string;
+        };
+        /** CommunityPostPage */
+        CommunityPostPage: {
+            /** Items */
+            items: components["schemas"]["CommunityPostResponse"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** CommunityPostResponse */
+        CommunityPostResponse: {
+            /** Id */
+            id: string;
+            /** Author */
+            author: string;
+            /** Title */
+            title: string | null;
+            /** Body */
+            body: string;
+            /** Tags */
+            tags: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ConversationMessage */
         ConversationMessage: {
@@ -1438,7 +1480,7 @@ export interface components {
              */
             desired_state: "RUNNING" | "STOPPED" | "DELETED";
             /** Stop Reason */
-            stop_reason?: ("USER" | "QUOTA" | "ERROR") | null;
+            stop_reason?: ("USER" | "QUOTA" | "ERROR" | "EXTERNAL_CALLBACK_UNSUPPORTED") | null;
             /** Url */
             url?: string | null;
             /** Observed At */
@@ -3218,6 +3260,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicationPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    posts_api_community_posts_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityPostPage"];
                 };
             };
             /** @description Validation Error */

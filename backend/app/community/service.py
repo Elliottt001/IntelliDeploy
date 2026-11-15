@@ -1,6 +1,8 @@
+import base64
+import json
 from datetime import datetime, timezone
 from pathlib import Path
-from sqlalchemy import case, func, select, or_
+from sqlalchemy import case, func, select, or_, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from fastapi import HTTPException
 
@@ -8,8 +10,8 @@ from app.agent.checkpoint import save_algorithm_checkpoint
 from app.agent.contracts import ALGORITHM_VERSION, AlgorithmCheckpoint
 from app.apps.models import App, AppVersion, Instance, RequirementRecord
 from app.billing.models import Reservation, UnknownUsage
-from app.community.models import Favorite, Publication, RecentUse, SponsorReservation
-from app.core.types import AppManifest, PublicationPage, PublicationResponse, Requirement, ValidationReport
+from app.community.models import CommunityPost, Favorite, Publication, RecentUse, SponsorReservation
+from app.core.types import AppManifest, CommunityPostPage, CommunityPostResponse, PublicationPage, PublicationResponse, Requirement, ValidationReport
 from app.models.user import User
 from app.runtime.manifest import manifest_hash, validate_release_manifest
 
@@ -88,6 +90,31 @@ def list_publications(session, cursor=None, limit=20, *, user_id=None, library=N
     if cursor: query=query.where(Publication.id>cursor)
     items=list(session.scalars(query.order_by(Publication.id).limit(limit+1)))
     return PublicationPage(items=[public_response(session,p) for p in items[:limit]],next_cursor=items[limit-1].id if len(items)>limit else None)
+
+
+def list_posts(session, cursor=None, limit=20):
+    query = select(CommunityPost, User.username).join(User, User.id == CommunityPost.author_id).where(
+        CommunityPost.visibility == 'PUBLIC')
+    if cursor is not None:
+        try:
+            data = json.loads(base64.b64decode(cursor, altchars=b'-_', validate=True))
+            if not isinstance(data, list) or len(data) != 2 or not all(isinstance(item, str) for item in data):
+                raise ValueError('invalid cursor shape')
+            created_at = datetime.fromisoformat(data[0])
+            if created_at.tzinfo is None or not data[1] or len(data[1]) > 200 or not data[1].isprintable():
+                raise ValueError('invalid cursor values')
+            created_at = created_at.astimezone(timezone.utc)
+        except (ValueError, OverflowError) as exc:
+            raise HTTPException(422, {'code': 'INVALID_REQUEST', 'message': '请求参数不符合要求', 'retryable': False}) from exc
+        query = query.where(tuple_(CommunityPost.created_at, CommunityPost.id) < tuple_(created_at, data[1]))
+    rows = session.execute(query.order_by(CommunityPost.created_at.desc(), CommunityPost.id.desc()).limit(limit + 1)).all()
+    items = [CommunityPostResponse(id=post.id, author=username, title=post.title, body=post.body,
+                                   tags=post.tags, created_at=post.created_at) for post, username in rows[:limit]]
+    next_cursor = None
+    if len(rows) > limit:
+        last = items[-1]
+        next_cursor = base64.urlsafe_b64encode(json.dumps([last.created_at.isoformat(), last.id]).encode()).decode()
+    return CommunityPostPage(items=items, next_cursor=next_cursor)
 
 
 def set_favorite(session, user_id, publication_id, enabled):

@@ -36,6 +36,6 @@ function Node({node,prefix,root=false}:{node:FigmaTreeNode;prefix:string;root?:b
   </G>
  </G>;
 }
-export function FigmaTree({node,prefix,testID}:{node:FigmaTreeNode;prefix:string;testID?:string}){
- return <Svg testID={testID} pointerEvents="none" width={node.size.x} height={node.size.y} viewBox={`0 0 ${node.size.x} ${node.size.y}`}><Node node={node} prefix={prefix} root/></Svg>;
+export function FigmaTree({node,prefix,testID,width=node.size.x}:{node:FigmaTreeNode;prefix:string;testID?:string;width?:number}){
+ return <Svg testID={testID} pointerEvents="none" width={width} height={node.size.y * width / node.size.x} viewBox={`0 0 ${node.size.x} ${node.size.y}`}><Node node={node} prefix={prefix} root/></Svg>;
 }

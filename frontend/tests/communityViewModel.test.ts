@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toPublicationDetailCard, selectFeaturedPublication, unavailablePostCopy } from '../features/community/communityViewModel';
+import { toPublicationDetailCard, selectFeaturedPublication, unavailablePostCopy, toPostCopy } from '../features/community/communityViewModel';
 const publication = { id: 'p', app_id: 'a', instance_id: 'i', version_id: 'v', name: '共享笔记', summary: '', features: [], creator: '作者', preview_url: null, url: null, available: true, payer_policy: 'VISITOR' as const, sponsor_period: 'DAY' as const, sponsor_limit_units: 10, copy_url: '/copy', updated_at: '2026-11-10T00:00:00Z' };
 test('publication detail cards remain publication-backed without becoming community posts', () => {
  expect(toPublicationDetailCard(publication)).toEqual({ id: 'p', title: '共享笔记', summary: '查看应用介绍', creator: '作者', previewUrl: null, availability: '可使用' });
@@ -58,4 +58,19 @@ test.skipIf(!designSource)('community evidence generator writes isolated determi
  expect(generated.atmosphere.effects.map((effect:any)=>effect.sourceNodeId)).toEqual(['168:6379','168:6380']);
  expect(generated.atmosphere.effects.map((effect:any)=>effect.type)).toEqual(raw.map((effect:any)=>effect.type));
  expect(generated.atmosphere.effects.map((effect:any)=>effect.rawPayload)).toEqual(raw);
+});
+
+test('post copy preserves complete API text and tags without invented time or popularity',()=>{
+ const body='长正文'.repeat(200),title='长标题'.repeat(20),author='长作者'.repeat(20);
+ expect(toPostCopy({id:'p',author,title,body,tags:['标签'],created_at:'2026-11-14T01:02:03Z'})).toEqual({author,title,body,tags:['标签'],time:'2026-11-14'});
+});
+test.skipIf(!designSource)('missing controls indicator and card slots are directly bound to original Kiwi',()=>{
+ const raw=JSON.parse(readFileSync(join(designSource!,'design-data/document.kiwi.json'),'utf8'));
+ const nodes=new Map<string,any>(raw.nodeChanges.map((n:any)=>[`${n.guid.sessionID}:${n.guid.localID}`,n]));
+ for(const control of Object.values(source.controls)){
+  const original=nodes.get(control.node.sourceNodeId);expect(control.node.transform).toEqual(original.transform);expect(control.node.size).toEqual(original.size);expect(original.prototypeInteractions??[]).toEqual([]);
+ }
+ for(const evidence of [source.indicator,source.indicatorHandle,source.indicatorTarget,source.standardHeader,source.standardSummary,source.squareSummary]){
+  expect(evidence.transform).toEqual(nodes.get(evidence.sourceNodeId).transform);expect(evidence.size).toEqual(nodes.get(evidence.sourceNodeId).size);
+ }
 });

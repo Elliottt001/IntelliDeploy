@@ -1,3 +1,4 @@
+import {useCommunityPosts} from '../community/useCommunityPosts';
 import {getHomeMiboMotion} from './homeMotionPolicy';
 import {SourceRouteNode} from '../../components/mobile/sourceRouteShared';
 import {useSourceTreeMotion} from '../../components/mobile/useSourceTreeMotion';
@@ -53,6 +54,7 @@ function HomeCard({
   navigate,
   onOpen,
   onToggle,
+  communityPosts,
 }: {
   card: (typeof homeCards)[number];
   cardWidth: number;
@@ -60,6 +62,7 @@ function HomeCard({
   navigate: (href: string) => void;
   onOpen: () => void;
   onToggle: () => void;
+  communityPosts: ReturnType<typeof useCommunityPosts>;
 }) {
   const sourceNavigate = useSourceRouteTransition();
   const e = homeFigmaEvidence.cards.find((item) => item.key === card.key)!;
@@ -232,9 +235,13 @@ function HomeCard({
           </Text>
         )}
         {expanded && card.key === "community" && (
-          <Text pointerEvents="none" style={styles.detail}>
-            探索公开应用，收藏灵感与工具
-          </Text>
+          <ScrollView testID="home-community-latest" style={[styles.detail,{height:e.expandedSurface.height-104}]}>
+            <Text style={styles.latestText}>最新公开帖子</Text>
+            {communityPosts.loading&&<Text style={styles.latestText}>正在读取帖子…</Text>}
+            {!!communityPosts.error&&<Pressable accessibilityRole="button" accessibilityLabel="重试读取帖子" onPress={communityPosts.retry} style={{minHeight:44,minWidth:44}}><Text style={styles.latestText}>{communityPosts.error} 点击重试</Text></Pressable>}
+            {communityPosts.data?.items.length===0&&<Text style={styles.latestText}>暂时没有公开帖子</Text>}
+            {!!communityPosts.data?.items[0]&&<Text selectable style={styles.latestText}>{communityPosts.data.items[0].title}{'\n'}{communityPosts.data.items[0].author}{'\n'}{communityPosts.data.items[0].body}</Text>}
+          </ScrollView>
         )}
         </SourceRouteNode>
       </Animated.View>
@@ -243,6 +250,7 @@ function HomeCard({
 }
 
 export function MobileHome() {
+  const communityPosts=useCommunityPosts();
   const sourceNavigate = useSourceRouteTransition();
   const avatarPresentation=useRef<{sourceNodeId:string}|null>(null);
   const params=useLocalSearchParams<{sourceAvatar?:string}>();
@@ -290,7 +298,9 @@ export function MobileHome() {
       <Stack.Screen options={{ headerShown: false }} />
       <HomeFooterBackdrop scrollContent={<ScrollView
         showsVerticalScrollIndicator={false}
+        style={{marginHorizontal: -layout.gutter}}
         contentContainerStyle={{
+          paddingHorizontal: layout.gutter,
           paddingTop: Math.max(insets.top, 44),
           paddingBottom: 100,
         }}
@@ -329,7 +339,7 @@ export function MobileHome() {
             {({pressed})=><HomeAvatar pressed={pressed} hovered={avatarHovered} presentationRef={avatarPresentation}/>}
           </Pressable></View>
           <View style={styles.heroCopy}><SourceRouteNode sourceNodeId="270:26287" style={StyleSheet.absoluteFill}>
-            <Text style={styles.greeting}>Hi！{username}✨</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={`完整用户名：${username}`} testID="home-greeting-scroll" style={{width:146,height:49,marginLeft:2,flexShrink:0}}><Text style={styles.greeting}>Hi！{username}✨</Text></ScrollView>
             <View style={{position:"absolute",top:source.question.transform.m12,left:source.question.transform.m02}}><FigmaText testID="home-question" evidence={source.question}/></View>
             </SourceRouteNode><SourceRouteNode sourceNodeId="270:26290" style={[styles.miboLink,{left:Math.min(76.2495,viewport.width-insets.right-layout.gutter-(layout.gutter+12+82)-147.501)}]}><Pressable
               accessibilityRole="button"
@@ -355,7 +365,7 @@ export function MobileHome() {
             <FigmaText evidence={source.sectionLabels.refresh}/>
           </Pressable>
         </SourceRouteNode>
-        <SourceRouteNode sourceNodeId="270:26318" style={styles.wordCloud}><Pressable style={StyleSheet.absoluteFill} testID="home-suggestions" nativeID={cloud.sourceNodeId} accessibilityLabel="词云源按压状态" onPressIn={()=>setCloudPressed(true)} onPressOut={()=>setCloudPressed(false)}>
+        <SourceRouteNode sourceNodeId="270:26318" style={[styles.wordCloud,{width:Math.min(303,Math.max(0,usableWidth-6))}]}><ScrollView horizontal showsHorizontalScrollIndicator={false} testID="home-cloud-scroll" contentContainerStyle={{width:303,height:111}}><Pressable style={{width:303,height:111}} testID="home-suggestions" nativeID={cloud.sourceNodeId} accessibilityLabel="词云源按压状态" onPressIn={()=>setCloudPressed(true)} onPressOut={()=>setCloudPressed(false)}>
           <View pointerEvents="none" accessibilityElementsHidden style={StyleSheet.absoluteFill}><FigmaTree node={cloudState} prefix="home-cloud-source-motion"/></View>
           {cloud.items.map((item) => {
             const suggestion = homeSuggestions.find(
@@ -398,7 +408,7 @@ export function MobileHome() {
               </View>
             );
           })}
-        </Pressable></SourceRouteNode>
+        </Pressable></ScrollView></SourceRouteNode>
         <SourceRouteNode sourceNodeId="270:26314" style={styles.functionHeader}>
           <View style={{width:source.sectionIcon.size.width,height:source.sectionIcon.size.height}}><FigmaGeometry geometry={source.sectionIcon.geometry as readonly FigmaVectorLayer[]} width={source.sectionIcon.size.width} height={source.sectionIcon.size.height} prefix="home-functions-icon"/></View>
           <FigmaText evidence={source.sectionLabels.functions}/>
@@ -410,6 +420,7 @@ export function MobileHome() {
               <HomeCard
                 key={card.key}
                 card={card}
+                communityPosts={communityPosts}
                 cardWidth={cardWidth}
                 expanded={expandedCard === card.key}
                 navigate={navigate}
@@ -461,8 +472,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     lineHeight: 49,
     color: "#404040",
-    marginLeft: 2,
-    width:146,textAlign:'center',
+    minWidth:146,textAlign:'center',
     // Chromium's live PingFang 20/49 line baseline is 31; preserve the source glyph baseline without changing API copy or its frame.
     transform:Platform.OS==='web'?[{translateY:source.greetingMetrics.baseline-31}]:undefined,
   },
@@ -571,6 +581,7 @@ const styles = StyleSheet.create({
     minWidth: 100,
   },
   arrow: { position: "absolute", top: 19, width: 44.5, height: 44.5 },
+  latestText:{fontFamily:mobileFontFamilies.pingFang,fontSize:12,lineHeight:20,color:"#7F80A1"},
   detail: {
     position: "absolute",
     top: 92,

@@ -63,6 +63,7 @@ test('root layout consumes the single tracked mobile font asset map', async () =
     AlibabaPuHuiTiRegular: '../assets/fonts/AlibabaPuHuiTi-3-55-Regular.ttf',
     AlibabaPuHuiTiRegularL3:
       '../assets/fonts/AlibabaPuHuiTi-3-55-RegularL3.ttf',
+    AlibabaPuHuiTiMedium: '../assets/fonts/Alibaba_PuHuiTi_2.0_65_Medium_65_Medium.ttf',
     AlibabaPuHuiTiSemiBold: '../assets/fonts/AlibabaPuHuiTi-3-75-SemiBold.ttf',
     AlibabaPuHuiTiBold: '../assets/fonts/AlibabaPuHuiTi-3-85-Bold.ttf',
   };

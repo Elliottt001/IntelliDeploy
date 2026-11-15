@@ -2,7 +2,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy.orm import Session
 from app.community import service
-from app.core.types import PublishRequest, PublicationPage, PublicationResponse, CopyRequest, CreateAppResponse
+from app.core.types import CommunityPostPage, PublishRequest, PublicationPage, PublicationResponse, CopyRequest, CreateAppResponse
 from app.database import get_db
 from app.models.user import User
 from app.utils.security import get_current_user
@@ -27,6 +27,12 @@ def publish(app_id:str,body:PublishRequest,user:User=Depends(get_current_user),d
 @router.get('/api/community/apps',response_model=PublicationPage)
 def listing(cursor:str|None=None,limit:int=Query(default=20,ge=1,le=100),db:Session=Depends(get_db)):
     return service.list_publications(db,cursor,limit)
+
+
+@router.get('/api/community/posts', response_model=CommunityPostPage)
+def posts(cursor: str | None = Query(default=None, max_length=1024),
+          limit: int = Query(default=20, ge=1, le=100), db: Session = Depends(get_db)):
+    return service.list_posts(db, cursor, limit)
 
 
 @router.get('/api/publications/{publication_id}',response_model=PublicationResponse)

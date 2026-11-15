@@ -1791,6 +1791,1008 @@ export const communityEvidence = {
       }
     ]
   },
+  "controls": {
+    "top": {
+      "node": {
+        "sourceNodeId": "818:5813",
+        "size": {
+          "x": 70,
+          "y": 25
+        },
+        "transform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 215,
+          "m10": 0,
+          "m11": 1,
+          "m12": 106
+        },
+        "cornerRadius": 9999,
+        "opacity": 1,
+        "clipsContent": false,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.8732931613922119,
+              "g": 0.5488469004631042,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.10000000149011612,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.8732931613922119,
+              "c1": 0.5488469004631042,
+              "c2": 1,
+              "c3": 0.10000000149011612
+            }
+          }
+        ],
+        "strokePaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.6549019813537598,
+              "g": 0.545098066329956,
+              "b": 0.9803921580314636,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.6549019813537598,
+              "c1": 0.545098066329956,
+              "c2": 0.9803921580314636,
+              "c3": 1
+            }
+          }
+        ],
+        "effects": [],
+        "fontSize": null,
+        "lineHeight": null,
+        "textColor": "#DF8CFF"
+      },
+      "art": {
+        "borderWidths": {
+          "bottom": 1,
+          "left": 1,
+          "right": 1,
+          "top": 1
+        },
+        "componentValues": [],
+        "cornerRadii": {
+          "bottomLeft": 9999,
+          "bottomRight": 9999,
+          "topLeft": 9999,
+          "topRight": 9999
+        },
+        "derivedValues": [],
+        "effects": [],
+        "fills": [
+          {
+            "color": "#7C62FF",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          },
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "geometry": [
+          {
+            "fill": "#A78BFA",
+            "fillRule": "nonzero",
+            "opacity": 1,
+            "paint": {
+              "color": "#A78BFA",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 M70 12.5 M70 12.5 M0 12.5 M12.5 0 L12.5 1 L57.5 1 L57.5 0 L57.5 -1 L12.5 -1 L12.5 0 Z M70 12.5 M57.5 25 L57.5 24 L12.499998 24 L12.499998 25 L12.499998 26 L57.5 26 L57.5 25 Z M0 12.5 M12.499998 25 L12.499998 24 C6.148724 24 1 18.851274 1 12.5 L0 12.5 L-1 12.5 C-1 19.955843 5.044154 26 12.499998 26 L12.499998 25 Z M70 12.5 L69 12.5 C69 18.851274 63.851273 24 57.5 24 L57.5 25 L57.5 26 C64.955841 26 71 19.955845 71 12.5 L70 12.5 Z M57.5 0 L57.5 1 C63.851276 1 69 6.148726 69 12.5 L70 12.5 L71 12.5 C71 5.044156 64.955849 -1 57.5 -1 L57.5 0 Z M12.5 0 L12.5 -1 C5.044157 -1 -1 5.044156 -1 12.5 L0 12.5 L1 12.5 C1 6.148726 6.148726 1 12.5 1 L12.5 0 Z",
+            "sourceNodeId": "818:5813",
+            "strokeLinecap": "butt",
+            "strokeLinejoin": "miter"
+          },
+          {
+            "fill": "#DF8CFF",
+            "fillRule": "nonzero",
+            "opacity": 0.1,
+            "paint": {
+              "color": "#DF8CFF",
+              "opacity": 0.1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 C0 5.596441 5.596441 0 12.5 0 L57.5 0 C64.403564 0 70 5.596441 70 12.5 L70 12.5 C70 19.403559 64.403557 25 57.5 25 L12.499998 25 C5.596439 25 0 19.403559 0 12.5 L0 12.5 Z",
+            "sourceNodeId": "818:5813"
+          }
+        ],
+        "instanceNodeIds": [],
+        "key": "settings",
+        "noSymbolReason": "no-instance-or-symbol-in-audited-subtree",
+        "overrides": [],
+        "size": {
+          "height": 25,
+          "width": 70
+        },
+        "sourceClipsContent": false,
+        "sourceKind": "node",
+        "sourceNodeIds": [
+          "818:5813"
+        ],
+        "strokes": [
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceEffects": [],
+        "surfaceFills": [
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceNodeId": "818:5813",
+        "surfaceStrokes": [
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ]
+      }
+    },
+    "search": {
+      "node": {
+        "sourceNodeId": "825:5886",
+        "size": {
+          "x": 25,
+          "y": 25
+        },
+        "transform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 294,
+          "m10": 0,
+          "m11": 1,
+          "m12": 105
+        },
+        "cornerRadius": 9999,
+        "opacity": 1,
+        "clipsContent": false,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.8732931613922119,
+              "g": 0.5488469004631042,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.10000000149011612,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.8732931613922119,
+              "c1": 0.5488469004631042,
+              "c2": 1,
+              "c3": 0.10000000149011612
+            }
+          }
+        ],
+        "strokePaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.6549019813537598,
+              "g": 0.545098066329956,
+              "b": 0.9803921580314636,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.6549019813537598,
+              "c1": 0.545098066329956,
+              "c2": 0.9803921580314636,
+              "c3": 1
+            }
+          }
+        ],
+        "effects": [],
+        "fontSize": null,
+        "lineHeight": null,
+        "textColor": "#DF8CFF"
+      },
+      "art": {
+        "borderWidths": {
+          "bottom": 1,
+          "left": 1,
+          "right": 1,
+          "top": 1
+        },
+        "componentValues": [],
+        "cornerRadii": {
+          "bottomLeft": 9999,
+          "bottomRight": 9999,
+          "topLeft": 9999,
+          "topRight": 9999
+        },
+        "derivedValues": [],
+        "effects": [],
+        "fills": [
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "geometry": [
+          {
+            "fill": "#7C62FF",
+            "fillRule": "nonzero",
+            "opacity": 1,
+            "paint": {
+              "color": "#7C62FF",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M1.61967 2.68033 C1.912563 2.973223 2.387436 2.973223 2.68033 2.68033 C2.973223 2.387436 2.973223 1.912563 2.68033 1.61967 L2.15 2.15 L1.61967 2.68033 Z M0.53033 -0.53033 C0.237437 -0.823223 -0.237437 -0.823223 -0.53033 -0.53033 C-0.823223 -0.237437 -0.823223 0.237437 -0.53033 0.53033 L0 0 L0.53033 -0.53033 Z M2.15 2.15 L2.68033 1.61967 L0.53033 -0.53033 L0 0 L-0.53033 0.53033 L1.61967 2.68033 L2.15 2.15 Z",
+            "sourceNodeId": "818:5824",
+            "strokeLinecap": "round",
+            "strokeLinejoin": "miter",
+            "transform": "matrix(1 0 0 1 15.35 15.35)"
+          },
+          {
+            "fill": "#7C62FF",
+            "fillRule": "nonzero",
+            "opacity": 1,
+            "paint": {
+              "color": "#7C62FF",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M8 4 L7.25 4 C7.25 5.794926 5.794926 7.25 4 7.25 L4 8 L4 8.75 C6.623353 8.75 8.75 6.623353 8.75 4 L8 4 Z M4 8 L4 7.25 C2.205075 7.25 0.75 5.794926 0.75 4 L0 4 L-0.75 4 C-0.75 6.623353 1.376647 8.75 4 8.75 L4 8 Z M0 4 L0.75 4 C0.75 2.205075 2.205075 0.75 4 0.75 L4 0 L4 -0.75 C1.376647 -0.75 -0.75 1.376647 -0.75 4 L0 4 Z M4 0 L4 0.75 C5.794926 0.75 7.25 2.205075 7.25 4 L8 4 L8.75 4 C8.75 1.376647 6.623353 -0.75 4 -0.75 L4 0 Z",
+            "sourceNodeId": "818:5823",
+            "strokeLinecap": "round",
+            "strokeLinejoin": "miter",
+            "transform": "matrix(1 0 0 1 8.5 8.5)"
+          },
+          {
+            "fill": "#A78BFA",
+            "fillRule": "nonzero",
+            "opacity": 1,
+            "paint": {
+              "color": "#A78BFA",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 M25 12.5 M25 12.5 M0 12.5 M12.5 0 M25 12.5 M12.5 25 M0 12.5 M12.5 25 L12.5 24 C6.148726 24 1 18.851274 1 12.5 L0 12.5 L-1 12.5 C-1 19.955843 5.044156 26 12.5 26 L12.5 25 Z M25 12.5 L24 12.5 C24 18.851274 18.851274 24 12.5 24 L12.5 25 L12.5 26 C19.955843 26 26 19.955843 26 12.5 L25 12.5 Z M12.5 0 L12.5 1 C18.851274 1 24 6.148726 24 12.5 L25 12.5 L26 12.5 C26 5.044156 19.955843 -1 12.5 -1 L12.5 0 Z M12.5 0 L12.5 -1 C5.044156 -1 -1 5.044156 -1 12.5 L0 12.5 L1 12.5 C1 6.148726 6.148726 1 12.5 1 L12.5 0 Z",
+            "sourceNodeId": "825:5886",
+            "strokeLinecap": "butt",
+            "strokeLinejoin": "miter"
+          },
+          {
+            "fill": "#DF8CFF",
+            "fillRule": "nonzero",
+            "opacity": 0.1,
+            "paint": {
+              "color": "#DF8CFF",
+              "opacity": 0.1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 C0 5.596441 5.596441 0 12.5 0 L12.5 0 C19.403559 0 25 5.596441 25 12.5 L25 12.5 C25 19.403559 19.403559 25 12.5 25 L12.5 25 C5.596441 25 0 19.403559 0 12.5 L0 12.5 Z",
+            "sourceNodeId": "825:5886"
+          }
+        ],
+        "instanceNodeIds": [],
+        "key": "search",
+        "noSymbolReason": "no-instance-or-symbol-in-audited-subtree",
+        "overrides": [],
+        "size": {
+          "height": 25,
+          "width": 25
+        },
+        "sourceClipsContent": false,
+        "sourceKind": "node",
+        "sourceNodeIds": [
+          "818:5822",
+          "818:5823",
+          "818:5824",
+          "825:5886"
+        ],
+        "strokes": [
+          {
+            "color": "#7C62FF",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          },
+          {
+            "color": "#7C62FF",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          },
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceEffects": [],
+        "surfaceFills": [
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceNodeId": "825:5886",
+        "surfaceStrokes": [
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ]
+      }
+    },
+    "bell": {
+      "node": {
+        "sourceNodeId": "825:6055",
+        "size": {
+          "x": 25,
+          "y": 25
+        },
+        "transform": {
+          "m00": 1,
+          "m01": 0,
+          "m02": 329,
+          "m10": 0,
+          "m11": 1,
+          "m12": 105
+        },
+        "cornerRadius": 9999,
+        "opacity": 1,
+        "clipsContent": false,
+        "fillPaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.8732931613922119,
+              "g": 0.5488469004631042,
+              "b": 1,
+              "a": 1
+            },
+            "opacity": 0.10000000149011612,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.8732931613922119,
+              "c1": 0.5488469004631042,
+              "c2": 1,
+              "c3": 0.10000000149011612
+            }
+          }
+        ],
+        "strokePaints": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.6549019813537598,
+              "g": 0.545098066329956,
+              "b": 0.9803921580314636,
+              "a": 1
+            },
+            "opacity": 1,
+            "visible": true,
+            "blendMode": "NORMAL",
+            "authoredColor": {
+              "space": "DEFAULT",
+              "c0": 0.6549019813537598,
+              "c1": 0.545098066329956,
+              "c2": 0.9803921580314636,
+              "c3": 1
+            }
+          }
+        ],
+        "effects": [],
+        "fontSize": null,
+        "lineHeight": null,
+        "textColor": "#DF8CFF"
+      },
+      "art": {
+        "borderWidths": {
+          "bottom": 1,
+          "left": 1,
+          "right": 1,
+          "top": 1
+        },
+        "componentValues": [],
+        "cornerRadii": {
+          "bottomLeft": 9999,
+          "bottomRight": 9999,
+          "topLeft": 9999,
+          "topRight": 9999
+        },
+        "derivedValues": [],
+        "effects": [],
+        "fills": [
+          {
+            "color": "#000000",
+            "opacity": 0.0001,
+            "type": "SOLID",
+            "variableIds": []
+          },
+          {
+            "color": "#7C62FF",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          },
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "geometry": [
+          {
+            "fill": "#000000",
+            "fillRule": "nonzero",
+            "opacity": 0.0001,
+            "paint": {
+              "color": "#000000",
+              "opacity": 0.0001,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 0 L15 0 L15 15 L0 15 L0 0 Z",
+            "sourceNodeId": "825:6049",
+            "transform": "matrix(1 0 0 1 5 5)"
+          },
+          {
+            "fill": "#7C62FF",
+            "fillRule": "evenodd",
+            "opacity": 1,
+            "paint": {
+              "color": "#7C62FF",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M5.625548 0.004515 C4.616284 -0.046226 3.63269 0.332541 2.918131 1.047099 C2.203573 1.761657 1.824806 2.745252 1.875548 3.754515 L1.875548 5.629516 C1.875548 5.829515 1.769298 5.967016 1.425548 6.254516 L1.175548 6.492016 C0.424802 6.997462 -0.017777 7.849662 0.000548 8.754516 C0.000548 9.598266 0.663048 9.898266 1.681798 10.004516 L2.500548 10.004516 L8.750547 10.004516 L9.569298 10.004516 C10.588047 9.917016 11.250547 9.617016 11.250547 8.754516 C11.268187 7.843007 10.826745 6.983603 10.075548 6.467015 L9.806797 6.254516 C9.463047 5.973266 9.375547 5.829515 9.375547 5.629516 L9.375547 3.754515 C9.42629 2.745252 9.047523 1.761657 8.332964 1.047099 C7.618406 0.332541 6.634811 -0.046226 5.625548 0.004515 Z M5.625538 1.25438 C6.302957 1.203281 6.968967 1.450215 7.449336 1.930583 C7.929704 2.410951 8.176638 3.076961 8.125539 3.75438 L8.125539 5.62938 C8.136566 6.270617 8.467237 6.863946 9.006788 7.21063 L9.300539 7.44813 C9.708921 7.71062 9.968639 8.151213 10.000539 8.63563 C9.828646 8.692267 9.650009 8.725893 9.469288 8.73563 L8.769288 8.73563 L2.500538 8.73563 L1.800538 8.73563 C1.613499 8.727567 1.428446 8.693921 1.250538 8.63563 C1.278176 8.15467 1.530546 7.714759 1.931788 7.44813 L2.206789 7.21063 C2.760682 6.872777 3.106324 6.277896 3.125538 5.62938 L3.125538 3.75438 C3.074439 3.076961 3.321373 2.410951 3.801742 1.930583 C4.28211 1.450215 4.94812 1.203281 5.625538 1.25438 Z M5.625541 11.254403 C5.265519 11.252372 4.923854 11.095206 4.688041 10.823153 C4.549197 10.630993 4.313585 10.53393 4.079676 10.572533 C3.845768 10.611135 3.653836 10.778755 3.584097 11.005338 C3.514359 11.231921 3.578821 11.478456 3.750541 11.641903 C4.2191 12.190081 4.9044 12.505319 5.625541 12.504403 C6.341644 12.50666 7.024334 12.201725 7.500541 11.666903 C7.710418 11.406331 7.677862 11.026694 7.426686 10.805659 C7.17551 10.584624 6.794815 10.600601 6.563041 10.841904 C6.323805 11.106998 5.982615 11.257122 5.625541 11.254403 Z",
+            "sourceNodeId": "825:6050",
+            "transform": "matrix(1 0 0 1 6.874444 6.24564)"
+          },
+          {
+            "fill": "#A78BFA",
+            "fillRule": "nonzero",
+            "opacity": 1,
+            "paint": {
+              "color": "#A78BFA",
+              "opacity": 1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 M25 12.5 M25 12.5 M0 12.5 M12.5 0 M25 12.5 M12.5 25 M0 12.5 M12.5 25 L12.5 24 C6.148726 24 1 18.851274 1 12.5 L0 12.5 L-1 12.5 C-1 19.955843 5.044156 26 12.5 26 L12.5 25 Z M25 12.5 L24 12.5 C24 18.851274 18.851274 24 12.5 24 L12.5 25 L12.5 26 C19.955843 26 26 19.955843 26 12.5 L25 12.5 Z M12.5 0 L12.5 1 C18.851274 1 24 6.148726 24 12.5 L25 12.5 L26 12.5 C26 5.044156 19.955843 -1 12.5 -1 L12.5 0 Z M12.5 0 L12.5 -1 C5.044156 -1 -1 5.044156 -1 12.5 L0 12.5 L1 12.5 C1 6.148726 6.148726 1 12.5 1 L12.5 0 Z",
+            "sourceNodeId": "825:6055",
+            "strokeLinecap": "butt",
+            "strokeLinejoin": "miter"
+          },
+          {
+            "fill": "#DF8CFF",
+            "fillRule": "nonzero",
+            "opacity": 0.1,
+            "paint": {
+              "color": "#DF8CFF",
+              "opacity": 0.1,
+              "type": "SOLID",
+              "variableIds": []
+            },
+            "path": "M0 12.5 C0 5.596441 5.596441 0 12.5 0 L12.5 0 C19.403559 0 25 5.596441 25 12.5 L25 12.5 C25 19.403559 19.403559 25 12.5 25 L12.5 25 C5.596441 25 0 19.403559 0 12.5 L0 12.5 Z",
+            "sourceNodeId": "825:6055"
+          }
+        ],
+        "instanceNodeIds": [],
+        "key": "bell",
+        "noSymbolReason": "no-instance-or-symbol-in-audited-subtree",
+        "overrides": [],
+        "size": {
+          "height": 25,
+          "width": 25
+        },
+        "sourceClipsContent": false,
+        "sourceKind": "node",
+        "sourceNodeIds": [
+          "825:6049",
+          "825:6050",
+          "825:6055"
+        ],
+        "strokes": [
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceEffects": [],
+        "surfaceFills": [
+          {
+            "color": "#DF8CFF",
+            "opacity": 0.1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ],
+        "surfaceNodeId": "825:6055",
+        "surfaceStrokes": [
+          {
+            "color": "#A78BFA",
+            "opacity": 1,
+            "type": "SOLID",
+            "variableIds": []
+          }
+        ]
+      }
+    }
+  },
+  "topLabel": {
+    "sourceNodeId": "818:5814",
+    "size": {
+      "x": 44,
+      "y": 15
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 13,
+      "m10": 0,
+      "m11": 1,
+      "m12": 5
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.48780548572540283,
+          "g": 0.3853665888309479,
+          "b": 1,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.48780548572540283,
+          "c1": 0.3853665888309479,
+          "c2": 1,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": 10,
+    "lineHeight": {
+      "value": 15,
+      "units": "PIXELS"
+    },
+    "textColor": "#7C62FF",
+    "characters": "今日十大",
+    "fontName": {
+      "family": "PingFang SC",
+      "style": "Bold",
+      "postscript": "_-"
+    },
+    "glyphs": [
+      {
+        "path": "M0.418 0.569 Q0.547 0.515 0.651 0.437 L0.601 0.358 Q0.485 0.445 0.366 0.493 L0.418 0.569 Z M0.143 0.335 L0.857 0.335 L0.857 0.262 Q0.764 0.021 0.468 -0.105 L0.404 -0.022 Q0.648 0.074 0.744 0.246 L0.143 0.246 L0.143 0.335 Z M0.535 0.82 Q0.724 0.613 0.97 0.493 L0.92 0.404 Q0.675 0.529 0.501 0.729 Q0.342 0.541 0.082 0.403 L0.032 0.493 Q0.293 0.625 0.467 0.82 L0.535 0.82 Z",
+        "position": {
+          "x": 0,
+          "y": 11.100000381469727
+        },
+        "fontSize": 10,
+        "firstCharacter": 0,
+        "styleId": 0,
+        "fill": "#7C62FF",
+        "opacity": 1
+      },
+      {
+        "path": "M0.83 0.786 L0.83 -0.098 L0.735 -0.098 L0.735 -0.028 L0.284 -0.028 L0.284 -0.099 L0.189 -0.099 L0.189 0.786 L0.83 0.786 Z M0.284 0.065 L0.735 0.065 L0.735 0.343 L0.284 0.343 L0.284 0.065 Z M0.284 0.436 L0.735 0.436 L0.735 0.694 L0.284 0.694 L0.284 0.436 Z",
+        "position": {
+          "x": 11,
+          "y": 11.100000381469727
+        },
+        "fontSize": 10,
+        "firstCharacter": 1,
+        "styleId": 0,
+        "fill": "#7C62FF",
+        "opacity": 1
+      },
+      {
+        "path": "M0.455 0.818 L0.551 0.818 L0.551 0.499 L0.948 0.499 L0.948 0.407 L0.551 0.407 L0.551 -0.102 L0.455 -0.102 L0.455 0.407 L0.054 0.407 L0.054 0.499 L0.455 0.499 L0.455 0.818 Z",
+        "position": {
+          "x": 22,
+          "y": 11.100000381469727
+        },
+        "fontSize": 10,
+        "firstCharacter": 2,
+        "styleId": 0,
+        "fill": "#7C62FF",
+        "opacity": 1
+      },
+      {
+        "path": "M0.058 0.565 L0.441 0.565 Q0.451 0.65 0.452 0.732 L0.452 0.819 L0.548 0.819 L0.548 0.754 Q0.548 0.655 0.536 0.565 L0.942 0.565 L0.942 0.473 L0.56 0.473 Q0.665 0.153 0.963 -0.023 L0.904 -0.1 Q0.615 0.078 0.501 0.395 Q0.402 0.052 0.097 -0.109 L0.036 -0.029 Q0.345 0.121 0.425 0.473 L0.058 0.473 L0.058 0.565 Z",
+        "position": {
+          "x": 33,
+          "y": 11.100000381469727
+        },
+        "fontSize": 10,
+        "firstCharacter": 3,
+        "styleId": 0,
+        "fill": "#7C62FF",
+        "opacity": 1
+      }
+    ]
+  },
+  "indicator": {
+    "sourceNodeId": "825:5888",
+    "size": {
+      "x": 146,
+      "y": 5
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 114,
+      "m10": 0,
+      "m11": 1,
+      "m12": 776
+    },
+    "cornerRadius": 30,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.8407264351844788,
+          "g": 0.8407264351844788,
+          "b": 0.8407264351844788,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.8407264351844788,
+          "c1": 0.8407264351844788,
+          "c2": 0.8407264351844788,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": "#D6D6D6"
+  },
+  "indicatorHandle": {
+    "sourceNodeId": "825:5889",
+    "size": {
+      "x": 61,
+      "y": 5
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 114,
+      "m10": 0,
+      "m11": 1,
+      "m12": 776
+    },
+    "cornerRadius": 30,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.48627451062202454,
+          "g": 0.3843137323856354,
+          "b": 1,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "colorVar": {
+          "value": {
+            "alias": {
+              "guid": {
+                "sessionID": 106,
+                "localID": 76525
+              }
+            }
+          },
+          "dataType": "ALIAS",
+          "resolvedDataType": "COLOR"
+        },
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.48627451062202454,
+          "c1": 0.3843137323856354,
+          "c2": 1,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": "#7C62FF"
+  },
+  "indicatorTarget": {
+    "sourceNodeId": "825:6688",
+    "size": {
+      "x": 61,
+      "y": 5
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 154,
+      "m10": 0,
+      "m11": 1,
+      "m12": 776
+    },
+    "cornerRadius": 30,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.48627451062202454,
+          "g": 0.3843137323856354,
+          "b": 1,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "colorVar": {
+          "value": {
+            "alias": {
+              "guid": {
+                "sessionID": 106,
+                "localID": 76525
+              }
+            }
+          },
+          "dataType": "ALIAS",
+          "resolvedDataType": "COLOR"
+        },
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.48627451062202454,
+          "c1": 0.3843137323856354,
+          "c2": 1,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": "#7C62FF"
+  },
+  "standardHeader": {
+    "sourceNodeId": "270:24569",
+    "size": {
+      "x": 246.0500030517578,
+      "y": 30.06640625
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 17,
+      "m10": 0,
+      "m11": 1,
+      "m12": 17
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": null
+  },
+  "standardSummary": {
+    "sourceNodeId": "270:24576",
+    "size": {
+      "x": 246.0500030517578,
+      "y": 32
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 16.99999237060547,
+      "m10": 0,
+      "m11": 1,
+      "m12": 59.06640625
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": true,
+    "fillPaints": [],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": null
+  },
+  "standardBodyText": {
+    "sourceNodeId": "270:24577",
+    "size": {
+      "x": 246.0500030517578,
+      "y": 32
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 0,
+      "m10": 0,
+      "m11": 1,
+      "m12": 0
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.2862745225429535,
+          "g": 0.2705882489681244,
+          "b": 0.32549020648002625,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.2862745225429535,
+          "c1": 0.2705882489681244,
+          "c2": 0.32549020648002625,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": 12,
+    "lineHeight": {
+      "value": 16,
+      "units": "PIXELS"
+    },
+    "textColor": "#494553"
+  },
+  "squareSummary": {
+    "sourceNodeId": "270:24621",
+    "size": {
+      "x": 48,
+      "y": 30
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 48.75,
+      "m10": 0,
+      "m11": 1,
+      "m12": 52.75
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": null,
+    "lineHeight": null,
+    "textColor": null
+  },
+  "squareText": {
+    "sourceNodeId": "270:24622",
+    "size": {
+      "x": 48,
+      "y": 30
+    },
+    "transform": {
+      "m00": 1,
+      "m01": 0,
+      "m02": 0,
+      "m10": 0,
+      "m11": 1,
+      "m12": 0
+    },
+    "cornerRadius": 0,
+    "opacity": 1,
+    "clipsContent": false,
+    "fillPaints": [
+      {
+        "type": "SOLID",
+        "color": {
+          "r": 0.09803921729326248,
+          "g": 0.10980392247438431,
+          "b": 0.11764705926179886,
+          "a": 1
+        },
+        "opacity": 1,
+        "visible": true,
+        "blendMode": "NORMAL",
+        "authoredColor": {
+          "space": "DEFAULT",
+          "c0": 0.09803921729326248,
+          "c1": 0.10980392247438431,
+          "c2": 0.11764705926179886,
+          "c3": 1
+        }
+      }
+    ],
+    "strokePaints": [],
+    "effects": [],
+    "fontSize": 12,
+    "lineHeight": {
+      "value": 15,
+      "units": "PIXELS"
+    },
+    "textColor": "#191C1E"
+  },
   "rail": {
     "sourceNodeId": "825:5887",
     "size": {

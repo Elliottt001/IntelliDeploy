@@ -4,6 +4,7 @@ export const mobileFontFamilies = {
   display: 'ZiTiQuanWeiJunHei',
   body: 'AlibabaPuHuiTiRegular',
   bodyL3: 'AlibabaPuHuiTiRegularL3',
+  medium: 'AlibabaPuHuiTiMedium',
   emphasis: 'AlibabaPuHuiTiSemiBold',
   pingFang: Platform.select({
     ios: 'PingFang SC',
