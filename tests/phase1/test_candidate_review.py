@@ -366,3 +366,49 @@ def test_secret_scanner_distinguishes_source_expressions_from_literal_secrets(tm
     assert 'security:secret-literal' not in {f.id for f in scan_security('expression',candidate,profile(),policy()).findings}
     (root/'provider.js').write_text('token = "plain-secret-value";\n')
     assert 'security:secret-literal' in {f.id for f in scan_security('literal',candidate,profile(),policy()).findings}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('review_kind',['candidate','security'])
+async def test_review_corrects_invalid_category_without_losing_blocking_finding(tmp_path, review_kind):
+    import json
+    from app.agent.review import review_with_model
+    from app.agent.security import security_review_with_model, scan_security
+    from app.core.types import ModelTurn
+    candidate=draft(tmp_path)
+    class Model:
+        calls=0
+        async def complete(self,messages,tools,model):
+            self.calls+=1
+            payload=json.loads(messages[1]['content'])
+            finding={'id':'runtime-config','category':'DEPLOYMENT' if self.calls==1 else 'RUNTIME',
+                'severity':'BLOCKING','message':'runtime configuration missing',
+                'evidence_ref':next(x for x in payload['evidence_refs'] if x.startswith('manifest:')),'acceptance_ids':[]}
+            return ModelTurn(assistant_message={'role':'assistant','content':json.dumps({'findings':[finding]})})
+    model=Model()
+    if review_kind=='candidate':
+        result=await review_with_model('repair-schema',candidate,notes_requirement(),route(),model)
+    else:
+        result=await security_review_with_model('repair-schema',candidate,None,scan_security('repair-schema',candidate,None,None),model)
+    assert model.calls==2
+    assert [(f.id,f.severity,f.category) for f in result.findings]==[('runtime-config','BLOCKING','RUNTIME')]
+
+
+@pytest.mark.asyncio
+async def test_review_correction_cannot_remove_blocking_concern(tmp_path):
+    import json
+    from app.agent.review import review_with_model
+    from app.core.types import ModelTurn
+    candidate=draft(tmp_path)
+    class Model:
+        calls=0
+        async def complete(self,messages,tools,model):
+            self.calls+=1
+            payload=json.loads(messages[1]['content'])
+            findings=[] if self.calls>1 else [{'id':'blocking','severity':'BLOCKING','category':'DEPLOYMENT',
+                'message':'cannot start','evidence_ref':next(x for x in payload['evidence_refs'] if x.startswith('manifest:'))}]
+            return ModelTurn(assistant_message={'content':json.dumps({'findings':findings})})
+    model=Model()
+    with pytest.raises(ValueError,match='removed a blocking'):
+        await review_with_model('no-downgrade',candidate,notes_requirement(),route(),model)
+    assert model.calls==2

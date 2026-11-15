@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Literal
+import json
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,6 +41,30 @@ def parse_model_findings(content: object, allowed_evidence: set[str]):
     if unknown:
         raise ValueError("model review used unknown evidence reference")
     return findings
+
+
+async def complete_review(model, messages, model_name, allowed_evidence):
+    blocking_ids = set()
+    for attempt in range(2):
+        turn = await model.complete(messages, [], model_name)
+        content = turn.assistant_message.get("content")
+        try:
+            findings = parse_model_findings(content, allowed_evidence)
+            if not blocking_ids <= {f.id for f in findings if f.severity == "BLOCKING"}:
+                raise ValueError("review correction removed a blocking finding")
+            return findings
+        except ValueError as exc:
+            if attempt:
+                raise
+            try:
+                raw = json.loads(content)
+                blocking_ids = {f['id'] for f in raw.get('findings', [])
+                                if isinstance(f, dict) and f.get('severity') == 'BLOCKING' and isinstance(f.get('id'), str)}
+            except (ValueError, TypeError, AttributeError):
+                pass
+            messages = [*messages, {"role": "assistant", "content": content or ""},
+                        {"role": "user", "content": "Correct only the invalid review structure using the supplied schema and evidence. "
+                         "Preserve all findings and BLOCKING severities; do not omit concerns to pass validation. Error: " + str(exc)}]
 
 
 def _finding(
@@ -244,7 +269,7 @@ async def review_with_model(
         sha = hashlib.sha256(raw).hexdigest()
         source_evidence[name]={'content':excerpt,'sha256':sha,'truncated':len(excerpt)<len(text)}
         allowed_evidence.add('file:'+name+':'+sha)
-    turn = await model.complete(
+    findings = await complete_review(model,
         [
             {
                 "role": "system",
@@ -274,11 +299,8 @@ async def review_with_model(
                 ),
             },
         ],
-        [],
         "candidate-review",
-    )
-    findings = parse_model_findings(
-        turn.assistant_message.get("content"), allowed_evidence
+        allowed_evidence,
     )
     acceptance_ids = {item.id for item in requirement.acceptance}
     if any(not set(item.acceptance_ids) <= acceptance_ids for item in findings):

@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from app.agent.contracts import ReviewFinding, ReviewReport
-from app.agent.review import parse_model_findings, _StrictReviewPayload
+from app.agent.review import complete_review, _StrictReviewPayload
 from app.runtime.manifest import manifest_hash
 
 
@@ -143,7 +143,7 @@ async def security_review_with_model(
     if profile is not None:
         allowed_evidence.add(f"profile:{profile.repo_url}@{profile.commit}")
         allowed_evidence.update(item.reference for item in profile.evidence_refs)
-    turn = await model.complete(
+    findings = await complete_review(model,
         [
             {
                 "role": "system",
@@ -177,11 +177,8 @@ async def security_review_with_model(
                 ),
             },
         ],
-        [],
         "candidate-security-review",
-    )
-    findings = parse_model_findings(
-        turn.assistant_message.get("content"), allowed_evidence
+        allowed_evidence,
     )
     operation_id = getattr(model, "phase", None)
     if not isinstance(operation_id, str):
