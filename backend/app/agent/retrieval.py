@@ -86,6 +86,7 @@ def _merge_rows(rows: list[tuple[str, dict]]) -> list[RetrievalCandidate]:
                 "statuses": [],
                 "file_tree": [],
                 "key_files": {},
+                "topics": [],
                 "compatibility": "UNKNOWN",
             },
         )
@@ -100,6 +101,7 @@ def _merge_rows(rows: list[tuple[str, dict]]) -> list[RetrievalCandidate]:
         current["description"] = current["description"] or str(
             row.get("description") or ""
         )
+        current['topics'] = list(dict.fromkeys(current['topics'] + list(row.get('topics') or [])))
         current['homepage'] = current['homepage'] or row.get('homepage')
         current["stars"] = max(current["stars"], int(row.get("stars") or 0))
         current["last_commit_at"] = (

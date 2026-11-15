@@ -324,6 +324,7 @@ class RetrievalCandidate(BaseModel):
     homepage: str | None = None
     commit: str | None = None
     description: str = ''
+    topics: list[str] = Field(default_factory=list)
     stars: int = Field(default=0, ge=0)
     last_commit_at: datetime | None = None
     sources: list[Literal['github', 'readme', 'verified_index']] = Field(default_factory=list)

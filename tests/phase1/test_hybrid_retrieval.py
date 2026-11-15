@@ -354,3 +354,22 @@ async def test_self_hosted_enrichment_prefers_deployment_ready_hit_at_equal_busi
     await retrieve_sources(Requirement(prompt='独立部署 Markdown 编辑器',acceptance=[],delivery_policy={'preference':'SELF_HOSTED'}),
         github_client=client,enrichment_limit=1)
     assert client.enriched==['https://github.com/example/docker-editor']
+
+
+@pytest.mark.asyncio
+async def test_self_hosted_enrichment_uses_topics_and_not_jetpack_compose_as_deployment():
+    from app.core.types import Requirement
+    from app.agent.retrieval import retrieve_sources
+    class GitHub:
+        enriched=[]
+        async def search_repositories(self,*args,**kwargs):
+            return [{'repo_url':'https://github.com/example/notes','description':'Ideas grow better together','topics':['markdown','editor','docker'],'stars':1000},
+                    {'repo_url':'https://github.com/example/compose-rich-editor','description':'Markdown editor for Jetpack Compose','topics':['android','compose'],'stars':10000}]
+        async def enrich_repository(self,row):
+            self.enriched.append(row['repo_url'])
+            return {**row,'commit':'a'*40,'file_tree':['README.md'],'key_files':{'README.md':row['description']}}
+    client=GitHub()
+    result=await retrieve_sources(Requirement(prompt='独立部署 Markdown 编辑器',acceptance=[],delivery_policy={'preference':'SELF_HOSTED'}),github_client=client,enrichment_limit=1)
+    assert client.enriched==['https://github.com/example/notes']
+    found=next(c for c in result.candidates if c.repo_url.endswith('/notes'))
+    assert found.topics==['markdown','editor','docker']

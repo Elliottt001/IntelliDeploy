@@ -64,7 +64,7 @@ def _retain_valid_evidence(value, previous, requirement, profile, evidence, erro
 
 
 def relevance(candidate, requirement):
-    text = (candidate.repo_url + ' ' + candidate.description[:1000]).lower()
+    text = (candidate.repo_url + ' ' + candidate.description[:1000] + ' ' + ' '.join(candidate.topics)).lower()
     prompt = requirement.prompt.lower()
     terms = set(re.findall(r'[a-z]{3,}', prompt)) - {'web'}
     for local, english in [('编辑器','editor'),('笔记','note'),('聊天','chat'),('任务','task'),('文件','file'),('博客','blog'),('搜索','search')]:
@@ -72,7 +72,7 @@ def relevance(candidate, requirement):
             terms.add(english)
     business = sum(term in text for term in terms)
     deployment_hint = (requirement.delivery_policy.preference == 'SELF_HOSTED'
-                       and bool(re.search(r'\bdocker\b|\bcompose\b', text)))
+                       and bool(re.search(r'\bdocker\b|\bcompose\.ya?ml\b', text)))
     return business * 2 + int(deployment_hint)
 
 
