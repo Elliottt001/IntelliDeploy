@@ -321,3 +321,41 @@ async def test_text_locator_disambiguates_only_one_matching_expected_element():
             with pytest.raises(Exception):await execute_browser_check(page,context,'http://localhost/',check)
         finally:
             await context.close();await browser.close()
+
+
+@pytest.mark.asyncio
+async def test_check_plan_corrects_placeholder_as_value_before_browser_execution():
+    import json
+    from app.core.types import ModelTurn
+    from app.runtime.check_plan import compile_browser_checks
+    requirement = Requirement(prompt='edit', acceptance=[AcceptanceItem(id='edit', action='edit', expected='preview')])
+    initial = [{'type': 'expect_text', 'selector': '#editor', 'text': 'Type Markdown here...'}]
+    business = [{'type': 'fill', 'selector': '#editor', 'value': '# Hello'},
+                {'type': 'expect_text', 'selector': '#preview h1', 'text': 'Hello'}]
+    class Model:
+        calls = 0
+        async def complete(self, messages, tools, model):
+            self.calls += 1
+            if self.calls == 2:
+                assert 'placeholder' in json.loads(messages[1]['content'])['feedback']
+            actions = initial + business if self.calls == 1 else [{'type': 'expect_count', 'selector': '#editor', 'count': 1}] + business
+            return ModelTurn(assistant_message={'content': json.dumps([{'item_id': 'edit', 'actor': 'anonymous', 'actions': actions, 'expected': 'preview'}])})
+    model = Model()
+    source = ['index.html\nActual HTML controls and IDs: ' + json.dumps([{'tag': 'textarea', 'id': 'editor', 'placeholder': 'Type Markdown here...'}])]
+    checks = await compile_browser_checks(requirement, source, model)
+    assert model.calls == 2
+    assert checks[0].actions[1:] == business
+
+
+def test_placeholder_guard_keeps_filled_values_and_complete_truncated_controls():
+    from app.runtime.check_plan import _source_placeholders, _validate_plan, CheckPlanInvalid
+    requirement = Requirement(prompt='edit', acceptance=[AcceptanceItem(id='edit', action='edit', expected='value')])
+    source = ['Actual HTML controls and IDs: [{"tag":"textarea","id":"editor","placeholder":"hint"}, {"tag":']
+    placeholders = _source_placeholders(source)
+    assert placeholders == {'#editor': 'hint'}
+    text = {'type': 'expect_text', 'selector': '#editor', 'text': 'hint'}
+    raw = [{'item_id': 'edit', 'actor': 'anonymous', 'actions': [{'type': 'fill', 'selector': '#editor', 'value': 'hint'}, text], 'expected': 'value'}]
+    assert _validate_plan(requirement, raw, placeholders)[0].actions == raw[0]['actions']
+    raw[0]['actions'].insert(1, {'type': 'reload'})
+    with pytest.raises(CheckPlanInvalid, match='placeholder'):
+        _validate_plan(requirement, raw, placeholders)

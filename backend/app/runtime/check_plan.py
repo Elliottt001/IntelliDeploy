@@ -18,7 +18,25 @@ class CheckPlanInvalid(ValueError):
 ASSERTION_ACTIONS = {"expect_text", "expect_count", "request"}
 
 
-def _validate_plan(requirement: Requirement, raw_checks: Any) -> list[BrowserCheck]:
+def _source_placeholders(source_tree):
+    placeholders = {}
+    for entry in source_tree:
+        marker = 'Actual HTML controls and IDs: '
+        if marker not in entry:
+            continue
+        remaining = entry.split(marker, 1)[1].lstrip().removeprefix('[')
+        while remaining:
+            try:
+                control, end = json.JSONDecoder().raw_decode(remaining)
+            except ValueError:
+                break
+            if isinstance(control, dict) and control.get('tag') in {'input', 'textarea'} and control.get('id') and control.get('placeholder'):
+                placeholders['#' + control['id']] = control['placeholder']
+            remaining = remaining[end:].lstrip().removeprefix(',').lstrip()
+    return placeholders
+
+
+def _validate_plan(requirement: Requirement, raw_checks: Any, placeholders=None) -> list[BrowserCheck]:
     if not isinstance(raw_checks, list):
         raise CheckPlanInvalid("browser check plan must be a list")
     try:
@@ -41,7 +59,16 @@ def _validate_plan(requirement: Requirement, raw_checks: Any) -> list[BrowserChe
         if any(action.get('type') == 'expect_text' and action.get('selector') in plural for action in check.actions):
             raise CheckPlanInvalid('expect_text needs a unique selector when expect_count declares multiple nodes; '
                                    'correct only that text selector and preserve every input/assertion', selector_plan=checks)
+        filled = set()
         for action in check.actions:
+            if action.get('type') in {'goto', 'reload'}:
+                filled.clear()
+            elif action.get('type') == 'fill':
+                filled.add(action['selector'])
+            if (action.get('type') == 'expect_text' and action['selector'] not in filled
+                    and action.get('text') == (placeholders or {}).get(action['selector'])):
+                raise CheckPlanInvalid('placeholder is an attribute, not input value; use a presence assertion before fill '
+                                       'and preserve all actual editing/preview business assertions')
             if action.get('type') == 'expect_text' and not action.get('text'):
                 raise CheckPlanInvalid('expect_text requires nonempty business text; do not add an initial blank-input requirement')
             if action.get("type") == "request" and not any(
@@ -107,7 +134,7 @@ async def compile_browser_checks(
     for _ in range(2):
         try:
             raw = await _model_checks(model_client, requirement, source_tree, feedback)
-            checks = _validate_plan(requirement, raw)
+            checks = _validate_plan(requirement, raw, _source_placeholders(source_tree))
             if selector_plan is not None:
                 for old, new in zip(selector_plan, checks, strict=True):
                     expected, proposed = old.model_dump(), new.model_dump()
