@@ -121,6 +121,9 @@ async def execute_official_deployment(execution, plan):
             raise OfficialDeploymentUnsupported('source deployment needs a verified Dockerfile and web port')
         manifest=AppManifest(web_service='web',services=[ServiceSpec(name='web',image='web:pending-build',port=profile.ports[0])],
             builds=[BuildSpec(service='web',context='.',dockerfile='Dockerfile')])
+    web = next(service for service in manifest.services if service.name == manifest.web_service)
+    if web.health_path is None:
+        web.health_path = '/'
     await execution.runner.upload(execution.job_id,workspace,execution.generation)
     from app.runtime.manifest import digest_pinned, manifest_hash
     built_services = {build.service for build in manifest.builds}

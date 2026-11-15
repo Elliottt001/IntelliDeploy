@@ -53,3 +53,24 @@ def test_preference_is_not_a_required_browser_check_or_review_blocker(tmp_path):
     assert len(_validate_plan(req,checks))==1
     report=review_deterministic('attempt',draft(tmp_path),req,RoutePlan(route='DEPLOY_EXISTING',steps=['部署'],reason='test'))
     assert not any(f.id=='missing:color' and f.severity=='BLOCKING' for f in report.findings)
+
+
+@pytest.mark.asyncio
+async def test_official_source_readiness_uses_its_web_entry_not_platform_api(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from app.config import settings
+    from app.agent.contracts import DeploymentPlan
+    from app.runtime.official_deployment import execute_official_deployment
+    p=profile('editor');p.ports=[8080]
+    monkeypatch.setattr(settings,'AGENT_WORKSPACE_ROOT',str(tmp_path))
+    root=tmp_path/'official-health';root.mkdir();(root/'Dockerfile').write_text('FROM nginx:alpine\nEXPOSE 8080\nCMD ["nginx"]\n')
+    class Runner:
+        async def upload(self,*args):pass
+        async def snapshot(self,*args):return ['Dockerfile']
+    class Execution:
+        job_id='official-health';generation=1;attempt_index=0;runner=Runner()
+        def algorithm_checkpoint(self):return SimpleNamespace(profiles=[p])
+        def save(self,**kwargs):pass
+    plan=DeploymentPlan(kind='SOURCE_BUILD',source_ref=p.repo_url+'@'+p.commit+':Dockerfile',digest='a'*64,location='Dockerfile')
+    draft=await execute_official_deployment(Execution(),plan)
+    assert draft.manifest.services[0].health_path=='/'
