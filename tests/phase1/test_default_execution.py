@@ -1540,3 +1540,29 @@ async def test_official_image_is_pinned_before_candidate_review(new_job, session
     assert candidate.manifest.services[0].image=='upstream/editor:1@sha256:'+'a'*64
     if kind=='COMPOSE':
         assert candidate.manifest.services[0].volumes=={'notes':'/data'}
+
+
+@pytest.mark.asyncio
+async def test_restored_uploaded_workspace_reconnects_runner_before_snapshot(new_job,session_factory,tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from app.jobs.execution import JobExecution
+    from app.config import settings
+    from app.core.types import Requirement
+    from test_agent_loop import MANIFEST
+    jid,_,_,generation=new_job
+    monkeypatch.setattr(settings,'AGENT_WORKSPACE_ROOT',str(tmp_path/'workspaces'))
+    with session_factory() as s:
+        row=s.get(Job,jid);row.checkpoint={**row.checkpoint,'workspace_uploaded':True,'generation_manifest':MANIFEST,'implementation_attempt':0};s.commit()
+    class Runner:
+        async def snapshot(self,job,root,gen):
+            assert job==jid and gen==generation
+            root.mkdir(parents=True,exist_ok=True);(root/'index.html').write_text('restored')
+            return ['index.html']
+    async def reconnect(*args):
+        return None,SimpleNamespace(runner=Runner(),candidates=SimpleNamespace(execution=None))
+    monkeypatch.setattr('app.jobs.execution.build_hosted_dependencies',reconnect)
+    execution=JobExecution(jid,'worker',generation,session_factory=session_factory)
+    with session_factory() as s:job=s.get(Job,jid)
+    draft=await execution.generate_candidate(job_id=jid,job=job,requirement=Requirement(prompt='editor',acceptance=[]),attempt_index=0,repair_evidence=[])
+    assert draft.manifest.web_service=='web'
+    assert (tmp_path/'workspaces'/jid/'index.html').read_text()=='restored'

@@ -950,6 +950,7 @@ class JobExecution:
             session.commit()
         if saved.get("workspace_uploaded"):
             self.set_phase("preparing")
+            await self.ensure_hosted_dependencies()
             await self.runner.snapshot(job_id, workspace, self.generation)
             from app.agent.integration import verify_component_workspaces
             verify_component_workspaces(str(workspace), self.algorithm_checkpoint().component_workspaces)
