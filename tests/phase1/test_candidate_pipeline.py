@@ -658,3 +658,20 @@ async def test_selector_correction_cannot_remove_text_assertion():
     model=Model()
     with pytest.raises(CheckPlanInvalid):await compile_browser_checks(req,['index.html'],model)
     assert model.calls==2
+
+
+@pytest.mark.asyncio
+async def test_empty_text_assertion_is_corrected_before_business_validation():
+    from app.runtime.check_plan import compile_browser_checks
+    from app.core.types import ModelTurn
+    import json
+    req=Requirement(prompt='edit text',acceptance=[AcceptanceItem(id='edit',action='edit text',expected='input visible')])
+    class Model:
+        calls=0
+        async def complete(self,*args):
+            self.calls+=1
+            actions=[{'type':'fill','selector':'#editor','value':'hello'},{'type':'expect_text','selector':'#editor','text':'hello'}]
+            if self.calls==1:actions.insert(0,{'type':'expect_text','selector':'#editor','text':''})
+            return ModelTurn(assistant_message={'content':json.dumps([{'item_id':'edit','actor':'anonymous','expected':'input visible','actions':actions}])})
+    model=Model();checks=await compile_browser_checks(req,['index.html'],model)
+    assert model.calls==2 and checks[0].actions[-1]['text']=='hello'

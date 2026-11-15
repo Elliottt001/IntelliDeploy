@@ -42,6 +42,8 @@ def _validate_plan(requirement: Requirement, raw_checks: Any) -> list[BrowserChe
             raise CheckPlanInvalid('expect_text needs a unique selector when expect_count declares multiple nodes; '
                                    'correct only that text selector and preserve every input/assertion', selector_plan=checks)
         for action in check.actions:
+            if action.get('type') == 'expect_text' and not action.get('text'):
+                raise CheckPlanInvalid('expect_text requires nonempty business text; do not add an initial blank-input requirement')
             if action.get("type") == "request" and not any(
                 key in action for key in ("expected_status", "expected_text")
             ):
