@@ -10,7 +10,9 @@ from app.runtime.validation import ALLOWED_ACTIONS
 
 
 class CheckPlanInvalid(ValueError):
-    pass
+    def __init__(self, message, selector_plan=None):
+        super().__init__(message)
+        self.selector_plan = selector_plan
 
 
 ASSERTION_ACTIONS = {"expect_text", "expect_count", "request"}
@@ -34,6 +36,11 @@ def _validate_plan(requirement: Requirement, raw_checks: Any) -> list[BrowserChe
             raise CheckPlanInvalid("browser check plan contains an unsupported action")
         if not any(kind in ASSERTION_ACTIONS for kind in kinds):
             raise CheckPlanInvalid("every core check requires a behavior assertion")
+        plural = {action['selector'] for action in check.actions
+                  if action.get('type') == 'expect_count' and action.get('count', 0) > 1}
+        if any(action.get('type') == 'expect_text' and action.get('selector') in plural for action in check.actions):
+            raise CheckPlanInvalid('expect_text needs a unique selector when expect_count declares multiple nodes; '
+                                   'correct only that text selector and preserve every input/assertion', selector_plan=checks)
         for action in check.actions:
             if action.get("type") == "request" and not any(
                 key in action for key in ("expected_status", "expected_text")
@@ -94,12 +101,29 @@ async def compile_browser_checks(
     requirement = requirement.for_core_validation()
     feedback = None
     last_error: CheckPlanInvalid | None = None
+    selector_plan = None
     for _ in range(2):
         try:
             raw = await _model_checks(model_client, requirement, source_tree, feedback)
-            return _validate_plan(requirement, raw)
+            checks = _validate_plan(requirement, raw)
+            if selector_plan is not None:
+                for old, new in zip(selector_plan, checks, strict=True):
+                    expected, proposed = old.model_dump(), new.model_dump()
+                    if len(expected['actions']) != len(proposed['actions']):
+                        raise CheckPlanInvalid('selector correction removed check actions')
+                    plural = {a['selector'] for a in old.actions if a.get('type') == 'expect_count' and a.get('count', 0) > 1}
+                    for i, action in enumerate(old.actions):
+                        if action.get('type') == 'expect_text' and action.get('selector') in plural:
+                            proposed['actions'][i]['selector'] = action['selector']
+                    if proposed != expected:
+                        raise CheckPlanInvalid('selector correction changed check inputs or assertions')
+            return checks
         except CheckPlanInvalid as exc:
             last_error = exc
             feedback = str(exc)
+            if exc.selector_plan is not None:
+                selector_plan = exc.selector_plan
+                feedback += '\nPreserve this plan except the ambiguous expect_text selector: ' + json.dumps(
+                    [check.model_dump(mode='json') for check in selector_plan], ensure_ascii=False)
     raise CheckPlanInvalid("browser check plan remained invalid after two rounds") from last_error
 

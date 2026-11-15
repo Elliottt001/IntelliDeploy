@@ -620,3 +620,41 @@ async def test_pipeline_reports_build_and_validation_before_their_effects(sessio
     dependencies.validate_candidate=checked_validate
     await run_pipeline(pipeline_context.job_id,session_factory=session_factory,dependencies=dependencies)
     assert phases==['reviewing','building','starting','validating','deploying']
+
+
+@pytest.mark.asyncio
+async def test_check_plan_corrects_plural_text_selector_without_dropping_assertions():
+    from app.runtime.check_plan import compile_browser_checks
+    from app.core.types import ModelTurn
+    import json
+    req=Requirement(prompt='render list',acceptance=[AcceptanceItem(id='list',action='render two list items',expected='both items visible')])
+    class Model:
+        calls=0
+        async def complete(self,messages,tools,model):
+            self.calls+=1
+            selector='#preview li' if self.calls==1 else '#preview li:first-child'
+            return ModelTurn(assistant_message={'content':json.dumps([{'item_id':'list','actor':'anonymous','expected':'both items visible',
+                'actions':[{'type':'fill','selector':'#editor','value':'- one\n- two'},
+                           {'type':'expect_text','selector':selector,'text':'one'},
+                           {'type':'expect_count','selector':'#preview li','count':2}]}])})
+    model=Model();result=await compile_browser_checks(req,['index.html'],model)
+    assert model.calls==2
+    assert result[0].actions[1]['selector']=='#preview li:first-child'
+    assert result[0].actions[2]['selector']=='#preview li' and result[0].actions[2]['count']==2
+
+
+@pytest.mark.asyncio
+async def test_selector_correction_cannot_remove_text_assertion():
+    from app.runtime.check_plan import compile_browser_checks,CheckPlanInvalid
+    from app.core.types import ModelTurn
+    import json
+    req=Requirement(prompt='render list',acceptance=[AcceptanceItem(id='list',action='render',expected='two items')])
+    class Model:
+        calls=0
+        async def complete(self,*args):
+            self.calls+=1
+            actions=[{'type':'expect_text','selector':'#preview li','text':'one'},{'type':'expect_count','selector':'#preview li','count':2}]
+            return ModelTurn(assistant_message={'content':json.dumps([{'item_id':'list','actor':'anonymous','expected':'two items','actions':actions if self.calls==1 else actions[1:]}])})
+    model=Model()
+    with pytest.raises(CheckPlanInvalid):await compile_browser_checks(req,['index.html'],model)
+    assert model.calls==2
