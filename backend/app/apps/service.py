@@ -419,17 +419,37 @@ def job_report(session, job):
         else None
     )
     checkpoint = job.checkpoint or {}
+    published_bound = False
+    if report and version and job.status == 'SUCCEEDED' and (job.result or {}).get('version_id') == version.id:
+        from app.runtime.models import ResourceRecord
+        from app.runtime.manifest import manifest_hash
+        from app.core.types import AppManifest
+        release = session.scalar(select(ResourceRecord).where(
+            ResourceRecord.type == 'RELEASE_ATTEMPT', ResourceRecord.state == 'SUCCEEDED',
+            ResourceRecord.job_id == job.id, ResourceRecord.app_id == job.app_id,
+            ResourceRecord.version_id == version.id, ResourceRecord.reference == version.id))
+        deployment = (release.metadata_json or {}).get('deployment') if release else None
+        if isinstance(deployment, dict):
+            try:
+                published_bound = (deployment.get('report') == version.validation
+                    and deployment.get('operation_id') == report.attempt_id
+                    and deployment.get('instance_id') == job.result.get('instance_id')
+                    and deployment.get('url') == job.result.get('url')
+                    and report.manifest_hash == manifest_hash(AppManifest.model_validate(version.manifest)))
+            except ValueError:
+                published_bound = False
     required = {i.id for i in requirement.core_acceptance} if requirement else set()
     bound = bool(
         report
         and requirement
+        and version.app_id == job.app_id
         and required
         and report.requirement_revision
         == job.requirement_revision
         == version.requirement_revision
-        and report.attempt_id == checkpoint.get("attempt_id")
+        and (report.attempt_id == checkpoint.get("attempt_id") or published_bound)
         and report.attempt_id
-        and report.manifest_hash == checkpoint.get("manifest_hash")
+        and (report.manifest_hash == checkpoint.get("manifest_hash") or published_bound)
         and report.manifest_hash
         and set(report.required_ids) == required
         and len({c.id for c in report.checks}) == len(report.checks)

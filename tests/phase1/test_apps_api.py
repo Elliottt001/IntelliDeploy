@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import select
 from app.jobs.models import Job
 
@@ -156,3 +157,39 @@ def test_concurrent_create_has_one_application(api_client,owner_headers):
     assert [r.status_code for r in responses]==[201,201]
     assert responses[0].json()==responses[1].json()
     assert len(api_client.get('/api/apps',headers=owner_headers).json()['items'])==1
+
+
+@pytest.mark.parametrize('mismatch', [None, 'job', 'version', 'report', 'instance', 'manifest', 'unfinished'])
+def test_published_report_uses_the_bound_release_validation(api_client, owner_headers, session_factory, mismatch):
+    from copy import deepcopy
+    from app.apps.models import App, AppVersion, RequirementRecord
+    from app.core.types import AppManifest, ServiceSpec
+    from app.runtime.manifest import manifest_hash
+    from app.runtime.models import ResourceRecord
+    one = create(api_client, owner_headers).json()
+    other = create(api_client, owner_headers, key='other-report').json()
+    manifest = AppManifest(web_service='web', services=[ServiceSpec(name='web', image='registry.test/web@sha256:'+'a'*64, port=3000)])
+    digest = manifest_hash(manifest)
+    final = {'checks': [{'id': 'save', 'status': 'PASS', 'evidence': 'final/save'}], 'required_ids': ['save'],
+             'requirement_revision': 1, 'attempt_id': 'release-attempt', 'manifest_hash': digest}
+    with session_factory() as session:
+        job = session.get(Job, one['job_id'])
+        job.requirement_revision = 1
+        job.status = 'RUNNING' if mismatch == 'unfinished' else 'SUCCEEDED'
+        job.checkpoint = {'attempt_id': 'candidate-attempt', 'manifest_hash': digest}
+        session.add(RequirementRecord(app_id=one['app_id'], revision=1, requirement={'prompt':'保存', 'revision':1, 'acceptance':[{'id':'save', 'action':'保存', 'expected':'记录保留'}]}))
+        version = AppVersion(app_id=one['app_id'], requirement_revision=1, manifest=manifest.model_dump(mode='json'), validation=final)
+        extra = AppVersion(app_id=one['app_id'], requirement_revision=1, manifest=manifest.model_dump(mode='json'), validation=final)
+        session.add_all([version, extra]);session.flush()
+        job.result = {'kind':'HOSTED_INSTANCE', 'version_id':version.id, 'instance_id':'instance', 'url':'https://app.test'}
+        session.get(App,one['app_id']).active_version_id = version.id
+        recorded = deepcopy(final)
+        if mismatch == 'report': recorded['checks'][0]['status'] = 'FAIL'
+        if mismatch == 'manifest': version.manifest = manifest.model_copy(update={'web_service':'different'}).model_dump(mode='json')
+        session.add(ResourceRecord(type='RELEASE_ATTEMPT', app_id=one['app_id'], job_id=other['job_id'] if mismatch=='job' else job.id,
+            version_id=extra.id if mismatch=='version' else version.id, reference=version.id, state='SUCCEEDED', operation_id='release:'+job.id,
+            metadata_json={'deployment':{'operation_id':'release-attempt', 'instance_id':'different' if mismatch=='instance' else 'instance',
+                'url':'https://app.test', 'report':recorded}}))
+        session.commit()
+    report = api_client.get('/api/jobs/'+one['job_id']+'/report', headers=owner_headers).json()
+    assert report['overall'] == ('PASS' if mismatch is None else 'NOT_RUN')
