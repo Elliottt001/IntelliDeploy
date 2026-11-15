@@ -31,8 +31,8 @@ def validate_assessment(value, requirement, profile, evidence):
 def relevance(candidate, requirement):
     text = (candidate.repo_url + ' ' + candidate.description[:1000]).lower()
     prompt = requirement.prompt.lower()
-    terms = set(re.findall(r'[a-z]{3,}', prompt))
-    for local, english in [('笔记','note'),('聊天','chat'),('任务','task'),('文件','file'),('博客','blog'),('搜索','search')]:
+    terms = set(re.findall(r'[a-z]{3,}', prompt)) - {'web'}
+    for local, english in [('编辑器','editor'),('笔记','note'),('聊天','chat'),('任务','task'),('文件','file'),('博客','blog'),('搜索','search')]:
         if local in prompt:
             terms.add(english)
     return sum(term in text for term in terms)

@@ -317,3 +317,21 @@ async def test_bounded_enrichment_keeps_unread_candidates_unknown():
     assert len(result.candidates)==20
     assert sum(c.commit is None for c in result.candidates)==15
     assert result.completed is True
+
+
+@pytest.mark.asyncio
+async def test_web_delivery_word_does_not_displace_matching_editor_from_enrichment():
+    from app.core.types import Requirement
+    from app.agent.retrieval import retrieve_sources
+    class GitHub:
+        enriched=[]
+        async def search_repositories(self,*args,**kwargs):
+            return [{'html_url':'https://github.com/example/editor','description':'Markdown editor','stargazers_count':100},
+                    {'html_url':'https://github.com/example/plugin','description':'Markdown web plugin','stargazers_count':10}]
+        async def enrich_repository(self,row):
+            self.enriched.append(row['html_url'])
+            return {**row,'commit':'a'*40,'file_tree':['README.md'],'key_files':{'README.md':row['description']}}
+    client=GitHub()
+    await retrieve_sources(Requirement(prompt='Markdown 编辑器，优先官方Web部署方式',acceptance=[]),
+        github_client=client,enrichment_limit=1)
+    assert client.enriched==['https://github.com/example/editor']
