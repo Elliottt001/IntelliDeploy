@@ -130,6 +130,7 @@ async def test_requirement_review_does_not_demand_delivery_before_search():
 
 @pytest.mark.parametrize('quote', [
     '独立部署一个现成 Markdown 编辑器',
+    '外观不同可以接受',
     '优先用仓库自带的部署方式，不要从头生成。',
     '优先仓库官方的Web部署方式，不要从头生成',
     '外观不同可以接受，优先仓库官方的Web部署方式，不要从头生成',
@@ -142,7 +143,7 @@ def test_combined_delivery_clauses_survive_draft_and_frozen_validation(quote, jo
     text = '编辑预览。' + quote
     value = RequirementDraft(prompt=text, acceptance=[{'id':'edit','action':'编辑预览','expected':'当次可用'}],
         facts=[{'id':'business','source_message_id':'m','quote':'编辑预览','kind':'FUNCTION','acceptance_ids':['edit']},
-               {'id':'delivery','source_message_id':'m','quote':quote,'kind':'EXTERNAL','acceptance_ids':[]}])
+               {'id':'delivery','source_message_id':'m','quote':quote,'kind':'FUNCTION' if quote == '外观不同可以接受' else 'EXTERNAL','acceptance_ids':[]}])
     req = validate_revision(None, value, rows(text))
     job = job_factory()
     with session_factory() as session:
@@ -237,3 +238,17 @@ async def test_scope_normalization_preserves_frozen_acceptance_and_private_check
     value.acceptance[1].private_data=True
     with pytest.raises(RequirementInvalid):
         await compile_requirement(rows(text),None,Model())
+
+
+def test_exact_visual_waiver_is_scope_when_draft_labels_it_function():
+    text = '编辑预览。外观不同可以接受。'
+    value = RequirementDraft(prompt=text, acceptance=[{'id': 'edit', 'action': '编辑预览', 'expected': '当次可用'}],
+        facts=[{'id': 'business', 'source_message_id': 'm', 'quote': '编辑预览', 'kind': 'FUNCTION', 'acceptance_ids': ['edit']},
+               {'id': 'visual', 'source_message_id': 'm', 'quote': '外观不同可以接受', 'kind': 'FUNCTION', 'acceptance_ids': []}])
+    requirement = validate_revision(None, value, rows(text))
+    assert [item.id for item in requirement.core_acceptance] == ['edit']
+    assert requirement.facts[1].quote == '外观不同可以接受'
+    value.facts[1].quote = '外观不同可以接受但必须账号隔离'
+    value.prompt = '编辑预览。' + value.facts[1].quote
+    with pytest.raises(RequirementCoverageError, match='visual'):
+        validate_revision(None, value, rows(value.prompt))

@@ -69,6 +69,8 @@ def _valid_fact_mapping(fact, ids):
     if fact.acceptance_ids:
         return set(fact.acceptance_ids) <= set(ids)
     quote = fact.quote.strip(' 。；，,;.\n')
+    visual_waiver = fact.kind in {'FUNCTION', 'EXTERNAL'} and bool(re.fullmatch(
+        r'(?:外观|界面|样式|布局)(?:不同|有差异)(?:可以接受|可接受)', quote))
     delivery_fact = fact.kind == 'EXTERNAL' and all(re.fullmatch(
         r'[^，。；\n]{0,30}(?:官方.{0,6}服务链接|自己部署|独立部署|自托管|从头生成|从零生成|(?:官方|仓库).{0,12}部署方式)[^，。；\n]{0,15}', clause.strip())
         or re.fullmatch(r'(?:外观|界面|样式|布局)(?:不同|有差异)(?:可以接受|可接受)', clause.strip())
@@ -80,7 +82,7 @@ def _valid_fact_mapping(fact, ids):
     scope = r'(?:文档保存|跨会话恢复|保存|恢复|存储|持久化|应用账号|账号|应用登录|登录)'
     waived_scope_list = fact.kind == 'DATA' and bool(re.fullmatch(
         rf'(?:不要求|不需要|不必){scope}(?:(?:、|或|和|以及){scope})*', quote))
-    return bool(delivery_fact or waived_storage or waived_scope_list)
+    return bool(visual_waiver or delivery_fact or waived_storage or waived_scope_list)
 
 
 def validate_revision(previous, draft, messages):
