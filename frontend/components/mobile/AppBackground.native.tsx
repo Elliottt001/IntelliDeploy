@@ -1,6 +1,6 @@
 import {SourceRouteNode} from './sourceRouteShared';
 import {LiveGlassBackdrop} from './glass/LiveGlassBackdrop';
-import type { PropsWithChildren } from 'react';
+import { useLayoutEffect, type PropsWithChildren } from 'react';
 import Svg from 'react-native-svg';
 import {MobileBackdrop} from './MobileBackdrop';
 import {
@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import { getMobileLayout } from '../../theme/responsive';
+import { useBackdropInvalidation } from './glass/useBackdropInvalidation.native';
 
 type AppBackgroundProps = PropsWithChildren<{
   contentStyle?: StyleProp<ViewStyle>;
@@ -37,10 +38,14 @@ export function AppBackground({
   const viewportWidth = Number.isFinite(requestedWidth) ? requestedWidth : 0;
   const viewportHeight = Number.isFinite(window.height) ? window.height : 0;
   const layout = getMobileLayout(viewportWidth, insets);
+  const atmosphereInvalidation = useBackdropInvalidation('page-atmosphere');
+  useLayoutEffect(() => {
+    atmosphereInvalidation.contentCommitted();
+  }, [atmosphere, atmosphereInvalidation, viewportHeight, viewportWidth]);
 
   return (
     <View style={[styles.background, style]} testID={testID}>
-      <LiveGlassBackdrop underlay={<SourceRouteNode sourceNodeId={atmosphere==='chatbot'?'845:3499':'270:26264'} style={StyleSheet.absoluteFill}><Svg testID="mobile-source-atmosphere" pointerEvents="none" {...(Platform.OS==='web'?{'aria-hidden':true}:{accessibilityElementsHidden:true})} style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <LiveGlassBackdrop captureId="page-atmosphere" underlay={<SourceRouteNode sourceNodeId={atmosphere==='chatbot'?'845:3499':'270:26264'} style={StyleSheet.absoluteFill}><Svg testID="mobile-source-atmosphere" pointerEvents="none" {...(Platform.OS==='web'?{'aria-hidden':true}:{accessibilityElementsHidden:true})} style={StyleSheet.absoluteFill} width="100%" height="100%">
         <MobileBackdrop width={viewportWidth} height={viewportHeight} variant={atmosphere}/>
       </Svg></SourceRouteNode>}>
       <View

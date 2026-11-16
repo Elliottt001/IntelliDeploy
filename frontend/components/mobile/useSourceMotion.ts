@@ -28,6 +28,10 @@ type MediaQueryHandle = {
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
+export type SourceMotionLifecycle = {
+  onActiveChange?: (active: boolean) => void;
+};
+
 function webReducedMotionSource(): MediaQueryHandle | null {
   const maybeWindow = globalThis as typeof globalThis & {
     matchMedia?: (query: string) => MediaQueryHandle;
@@ -37,7 +41,7 @@ function webReducedMotionSource(): MediaQueryHandle | null {
     : null;
 }
 
-export function useSourceMotion(motion: SourceMotion | null): {
+export function useSourceMotion(motion: SourceMotion | null, lifecycle?: SourceMotionLifecycle): {
   animateTo: (toValue: 0 | 1, onComplete?: () => void) => void;
   progress: Animated.Value;
   start: (onComplete?: () => void) => void;
@@ -52,6 +56,9 @@ export function useSourceMotion(motion: SourceMotion | null): {
   const appStateCancelledRef = useRef(false);
   const completionRef = useRef<(() => void) | null>(null);
   const generationRef = useRef(0);
+  const activeRef = useRef(false);
+  const lifecycleRef = useRef(lifecycle);
+  lifecycleRef.current = lifecycle;
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (Platform.OS !== "web") {
       return false;
@@ -60,12 +67,19 @@ export function useSourceMotion(motion: SourceMotion | null): {
   });
   const reducedMotionRef = useRef(reducedMotion);
 
+  const setActive = useCallback((active: boolean) => {
+    if (activeRef.current === active) return;
+    activeRef.current = active;
+    lifecycleRef.current?.onActiveChange?.(active);
+  }, []);
+
   const stop = useCallback((discardCompletion: boolean) => {
     generationRef.current += 1;
     animationRef.current?.stop();
     animationRef.current = null;
+    setActive(false);
     if (discardCompletion) completionRef.current = null;
-  }, []);
+  }, [setActive]);
   const cancel = useCallback(() => stop(true), [stop]);
 
   const setProgressValue = useCallback(
@@ -94,14 +108,18 @@ export function useSourceMotion(motion: SourceMotion | null): {
       syncProgressValue();
       stop(false);
       if (!motion || reducedMotionRef.current) {
+        setActive(true);
         setProgressValue(toValue);
         finishCurrent();
+        setActive(false);
         return;
       }
       const distance = Math.abs(toValue - progressValueRef.current);
       if (distance === 0) {
+        setActive(true);
         setProgressValue(toValue);
         finishCurrent();
+        setActive(false);
         return;
       }
 
@@ -116,6 +134,7 @@ export function useSourceMotion(motion: SourceMotion | null): {
       });
       const generation = generationRef.current;
       animationRef.current = animation;
+      setActive(true);
       animation.start(({ finished }) => {
         if (
           finished &&
@@ -123,6 +142,7 @@ export function useSourceMotion(motion: SourceMotion | null): {
           generationRef.current === generation
         ) {
           animationRef.current = null;
+          setActive(false);
           finishCurrent();
         }
       });
@@ -132,6 +152,7 @@ export function useSourceMotion(motion: SourceMotion | null): {
       motion,
       progress,
       setProgressValue,
+      setActive,
       stop,
       syncProgressValue,
     ],

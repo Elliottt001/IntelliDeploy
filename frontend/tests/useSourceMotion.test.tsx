@@ -157,7 +157,7 @@ function flushPromises() {
   return Promise.resolve();
 }
 
-function renderHookHarness(sourceMotion: SourceMotion | null) {
+function renderHookHarness(sourceMotion: SourceMotion | null, onActiveChange?: (active: boolean) => void) {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -165,7 +165,7 @@ function renderHookHarness(sourceMotion: SourceMotion | null) {
   let beforePaint = 0;
 
   function Harness({ currentMotion }: { currentMotion: SourceMotion | null }) {
-    const api = useSourceMotion(currentMotion);
+    const api = useSourceMotion(currentMotion, { onActiveChange });
     useLayoutEffect(() => {
       beforePaint = (api.progress as unknown as { value: number }).value;
     }, [currentMotion]);
@@ -455,6 +455,21 @@ test("background states cancel active animation but active state does not", () =
   });
 
   expect(native.store.animations[0].stop).toHaveBeenCalledTimes(1);
+});
+
+test("motion lifecycle releases exactly once across reverse, background, resume and unmount", () => {
+  const active: boolean[] = [];
+  const harness = renderHookHarness(motion({ durationMs: 1000 }), value => active.push(value));
+  const progress = harness.api.progress as unknown as { setValue(value: number): void };
+
+  act(() => harness.api.animateTo(1));
+  progress.setValue(0.4);
+  act(() => harness.api.animateTo(0));
+  act(() => native.store.appStateListeners.forEach(listener => listener("background")));
+  act(() => native.store.appStateListeners.forEach(listener => listener("active")));
+  harness.unmount();
+
+  expect(active).toEqual([true, false, true, false, true, false]);
 });
 
 test("active state resumes from background toward the latest target and ignores stale callbacks", () => {

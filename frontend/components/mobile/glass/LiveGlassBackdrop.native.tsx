@@ -1,30 +1,145 @@
-import {createContext,useContext,useEffect,useMemo,useRef,useState,type PropsWithChildren,type ReactNode} from 'react';
-import {AppState,PixelRatio,StyleSheet,View,useWindowDimensions,type ViewStyle} from 'react-native';
-import {makeImageFromView,type SkImage} from '@shopify/react-native-skia';
-import {liveBackdropCapture} from './liveBackdropCapture';
-type CaptureLayer={image:SkImage;root:View};
-const Context=createContext<{image:SkImage|null;root:View|null;layers:CaptureLayer[];captureRevision:number;revision:number;status:'waiting'|'live'|'error'|'paused';error:string|null;lastFrameAt:number|null;captureMs:number|null;appState:string}>({image:null,root:null,layers:[],captureRevision:0,revision:0,status:'waiting',error:null,lastFrameAt:null,captureMs:null,appState:'unknown'});
-export const useLiveGlassBackdrop=()=>useContext(Context);
-// Explicit prefix slot: callers must supply only actual paint BEFORE children.
-// Current optics and foreground are siblings, never descendants of capture root.
-export function LiveGlassBackdrop({underlay,children,mode='absolute',interactiveUnderlay=false,captureStyle}:PropsWithChildren<{underlay:ReactNode;mode?:'absolute'|'flow';interactiveUnderlay?:boolean;captureStyle?:ViewStyle}>){
- const parent=useContext(Context);
- const [diagnostic,setDiagnostic]=useState<{status:'waiting'|'live'|'error'|'paused';error:string|null;lastFrameAt:number|null;captureMs:number|null}>({status:'waiting',error:null,lastFrameAt:null,captureMs:null});
- const retired=useRef<SkImage[]>([]),lastCaptureMs=useRef(0),layoutReady=useRef(false),invalidateCapture=useRef<()=>void>(()=>{});
- const root=useRef<View>(null),[image,setImage]=useState<SkImage|null>(null),[captureRevision,setCaptureRevision]=useState(0),[appState,setAppState]=useState<string>(AppState.currentState);const window=useWindowDimensions();
- useEffect(()=>{
-  let frame=0,last=0,foreground=AppState.currentState==='active';
-  const owner=liveBackdropCapture(async()=>{if(!root.current||!layoutReady.current)return null;const started=performance.now();const next=await makeImageFromView(root);lastCaptureMs.current=performance.now()-started;if(!next)throw Error('Native prefix capture returned null');if(next.width()<=0||next.height()<=0){next.dispose();throw Error('Native prefix capture returned empty image');}return next;},next=>{setImage(next);if(next){setCaptureRevision(n=>n+1);setDiagnostic({status:'live',error:null,lastFrameAt:Date.now(),captureMs:lastCaptureMs.current});}},old=>retired.current.push(old),error=>setDiagnostic(current=>({...current,status:'error',error:String(error)})));
-  invalidateCapture.current=owner.invalidate;
-  const loop=(time:number)=>{if(foreground&&time-last>=1000/30){last=time;void owner.update();}frame=requestAnimationFrame(loop);};
-  frame=requestAnimationFrame(loop);
-  const state=AppState.addEventListener('change',next=>{setAppState(next);foreground=next==='active';if(!foreground){setDiagnostic(current=>({...current,status:'paused'}));owner.clear();retired.current.splice(0).forEach(image=>image.dispose());}else owner.invalidate();});
-  return()=>{cancelAnimationFrame(frame);state.remove();owner.stop();retired.current.splice(0).forEach(image=>image.dispose());};
- },[window.width,window.height,PixelRatio.get()]);
- useEffect(()=>{const old=retired.current.splice(0);const frame=requestAnimationFrame(()=>old.forEach(image=>image.dispose()));return()=>{cancelAnimationFrame(frame);old.forEach(image=>image.dispose());};},[image]);
- const context=useMemo(()=>({image,root:root.current,captureRevision,revision:captureRevision,...diagnostic,appState,layers:[...parent.layers,...(image&&root.current?[{image,root:root.current}]:[])]}),[image,parent.layers,captureRevision,appState,diagnostic]);
- return <>
-  <View ref={root} collapsable={false} pointerEvents={mode==='flow'||interactiveUnderlay?'box-none':'none'} accessibilityElementsHidden={mode==='absolute'&&!interactiveUnderlay} style={[mode==='absolute'?StyleSheet.absoluteFill:undefined,captureStyle]} onLayout={event=>{layoutReady.current=event.nativeEvent.layout.width>0&&event.nativeEvent.layout.height>0;invalidateCapture.current();}}>{underlay}</View>
-  <Context.Provider value={context}>{children}</Context.Provider>
- </>;
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { makeImageFromView, type SkImage } from '@shopify/react-native-skia';
+
+import { useBackdropCaptureContext } from './BackdropCaptureProvider.native';
+
+type CaptureLayer = { id: string; image: SkImage; root: View };
+type LiveBackdropContext = {
+  image: SkImage | null;
+  root: View | null;
+  layers: CaptureLayer[];
+  nodeIds: string[];
+  captureRevision: number;
+  revision: number;
+  status: 'waiting' | 'live' | 'error' | 'paused';
+  error: string | null;
+  lastFrameAt: number | null;
+  captureMs: number | null;
+  appState: string;
+};
+
+const Context = createContext<LiveBackdropContext>({
+  image: null,
+  root: null,
+  layers: [],
+  nodeIds: [],
+  captureRevision: 0,
+  revision: 0,
+  status: 'waiting',
+  error: null,
+  lastFrameAt: null,
+  captureMs: null,
+  appState: 'unknown',
+});
+
+export const useLiveGlassBackdrop = () => useContext(Context);
+
+type LiveGlassBackdropProps = PropsWithChildren<{
+  captureId: string;
+  underlay: ReactNode;
+  mode?: 'absolute' | 'flow';
+  interactiveUnderlay?: boolean;
+  captureStyle?: ViewStyle;
+  additionalDependencies?: readonly string[];
+}>;
+
+export function LiveGlassBackdrop({
+  captureId,
+  underlay,
+  children,
+  mode = 'absolute',
+  interactiveUnderlay = false,
+  captureStyle,
+  additionalDependencies = [],
+}: LiveGlassBackdropProps) {
+  const parent = useContext(Context);
+  const { coordinator, appState } = useBackdropCaptureContext();
+  const root = useRef<View>(null);
+  const layout = useRef({ width: 0, height: 0 });
+  const registered = useRef(false);
+  const [image, setImage] = useState<SkImage | null>(null);
+  const [captureRevision, setCaptureRevision] = useState(0);
+  const [diagnostic, setDiagnostic] = useState<Pick<LiveBackdropContext, 'status' | 'error' | 'lastFrameAt' | 'captureMs'>>({
+    status: 'waiting',
+    error: null,
+    lastFrameAt: null,
+    captureMs: null,
+  });
+  const dependencies = useMemo(
+    () => [...new Set([...parent.nodeIds, ...additionalDependencies])],
+    [additionalDependencies, parent.nodeIds],
+  );
+  const dependencyKey = dependencies.join('\u0000');
+
+  useLayoutEffect(() => {
+    registered.current = true;
+    const unregister = coordinator.register({
+      id: captureId,
+      dependencies,
+      capture: async () => {
+        if (!root.current || layout.current.width <= 0 || layout.current.height <= 0) return null;
+        const started = performance.now();
+        try {
+          const next = await makeImageFromView(root);
+          const captureMs = performance.now() - started;
+          if (!next) throw new Error('Native prefix capture returned null');
+          if (next.width() <= 0 || next.height() <= 0) {
+            next.dispose();
+            throw new Error('Native prefix capture returned empty image');
+          }
+          setDiagnostic({ status: 'live', error: null, lastFrameAt: Date.now(), captureMs });
+          return next;
+        } catch (error) {
+          setDiagnostic(current => ({ ...current, status: 'error', error: String(error) }));
+          throw error;
+        }
+      },
+      publish: (next, revision) => {
+        setImage(next);
+        setCaptureRevision(revision);
+      },
+    });
+    if (layout.current.width > 0 && layout.current.height > 0) coordinator.invalidate(captureId, 'layout');
+    return () => {
+      registered.current = false;
+      unregister();
+    };
+  }, [captureId, coordinator, dependencyKey]);
+
+  useLayoutEffect(() => {
+    if (appState !== 'active') setDiagnostic(current => ({ ...current, status: 'paused' }));
+  }, [appState]);
+
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    const changed = width !== layout.current.width || height !== layout.current.height;
+    layout.current = { width, height };
+    if (changed && width > 0 && height > 0 && registered.current) coordinator.invalidate(captureId, 'layout');
+  };
+
+  const context = useMemo<LiveBackdropContext>(() => ({
+    image,
+    root: root.current,
+    captureRevision,
+    revision: captureRevision,
+    ...diagnostic,
+    appState,
+    nodeIds: [...parent.nodeIds, captureId],
+    layers: [...parent.layers, ...(image && root.current ? [{ id: captureId, image, root: root.current }] : [])],
+  }), [appState, captureId, captureRevision, diagnostic, image, parent.layers, parent.nodeIds]);
+
+  return <>
+    <View
+      ref={root}
+      collapsable={false}
+      pointerEvents={mode === 'flow' || interactiveUnderlay ? 'box-none' : 'none'}
+      accessibilityElementsHidden={mode === 'absolute' && !interactiveUnderlay}
+      style={[mode === 'absolute' ? StyleSheet.absoluteFill : undefined, captureStyle]}
+      onLayout={onLayout}
+    >
+      {underlay}
+    </View>
+    <Context.Provider value={context}>{children}</Context.Provider>
+  </>;
 }

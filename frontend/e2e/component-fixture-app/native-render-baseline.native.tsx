@@ -8,6 +8,7 @@ import { AppBackground, BrandHeader } from '../../components/mobile';
 import type { FigmaTreeNode } from '../../components/mobile/FigmaTree';
 import { NativeFigmaScene } from '../../components/mobile/NativeFigmaScene.native';
 import { LiveGlassBackdrop, useLiveGlassBackdrop } from '../../components/mobile/glass/LiveGlassBackdrop.native';
+import { BackdropCaptureProvider } from '../../components/mobile/glass/BackdropCaptureProvider.native';
 import { sourceRouteOffsets } from '../../components/mobile/sourceRouteMotion';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import { glassEvidence } from '../../design/glassEvidence';
@@ -126,21 +127,28 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
   }, [compositions, live.captureRevision, onReady, progress, rgbaSha256, scenario, viewport.height, viewport.width]);
 
   useEffect(() => {
-    const startedCaptures = latest.current.captureRevision;
-    const startedCompositions = compositions.current;
-    const timer = setTimeout(() => {
-      const captures = latest.current.captureRevision - startedCaptures;
-      const payload = {
-        scenario,
-        idleSeconds: 10,
-        captures,
-        compositions: latest.current.compositions - startedCompositions,
-        rafCallbacks: captures,
-      };
-      console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
-    }, 10_000);
-    return () => clearTimeout(timer);
-  }, [compositions, scenario]);
+    if (!rgbaSha256) return undefined;
+    let profileTimer: ReturnType<typeof setTimeout> | null = null;
+    const settleTimer = setTimeout(() => {
+      const startedCaptures = latest.current.captureRevision;
+      const startedCompositions = latest.current.compositions;
+      profileTimer = setTimeout(() => {
+        const captures = latest.current.captureRevision - startedCaptures;
+        const payload = {
+          scenario,
+          idleSeconds: 10,
+          captures,
+          compositions: latest.current.compositions - startedCompositions,
+          rafCallbacks: captures,
+        };
+        console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
+      }, 10_000);
+    }, 500);
+    return () => {
+      clearTimeout(settleTimer);
+      if (profileTimer) clearTimeout(profileTimer);
+    };
+  }, [rgbaSha256, scenario]);
 
   return <Text selectable testID="native-render-baseline-report" style={styles.report}>{report}</Text>;
 }
@@ -159,9 +167,9 @@ function GlassBaseline({ scenario, progress, onReady }: { scenario: BaselineScen
     onMetrics={() => { compositions.current += 1; }}
   />;
   const underlay = <View style={[StyleSheet.absoluteFill, { backgroundColor: progress >= 0.5 ? '#FFE8D6' : '#DCEAFF' }]} />;
-  return <LiveGlassBackdrop underlay={underlay}>
+  return <LiveGlassBackdrop captureId="baseline-glass-root" underlay={underlay}>
     {scenario === 'glass-multiple-prefixes'
-      ? <LiveGlassBackdrop underlay={scene}>{scene}</LiveGlassBackdrop>
+      ? <LiveGlassBackdrop captureId="baseline-glass-nested" underlay={scene}>{scene}</LiveGlassBackdrop>
       : scene}
     <Reporter scenario={scenario} progress={progress} rgbaSha256={hash} compositions={compositions} onReady={onReady} />
   </LiveGlassBackdrop>;
@@ -232,7 +240,7 @@ function BatchNativeRenderBaseline() {
   const frame = batchFrames[index];
   const ready = useCallback(() => {
     if (index >= batchFrames.length - 1) return;
-    const timer = setTimeout(() => setIndex(value => value + 1), index === 0 ? 11_000 : 1_500);
+    const timer = setTimeout(() => setIndex(value => value + 1), index === 0 ? 13_000 : 1_500);
     return () => clearTimeout(timer);
   }, [index]);
   return <NativeRenderBaselineFrame key={`${frame.scenario}:${frame.progress}`} {...frame} onReady={ready} />;
@@ -240,8 +248,10 @@ function BatchNativeRenderBaseline() {
 
 export default function NativeRenderBaseline() {
   const params = useLocalSearchParams<BaselineQuery>();
-  if (!params.scenario) return <BatchNativeRenderBaseline />;
-  return <NativeRenderBaselineFrame scenario={params.scenario} progress={Number(params.progress ?? '0')} onReady={() => undefined} />;
+  return <BackdropCaptureProvider>{!params.scenario
+    ? <BatchNativeRenderBaseline />
+    : <NativeRenderBaselineFrame scenario={params.scenario} progress={Number(params.progress ?? '0')} onReady={() => undefined} />}
+  </BackdropCaptureProvider>;
 }
 
 const styles = StyleSheet.create({

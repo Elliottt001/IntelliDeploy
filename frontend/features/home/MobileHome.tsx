@@ -8,7 +8,8 @@ import {HomeFooterBackdrop,HomeControlBackdrop} from './HomeMotionBackdrop';
 import { useSourceRouteTransition } from '../../components/mobile/SourceRouteTransition';
 import {OrderedHomeCards} from './OrderedHomeCards';
 import {LiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop';
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useBackdropInvalidation } from '../../components/mobile/glass/useBackdropInvalidation';
 import {
   Animated,
   Pressable,
@@ -84,13 +85,25 @@ function HomeCard({
     card.key === "profile" ? null : source.cardCopy[card.key];
   const sourceX = (value: number) => (value / sourceCardWidth) * cardWidth;
   const copyWidth = Math.max(160, cardWidth - sourceX(right ? 49 : 48) - 44.5);
-  const { animateTo, cancel, progress } = useSourceMotion(motion);
+  const controlInvalidation = useBackdropInvalidation(`home-control:${card.key}`);
+  const releaseMotionCapture = useRef<(() => void) | null>(null);
+  const { animateTo, cancel, progress } = useSourceMotion(motion, {
+    onActiveChange(active) {
+      if (active && !releaseMotionCapture.current) releaseMotionCapture.current = controlInvalidation.begin('motion');
+      if (!active && releaseMotionCapture.current) {
+        releaseMotionCapture.current();
+        releaseMotionCapture.current = null;
+      }
+    },
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => animateTo(expanded ? 1 : 0), 16);
     return () => {
       clearTimeout(timer);
       cancel();
+      releaseMotionCapture.current?.();
+      releaseMotionCapture.current = null;
     };
   }, [animateTo, cancel, expanded]);
 
@@ -140,7 +153,7 @@ function HomeCard({
           }}
           style={StyleSheet.absoluteFill}
         />
-        <HomeControlBackdrop artwork={<>
+        <HomeControlBackdrop cardKey={card.key} artwork={<>
         <HomeCardArtwork
           cardWidth={cardWidth}
           kind={card.key}
@@ -280,6 +293,19 @@ export function MobileHome() {
     cloud = source.clouds[cloudIndex];
   const cloudMotion=useMemo(()=>getSourceMotion('266:21221','ON_PRESS'),[]);
   const cloudState=useSourceTreeMotion(sourceControlStates[cloudPressed?'188:16981':source.clouds[cloudIndex].sourceNodeId],cloudMotion);
+  const contentInvalidation=useBackdropInvalidation('home-content-prefix');
+  const footerInvalidation=useBackdropInvalidation('home-footer-prefix');
+  const cloudMotionMounted=useRef(false),scrollRelease=useRef<(()=>void)|null>(null),scrollEndTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useLayoutEffect(()=>contentInvalidation.contentCommitted(),[avatarHovered,cloudIndex,cloudPressed,contentInvalidation,username]);
+  useEffect(()=>{
+    if(!cloudMotionMounted.current){cloudMotionMounted.current=true;return;}
+    const release=contentInvalidation.begin('motion');
+    const timer=setTimeout(release,cloudMotion?.durationMs??0);
+    return()=>{clearTimeout(timer);release();};
+  },[cloudIndex,cloudMotion,cloudPressed,contentInvalidation]);
+  useEffect(()=>()=>{if(scrollEndTimer.current)clearTimeout(scrollEndTimer.current);scrollRelease.current?.();},[]);
+  const beginScroll=()=>{if(scrollEndTimer.current){clearTimeout(scrollEndTimer.current);scrollEndTimer.current=null;}if(!scrollRelease.current)scrollRelease.current=footerInvalidation.begin('scroll');};
+  const endScroll=()=>{scrollRelease.current?.();scrollRelease.current=null;};
   const miboRouteMotion=(avatarPressed=false)=>getHomeMiboMotion({avatarHovered,avatarPressed,avatarSourceNodeId:avatarPresentation.current?.sourceNodeId,cloudPressed,cloudSourceNodeId:cloudState.sourceNodeId,expandedCard});
   const usableWidth = viewport.width - insets.left - insets.right;
   const cardWidth = fitSourceWidth(
@@ -297,6 +323,12 @@ export function MobileHome() {
     >
       <Stack.Screen options={{ headerShown: false }} />
       <HomeFooterBackdrop scrollContent={<ScrollView
+        onScroll={()=>footerInvalidation.contentCommitted()}
+        onScrollBeginDrag={beginScroll}
+        onMomentumScrollBegin={beginScroll}
+        onMomentumScrollEnd={endScroll}
+        onScrollEndDrag={()=>{scrollEndTimer.current=setTimeout(endScroll,120);}}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         style={{marginHorizontal: -layout.gutter}}
         contentContainerStyle={{
@@ -326,7 +358,7 @@ export function MobileHome() {
             }
           />
         </SourceRouteNode>
-        <LiveGlassBackdrop mode="flow" underlay={<>
+        <LiveGlassBackdrop captureId="home-content-prefix" mode="flow" underlay={<>
         <View style={styles.hero}>
           <View style={styles.avatar}><Pressable
             accessibilityRole="button"

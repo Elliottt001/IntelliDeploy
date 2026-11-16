@@ -47,7 +47,6 @@ async function evidenceHash() {
     'frontend/design/glassEvidence.ts',
     'frontend/design/sourceMotionEvidence.ts',
     'frontend/design/homeRenderEvidence.ts',
-    'frontend/e2e/component-fixture-app/native-render-baseline.native.tsx',
   ];
   const hash = createHash('sha256');
   for (const file of files) hash.update(await readFile(join(repositoryDirectory, file)));

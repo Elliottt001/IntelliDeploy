@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {AppState,Platform,PixelRatio,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {Canvas,Rect,Image,Skia,ColorType,AlphaType,useCanvasRef,type SkImage,type CanvasRef} from '@shopify/react-native-skia';
 import {LiveGlassBackdrop,useLiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop.native';
+import {BackdropCaptureProvider} from '../../components/mobile/glass/BackdropCaptureProvider.native';
 import {NativeFigmaScene} from '../../components/mobile/NativeFigmaScene.native';
 import type {FigmaTreeNode} from '../../components/mobile/FigmaTree';
 import {renderNativeGroupScene} from '../../components/mobile/glass/nativeGroupScene';
@@ -36,7 +37,7 @@ export default function NativeGlassFixture(){
    setReport(JSON.stringify(result));console.log('NATIVE_GLASS_PROBE',JSON.stringify(result));image.dispose();input.dispose();surface.dispose();p.dispose();
   }catch(error){const result={status:'ERROR',revision,message:String(error)};setReport(JSON.stringify(result));console.log('NATIVE_GLASS_PROBE',JSON.stringify(result));}
  },[tree,revision,probes]);
- return <View style={{flex:1,paddingTop:80,backgroundColor:'white'}} testID="glass-native-fixture">
+ return <BackdropCaptureProvider><View style={{flex:1,paddingTop:80,backgroundColor:'white'}} testID="glass-native-fixture">
   <ScrollView style={{maxHeight:125}}><Text selectable testID="glass-native-report">{report}</Text></ScrollView>
   <Pressable testID="native-glass-probes" onPress={()=>{metrics.current={count:0,total:0,maximum:0};setProbes(v=>!v);}} style={{minHeight:44,justifyContent:'center'}}><Text>{probes?'Profile without readbacks':'Enable pixel probes'}</Text></Pressable>
   <Pressable testID="native-glass-freeze" onPress={()=>setFrozen(v=>!v)} style={{minHeight:44,justifyContent:'center'}}><Text>{frozen?'Resume underlay':'Freeze underlay'}</Text></Pressable>
@@ -44,11 +45,11 @@ export default function NativeGlassFixture(){
   <Pressable testID="native-glass-dispersion" onPress={()=>setDispersion(v=>v===0?rawGlass.chromaticAberration!:0)} style={{minHeight:44,justifyContent:'center'}}><Text>{dispersion===0?'Original dispersion':'Zero dispersion'}</Text></Pressable>
   <Canvas ref={control} style={{width:W,height:20,marginTop:20}}><Rect x={0} y={0} width={20} height={20} color="#ff00ff"/><Image image={controls.texture} x={20} y={0} width={20} height={20}/><Image image={controls.raster} x={40} y={0} width={20} height={20}/></Canvas>
   <View style={{width:W,height:H,marginTop:20}}>
-   <LiveGlassBackdrop underlay={<View style={StyleSheet.absoluteFill}>{Array.from({length:59},(_,i)=><View key={i} style={{position:'absolute',left:i*5,width:5,height:H,backgroundColor:i%2?(revision%2?'#00ff00':'#ff0000'):'#0000ff'}}/>)}<Text style={{position:'absolute',top:15,left:15,color:'white'}}>LIVE RN TEXT {revision}</Text></View>}>
+   <LiveGlassBackdrop captureId="fixture-glass-prefix" underlay={<View style={StyleSheet.absoluteFill}>{Array.from({length:59},(_,i)=><View key={i} style={{position:'absolute',left:i*5,width:5,height:H,backgroundColor:i%2?(revision%2?'#00ff00':'#ff0000'):'#0000ff'}}/>)}<Text style={{position:'absolute',top:15,left:15,color:'white'}}>LIVE RN TEXT {revision}</Text></View>}>
     <NativeFigmaScene node={tree} width={W} height={H} canvasRef={canvas} onImage={probes?onImage:undefined} onMetrics={onMetrics}/><CanvasProbe scene={canvas} control={control} timerRevision={revision} refraction={refraction} dispersion={dispersion} frozen={frozen} probes={probes} metrics={metrics} report={setReport}/>
    </LiveGlassBackdrop>
   </View>
- </View>;
+ </View></BackdropCaptureProvider>;
 }
 
 function CanvasProbe({scene,control,timerRevision,refraction,dispersion,frozen,probes,metrics,report}:{scene:React.RefObject<CanvasRef|null>;control:React.RefObject<CanvasRef|null>;timerRevision:number;refraction:number;dispersion:number;frozen:boolean;probes:boolean;metrics:React.RefObject<{count:number;total:number;maximum:number}>;report:(text:string)=>void}){
