@@ -5,7 +5,7 @@
 ## Identity
 
 - Before baseline commit: `46f1f0fa7f0af08e7c3b3db55cc2917815962211`.
-- Implemented task commits before the final gate: `c26455d`, `309c9fd`, `11bd1c0`, `104b978`, `b4eadfe`.
+- Implemented task commits through the final gate: `c26455d`, `309c9fd`, `11bd1c0`, `104b978`, `b4eadfe`, `ee13429`.
 - Before manifest SHA-256: `fc61807a244277c6852b20c0ed6ae042e6fc8d03ca355896527b253e14dc1000`.
 - After manifest SHA-256: `700ad762ca0e6d5cce64176f798b37452015a31572814253e961090dbffda846`.
 - Comparison report SHA-256: `d96a83086069297f0f3200bdb5409aa03f645037237bad21eb424ce705772e16`.
@@ -20,7 +20,7 @@ The after manifest records `b4eadfe943079633537718d87ffb9a2fa8198f7f` because ev
 - Animation sequence: `PASS`. Motion Playwright passed `8/8`, including start/middle/end, interruption, reversal, reduced motion, and canonical SMART behavior. Component Playwright passed `15/15`.
 - Idle native work: `PASS`. On `iPhone 18 Pro / iOS 27.0`, the settled ten-second window recorded `captures=0`, `compositions=0`, and `rafCallbacks=0`.
 - Active capture cadence: `PASS`. The final native run published 31 samples in `7772.6966ms`, or `3.8597 FPS`, above the immutable before publication baseline of `18/10s = 1.8 FPS`. A deterministic coordinator test separately locks the continuous lease scheduling timeline to `1000/30` after the initial invalidation.
-- Same-turn navigation: `PASS`. `sourceRouteImmediateNavigation.test.tsx` proves the steady-state route callback executes in the same JS turn and does not invoke capture. Presentation cache ownership, initial readiness, cancellation, and native boundary tests passed.
+- Same-turn navigation: `PASS`. `sourceRouteImmediateNavigation.test.tsx` proves the steady-state route callback executes in the same JS turn and does not invoke capture. Native pointer events remain disabled until the complete root/shared presentation set is published; presentation cache ownership, cancellation, and native boundary tests passed.
 - Native composition boundary: `PASS`. React render/useMemo no longer performs scene composition. Composition runs through the UI worklet using the Raster Skia surface required for byte-identical legacy RGBA output.
 - Resource ownership: `PASS`. Output `SkImage` and backing `SkSurface` are retained and released as a pair. Replacement, stale generation, diagnostic copy, unmount, and fixture frame-transition paths are covered by tests. The final native fixture completed without the former invalid-view-tag crash.
 - iOS simulator: `PASS`. Fresh 30-frame capture, strict comparator, and Release `xcodebuild` all passed on UDID `5B9D3B60-8D3A-4A29-810A-445B00CBF19F`.
@@ -29,7 +29,7 @@ The after manifest records `b4eadfe943079633537718d87ffb9a2fa8198f7f` because ev
 
 ## Verification
 
-- Vitest: `55/55` files passed; `317` tests passed and `2` skipped.
+- Vitest: `55/55` files passed; `318` tests passed and `2` skipped.
 - TypeScript: `tsc --noEmit` passed.
 - Expo export: web, iOS, and Android bundles exported successfully.
 - Mobile E2E: `199 passed / 27 failed`. The 27 failures are unchanged unrelated repository prerequisites: 26 missing formal visual snapshots and one missing historical read-only file at `../.superpowers/sdd/2026-11-13-mobile-frontend-source-alignment/capability-final-readonly.json`.

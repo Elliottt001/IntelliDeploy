@@ -43,3 +43,9 @@ test('native SMART_ANIMATE explicitly rejects a missing shared presentation', ()
   expect(source).toContain('Missing shared route presentation');
   expect(source).not.toContain(".filter((key):key is PresentationKey=>Boolean(key))");
 });
+
+test('the first interactive native route waits for the complete presentation set', () => {
+  const source = readFileSync(resolve(process.cwd(), 'components/mobile/SourceRouteTransition.tsx'), 'utf8');
+  expect(source).toContain("pointerEvents={Platform.OS!=='web'&&!presentationReady?'none':'auto'}");
+  expect(source).toContain('if(pending===0&&!failed&&alive)setPresentationReady(true)');
+});
