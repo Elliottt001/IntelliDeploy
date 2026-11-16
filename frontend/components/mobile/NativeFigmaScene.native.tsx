@@ -1,11 +1,14 @@
-import {useEffect,useMemo,useRef,useState,type RefObject} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type RefObject} from 'react';
 import {PixelRatio,View,StyleSheet} from 'react-native';
 import {Canvas,Image,Skia,type CanvasRef,type SkImage} from '@shopify/react-native-skia';
+import {useSharedValue} from 'react-native-reanimated';
 import type {FigmaVectorLayer} from '../../design/figmaComponentEvidence';
 import type {FigmaSourceEffect} from './FigmaEffects';
 import {glassEvidence} from '../../design/glassEvidence';
 import {useLiveGlassBackdrop} from './glass/LiveGlassBackdrop.native';
-import {renderNativeGroupScene,lastNativeFrameResources,disposeNativeGroupCaches} from './glass/nativeGroupScene';
+import {disposeNativeGroupCaches} from './glass/nativeGroupScene';
+import {compileNativeGroupScene} from './glass/compiledNativeScene.native';
+import {createNativeSceneController,type NativeSceneMetrics} from './glass/nativeSceneController.native';
 import type {FigmaTreeNode} from './FigmaTree';
 let mountedSourceScenes=0;
 export type SceneMatrix=readonly [number,number,number,number,number,number];
@@ -22,14 +25,14 @@ export function NativeFigmaScene({geometry,width,height,transform,node,testID,so
  const scale:SceneMatrix=[layoutWidth/width,0,0,sourceHeight?height/sourceHeight:1,0,-viewBoxY*(sourceHeight?height/sourceHeight:1)];
  const world=node?scale:multiply(scale,sceneMatrix(transform));
  const tree=useMemo(()=>node??geometryTree(geometry??[],width,height),[node,JSON.stringify(geometry),width,height]);
- // Store coordinates, never retired image objects. Every render samples the
- // currently published prefix; late measurement callbacks cannot revive images.
- const render=useMemo(()=>{const started=performance.now();const image=renderNativeGroupScene(Skia,tree,{width:layoutWidth,height,dpr:PixelRatio.get(),world,includeBackdrop:!surfaceOnly,backdrops:layers.filter(l=>origins.has(l.root)).map(l=>({image:l.image,...origins.get(l.root)!,width:l.image.width()/PixelRatio.get(),height:l.image.height()/PixelRatio.get()}))});return {image,compositionMs:performance.now()-started,resources:lastNativeFrameResources};},[tree,layoutWidth,height,JSON.stringify(world),layers,origins,surfaceOnly]);
- const image=render.image;
- useEffect(()=>{onMetrics?.({compositionMs:render.compositionMs,resources:render.resources});},[render,onMetrics]);
- useEffect(()=>{onImage?.(image);},[image,onImage]);
- useEffect(()=>()=>image.dispose(),[image]);
- return <View ref={ref} collapsable={false} testID={testID} pointerEvents="none" accessibilityElementsHidden style={{width:'100%',height}} onLayout={e=>setLayoutWidth(e.nativeEvent.layout.width)}><Canvas ref={canvasRef} style={StyleSheet.absoluteFill}><Image image={image} x={0} y={0} width={layoutWidth} height={height}/></Canvas></View>;
+ const worldKey=JSON.stringify(world),dpr=PixelRatio.get();
+ const compiled=useMemo(()=>compileNativeGroupScene(Skia,tree,{width:layoutWidth,height,dpr,world,includeBackdrop:!surfaceOnly}),[tree,layoutWidth,height,dpr,worldKey,surfaceOnly]);
+ const image=useSharedValue<SkImage|null>(null),requestedGeneration=useSharedValue(0),publishedGeneration=useSharedValue(0);
+ const publish=useCallback((next:SkImage,metrics:NativeSceneMetrics)=>{onMetrics?.(metrics);onImage?.(next);},[onImage,onMetrics]);
+ const controller=useMemo(()=>createNativeSceneController({image,requestedGeneration,publishedGeneration,program:compiled.program,onPublish:publish}),[compiled.program,image,publish,publishedGeneration,requestedGeneration]);
+ useEffect(()=>{const backdrops=layers.filter(l=>origins.has(l.root)).map(l=>({image:l.image,...origins.get(l.root)!,width:l.image.width()/dpr,height:l.image.height()/dpr}));controller.update(backdrops,++generation.current);},[controller,dpr,layers,origins]);
+ useEffect(()=>()=>{controller.dispose();compiled.dispose();},[compiled,controller]);
+ return <View ref={ref} collapsable={false} testID={testID} pointerEvents="none" accessibilityElementsHidden style={{width:'100%',height}} onLayout={e=>setLayoutWidth(e.nativeEvent.layout.width)}><Canvas ref={canvasRef} style={StyleSheet.absoluteFill}><Image image={controller.image} x={0} y={0} width={layoutWidth} height={height}/></Canvas></View>;
 }
 function geometryTree(geometry:readonly SceneLayer[],width:number,height:number):FigmaTreeNode{
  const base={size:{x:width,y:height},transform:{m00:1,m01:0,m02:0,m10:0,m11:1,m12:0},opacity:1,visible:true,clipsContent:false,mask:false,booleanOperation:false,maskPaths:[],effects:[],geometry:[],children:[]} satisfies Omit<FigmaTreeNode,'sourceNodeId'>;

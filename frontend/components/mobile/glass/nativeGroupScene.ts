@@ -7,21 +7,23 @@ import {glassEvidence} from '../../../design/glassEvidence';
 import {nativeGlassShader} from './nativeGlassShader';
 import {sourcePathSegments} from './sourcePathSegments';
 import {evaluateGlassField} from './sourceGlassModel';
+declare const _WORKLET:boolean|undefined;
 type Matrix=readonly [number,number,number,number,number,number];
 const identity:Matrix=[1,0,0,1,0,0];
-const multiply=(l:Matrix,r:Matrix):Matrix=>[l[0]*r[0]+l[2]*r[1],l[1]*r[0]+l[3]*r[1],l[0]*r[2]+l[2]*r[3],l[1]*r[2]+l[3]*r[3],l[0]*r[4]+l[2]*r[5]+l[4],l[1]*r[4]+l[3]*r[5]+l[5]];
-const parse=(t?:string):Matrix=>(t?.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)?.map(Number)??identity) as unknown as Matrix;
-const columns=([a,b,c,d,x,y]:Matrix)=>[a,b,0,c,d,0,x,y,1];
-const inverse=([a,b,c,d,x,y]:Matrix):Matrix=>{const det=a*d-b*c;return [d/det,-b/det,-c/det,a/det,(c*y-d*x)/det,(b*x-a*y)/det];};
-const matrix=(sk:typeof Skia,[a,b,c,d,x,y]:Matrix)=>sk.Matrix([a,c,x,b,d,y,0,0,1]);
+const multiply=(l:Matrix,r:Matrix):Matrix=>{'worklet';return [l[0]*r[0]+l[2]*r[1],l[1]*r[0]+l[3]*r[1],l[0]*r[2]+l[2]*r[3],l[1]*r[2]+l[3]*r[3],l[0]*r[4]+l[2]*r[5]+l[4],l[1]*r[4]+l[3]*r[5]+l[5]];};
+const parse=(t?:string):Matrix=>{'worklet';return (t?.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)?.map(Number)??identity) as unknown as Matrix;};
+const columns=([a,b,c,d,x,y]:Matrix)=>{'worklet';return [a,b,0,c,d,0,x,y,1];};
+const inverse=([a,b,c,d,x,y]:Matrix):Matrix=>{'worklet';const det=a*d-b*c;return [d/det,-b/det,-c/det,a/det,(c*y-d*x)/det,(b*x-a*y)/det];};
+const matrix=(sk:typeof Skia,[a,b,c,d,x,y]:Matrix)=>{'worklet';return sk.Matrix([a,c,x,b,d,y,0,0,1]);};
 export type NativeGroupSceneOptions={width:number;height:number;dpr:number;world?:Matrix;includeBackdrop?:boolean;backdrops:readonly {image:SkImage;x:number;y:number;width:number;height:number}[]};
 const shaders=new Map<string,SkRuntimeEffect>();
 const staticGroups=new Map<string,SkPicture>();
-const visible=(e:FigmaSourceEffect)=>e.visible!==false;
-const containsGlass=(n:FigmaTreeNode):boolean=>n.effects.some(e=>visible(e)&&e.type==='GLASS')||n.geometry.some(g=>g.sourceEffects?.some(e=>visible(e)&&e.type==='GLASS'))||n.children.some(containsGlass);
-function color(sk:typeof Skia,e:FigmaSourceEffect):SkColor{const c=e.sourceColor??(typeof e.color==='object'?e.color:undefined);const out=c?Float32Array.of(c.r,c.g,c.b,c.a):sk.Color(typeof e.color==='string'?e.color:'#000000');out[3]=e.opacity??c?.a??out[3];return out;}
+const visible=(e:FigmaSourceEffect)=>{'worklet';return e.visible!==false;};
+const containsGlass=(n:FigmaTreeNode):boolean=>{'worklet';const pending=[n];while(pending.length){const value=pending.pop()!;for(const effect of value.effects)if(visible(effect)&&effect.type==='GLASS')return true;for(const geometry of value.geometry)for(const effect of geometry.sourceEffects??[])if(visible(effect)&&effect.type==='GLASS')return true;for(const child of value.children)pending.push(child);}return false;};
+function color(sk:typeof Skia,e:FigmaSourceEffect):SkColor{'worklet';const c=e.sourceColor??(typeof e.color==='object'?e.color:undefined);const out=c?Float32Array.of(c.r,c.g,c.b,c.a):sk.Color(typeof e.color==='string'?e.color:'#000000');out[3]=e.opacity??c?.a??out[3];return out;}
 // Mirrors the installed Skia inner-shadow DAG. Only group SourceGraphic enters it.
 function effectFilter(sk:typeof Skia,effects:readonly FigmaSourceEffect[],world:Matrix){
+ 'worklet';
  let input:SkImageFilter|null=null;
  const supported=effects.filter(visible);
  for(let index=0;index<supported.length;index++){const e=supported[index];
@@ -58,7 +60,9 @@ function effectFilter(sk:typeof Skia,effects:readonly FigmaSourceEffect[],world:
 // the parent prefix + this group's already-painted source. Filtering the finished
 // group never filters external backdrop or includes current optics in its input.
 export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,o:NativeGroupSceneOptions):SkImage{
+ 'worklet';
  const frame=nativeFrameResources(nativeApi),sk=frame.api,release=frame.release;
+ const worklet=typeof _WORKLET!=='undefined'&&_WORKLET;
  const canvases=new WeakMap<SkSurface,ReturnType<SkSurface['getCanvas']>>();
  const canvasOf=(surface:SkSurface)=>{const prior=canvases.get(surface);if(prior)return prior;const canvas=surface.getCanvas();canvases.set(surface,canvas);return canvas;};
  try{
@@ -67,7 +71,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
  const W=Math.max(1,Math.ceil((o.width+2*pad)*o.dpr)),H=Math.max(1,Math.ceil((o.height+2*pad)*o.dpr));
  // Make is SkSurfaces::Raster in the official native factory; MakeOffscreen
  // shares Metal/Ganesh with UI and must never run on this JS composition path.
- const surface=()=>{const s=sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
+ const surface=()=>{const s=worklet?sk.Surface.MakeOffscreen(W,H):sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
  const snapshot=(s:SkSurface)=>{s.flush();return s.makeImageSnapshot();};
  const merge=(before:SkImage,current:SkSurface)=>{const s=surface();canvasOf(s).drawImage(before,0,0);const image=snapshot(current);canvasOf(s).drawImage(image,0,0);release(image);const result=snapshot(s);release(s);return result;};
  const drawImage=(target:SkSurface,image:SkImage,opacity=1,filter:SkImageFilter|null=null,blend?:string)=>{const p=sk.Paint();p.setAlphaf(opacity);if(blend&&blend!=='NORMAL'){const key=Object.keys(BlendMode).find(k=>k.toLowerCase()===blend.toLowerCase().replaceAll('_',''));if(key)p.setBlendMode(BlendMode[key as keyof typeof BlendMode] as BlendMode);}if(filter)p.setImageFilter(filter);canvasOf(target).drawImage(image,0,0,p);release(p);};
@@ -139,7 +143,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
  const prefix=snapshot(parent),world=multiply([o.dpr,0,0,o.dpr,pad*o.dpr,pad*o.dpr],o.world??identity),image=paintNode(node,prefix,world,true);
  if(o.includeBackdrop===false)canvasOf(parent).clear(sk.Color('transparent'));
  drawImage(parent,image,node.opacity,effectFilter(sk,node.effects,world),node.blendMode);release(prefix);release(image);parent.flush();const result=parent.makeImageSnapshot(sk.XYWHRect(pad*o.dpr,pad*o.dpr,Math.ceil(o.width*o.dpr),Math.ceil(o.height*o.dpr)));release(parent);return result;
- }finally{lastNativeFrameResources=frame.finish();}
+ }finally{const metrics=frame.finish();if(typeof _WORKLET==='undefined'||!_WORKLET)lastNativeFrameResources=metrics;}
 }
 export let lastNativeFrameResources={created:0,released:0,live:0};
 

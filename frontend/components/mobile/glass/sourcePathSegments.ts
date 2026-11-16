@@ -1,5 +1,6 @@
 import type {Segment} from './nativeGlassShader';
 export function sourcePathSegments(commands:readonly (readonly number[])[]):Segment[]{
+ 'worklet';
  const segments:Segment[]=[];let x=0,y=0,sx=0,sy=0;
  const line=(nx:number,ny:number)=>{segments.push([x,y,nx,ny]);x=nx;y=ny;};
  for(const c of commands){

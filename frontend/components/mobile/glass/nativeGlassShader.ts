@@ -3,6 +3,7 @@ export type Segment=readonly [number,number,number,number];
 // Shader samples the previous paint in this Canvas. Coordinates are device
 // pixels; inverseWorld maps them back to original Figma logical units.
 export function nativeGlassShader(e:FigmaSourceEffect,segments:readonly Segment[]){
+ 'worklet';
  const num=(v:number)=>Number.isFinite(v)?`${v.toFixed(7)}`:'0.0';
  const nearest=segments.map(s=>`edge(p,float2(${num(s[0])},${num(s[1])}),float2(${num(s[2])},${num(s[3])}),distance,normal);`).join('\n');
  return `uniform shader image;

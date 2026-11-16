@@ -12,6 +12,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v));
 // directional Lambert rim and seeded cell noise. Figma's proprietary BRDF/RNG
 // are unpublished; this is parameter fidelity, not a claim of shader identity.
 export function evaluateGlassField(e:FigmaSourceEffect,p:FieldPoint){
+ 'worklet';
  const glass=e.type==='GLASS'&&e.visible!==false;
  const radius=glass?(e.refractionRadius??0):0;
  const edge=radius>0?clamp(1-Math.max(0,p.distance)/radius):0;
