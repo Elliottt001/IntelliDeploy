@@ -63,17 +63,58 @@ def _retain_valid_evidence(value, previous, requirement, profile, evidence, erro
     return retained
 
 
+def _requirement_text(requirement):
+    acceptance = ' '.join(
+        f'{item.action} {item.expected}' for item in requirement.acceptance
+    )
+    return f'{requirement.prompt} {acceptance}'.lower()
+
+
 def relevance(candidate, requirement):
-    text = (candidate.repo_url + ' ' + candidate.description[:1000] + ' ' + ' '.join(candidate.topics)).lower()
-    prompt = requirement.prompt.lower()
-    terms = set(re.findall(r'[a-z]{3,}', prompt)) - {'web'}
-    for local, english in [('编辑器','editor'),('笔记','note'),('聊天','chat'),('任务','task'),('文件','file'),('博客','blog'),('搜索','search')]:
-        if local in prompt:
+    text = (
+        candidate.repo_url
+        + ' '
+        + candidate.description[:1000]
+        + ' '
+        + ' '.join(candidate.topics)
+    ).lower()
+    requirement_text = _requirement_text(requirement)
+    terms = set(re.findall(r'[a-z]{3,}', requirement_text)) - {'web', 'app'}
+    for local, english in [
+        ('编辑器', 'editor'),
+        ('笔记', 'note'),
+        ('聊天', 'chat'),
+        ('任务', 'task'),
+        ('文件', 'file'),
+        ('博客', 'blog'),
+        ('搜索', 'search'),
+    ]:
+        if local in requirement_text:
             terms.add(english)
-    business = sum(term in text for term in terms)
-    deployment_hint = (requirement.delivery_policy.preference == 'SELF_HOSTED'
-                       and bool(re.search(r'\bdocker\b|\bcompose\.ya?ml\b', text)))
-    return business * 2 + int(deployment_hint)
+
+    score = sum(term in text for term in terms) * 2
+    if any(value in requirement_text for value in ('登录', '账号', '用户', '私有', '私人', '不可见')):
+        score += 2 * int(bool(re.search(r'\bauth|\blogin|\baccount|\buser|private|vault|password|visibility|permission', text)))
+    if any(value in requirement_text for value in ('保存', '保留', '刷新', '重启', '历史', '持久')):
+        score += 3 * int(bool(re.search(r'persist|sync|storage|database|history', text)))
+    if any(value in requirement_text for value in ('新增', '创建', '修改', '编辑', '删除')):
+        score += 4 * int(bool(re.search(r'\bcrud\b|\bcreate\b|\badd\b|\bedit\b|\bupdate\b|\bdelete\b|notes?[- ]taking', text)))
+    if re.search(r'\bweb\b|\bflask\b|\bdjango\b|\bnext\.?js\b', text):
+        score += 1
+    if re.search(r'\bapp\b|\bapplication\b|\bplatform\b|\bsystem\b', text):
+        score += 2
+    if (requirement.delivery_policy.preference == 'SELF_HOSTED'
+            and re.search(r'\bdocker\b|\bcompose\.ya?ml\b', text)):
+        score += 1
+    return score
+
+
+def rank_candidates_for_enrichment(candidates, requirement):
+    return sorted(
+        candidates,
+        key=lambda candidate: (relevance(candidate, requirement), candidate.stars),
+        reverse=True,
+    )
 
 
 def candidate_evidence(candidate):
@@ -87,8 +128,10 @@ def candidate_evidence(candidate):
 
 async def assess_candidates(requirement, candidates, profiles, model=None):
     by_url = {p.repo_url:p for p in profiles}
-    selected = sorted((c for c in candidates if c.repo_url in by_url),
-        key=lambda c: (relevance(c, requirement), c.stars), reverse=True)[:5]
+    selected = rank_candidates_for_enrichment(
+        [candidate for candidate in candidates if candidate.repo_url in by_url],
+        requirement,
+    )[:5]
     result = []
     for candidate in selected:
         profile = by_url[candidate.repo_url]

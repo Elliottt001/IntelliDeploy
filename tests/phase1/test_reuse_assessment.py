@@ -110,3 +110,43 @@ async def test_invalid_missing_claim_keeps_supported_editor_and_valid_b_route(fo
     assert values[0].capabilities[1].status=='UNKNOWN'
     assert values[0].route_verdicts['B'].status=='ELIGIBLE'
     assert any('private' in issue for issue in values[0].validation_issues)
+
+
+def test_capability_relevance_puts_private_note_products_ahead_of_generic_private_apps():
+    from app.agent.assessment import rank_candidates_for_enrichment
+
+    req = Requirement(
+        prompt=(
+            '做一个私人笔记网站，登录后可以新增、修改、删除笔记，刷新页面和服务重启后'
+            '内容仍在，不同账号互相看不到笔记。'
+        ),
+        acceptance=[
+            {'id':'crud','action':'新增修改删除笔记','expected':'保存成功'},
+            {'id':'persist','action':'刷新和服务重启','expected':'内容仍在'},
+            {'id':'private','action':'不同账号访问','expected':'互相不可见','private_data':True},
+        ],
+    )
+    candidates = [
+        RetrievalCandidate(repo_url='https://github.com/example/books',commit='a'*40,
+            description='Personal collection of many books',stars=26000),
+        RetrievalCandidate(repo_url='https://github.com/example/enclosed',commit='b'*40,
+            description='Minimal web app for sending private secure notes',stars=2100),
+        RetrievalCandidate(repo_url='https://github.com/example/chat',commit='c'*40,
+            description='Private and public real-time chat for multiple users',stars=55),
+        RetrievalCandidate(repo_url='https://github.com/example/companion',commit='d'*40,
+            description='Private AI companion with chat, voice notes and memories',stars=26),
+        RetrievalCandidate(repo_url='https://github.com/example/note-it',commit='e'*40,
+            description='Notes taking Flask app with private and public visibility mode',stars=17),
+        RetrievalCandidate(repo_url='https://github.com/example/samsung-reader',commit='f'*40,
+            description='Open Samsung Notes files and export them to Markdown or PDF',stars=11),
+        RetrievalCandidate(repo_url='https://github.com/example/astral',commit='1'*40,
+            description=('Modern note-taking app with private encrypted vault, password access, '
+                         'synced web version and persistent notes'),stars=7),
+    ]
+
+    ranked = rank_candidates_for_enrichment(candidates, req)
+
+    assert [candidate.repo_url for candidate in ranked[:2]] == [
+        'https://github.com/example/astral',
+        'https://github.com/example/note-it',
+    ]
