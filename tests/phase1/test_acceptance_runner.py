@@ -45,7 +45,7 @@ def test_runner_does_not_count_fixture_or_missing_core_checks_as_delivery():
     assert "missing_core_checks:save" in missing["failure_reasons"]
 
 
-def test_runner_keeps_route_as_reference_but_rejects_forced_or_missing_retrieval_evidence():
+def test_runner_rejects_route_mismatch_forced_or_missing_retrieval_evidence():
     module = _load_runner_module()
     record = {
         "status": "SUCCEEDED",
@@ -91,7 +91,8 @@ def test_runner_keeps_route_as_reference_but_rejects_forced_or_missing_retrieval
         expected_selection_mode="automatic",
     )
     assert automatic["route_matches_expected"] is False
-    assert automatic["real_delivery_passed"] is True
+    assert automatic["real_delivery_passed"] is False
+    assert "route_acceptance_failed" in automatic["failure_reasons"]
 
     unchecked_url = module.evaluate_record(
         {
@@ -103,6 +104,47 @@ def test_runner_keeps_route_as_reference_but_rejects_forced_or_missing_retrieval
     )
     assert unchecked_url["real_delivery_passed"] is False
     assert "delivery_url_unreachable" in unchecked_url["failure_reasons"]
+
+
+def test_route_acceptance_requires_actual_selected_sources_and_delivery():
+    module = _load_runner_module()
+    delivered = {
+        'status':'SUCCEEDED',
+        'delivery_kind':'HOSTED_INSTANCE',
+        'result':{'url':'https://delivery.test'},
+    }
+    b_without_principal = {
+        **delivered,
+        'expected_route':'MODIFY_EXISTING',
+        'route':'MODIFY_EXISTING',
+        'sources':[],
+    }
+    c_without_two_bound_sources = {
+        **delivered,
+        'expected_route':'COMPOSE_COMPONENTS',
+        'route':'COMPOSE_COMPONENTS',
+        'sources':[{
+            'url':'https://github.com/example/principal',
+            'commit':'a' * 40,
+            'role':'principal',
+        }],
+    }
+    no_solution_without_generation = {
+        'expected_route':'NO_REUSABLE_SOLUTION',
+        'status':'WAITING_USER',
+        'route':None,
+        'sources':[],
+        'result':None,
+        'allow_generation':False,
+        'reuse_unconfirmed':[{
+            'repo_url':'https://github.com/example/closest',
+            'missing':['account isolation'],
+        }],
+    }
+
+    assert module.classify_route_record(b_without_principal) == 'FAIL'
+    assert module.classify_route_record(c_without_two_bound_sources) == 'FAIL'
+    assert module.classify_route_record(no_solution_without_generation) == 'PASS'
 
 
 class FakeTransport:
@@ -204,6 +246,46 @@ def test_runner_answers_only_declared_questions_and_stops_on_quota_pause(tmp_pat
     )
     assert record["status"] == "PAUSED_QUOTA"
     assert all("/resume" not in path for _, path, _ in quota_transport.calls)
+
+
+def test_runner_records_expected_no_solution_without_answering_or_generating(tmp_path):
+    module = _load_runner_module()
+    transport = FakeTransport([
+        {'app_id':'app-1','job_id':'job-1','status':'QUEUED'},
+        {'id':'job-1','app_id':'app-1','status':'WAITING_USER','question':'可以从头生成吗？'},
+        {
+            'status':'WAITING_USER',
+            'route':None,
+            'sources':[],
+            'result':None,
+            'retrieval':{'candidates':[
+                {'repo_url':'https://github.com/example/closest','rank':1},
+            ]},
+        },
+    ])
+    runner = module.AcceptanceRunner(
+        transport,
+        output_dir=tmp_path,
+        max_polls=2,
+        poll_interval=0,
+        job_timeout=10,
+        url_checker=lambda _url: True,
+    )
+
+    record = runner.run_case({
+        'id':'no-solution',
+        'prompt':'不要生成，找不到就说明缺口',
+        'expected_route':'NO_REUSABLE_SOLUTION',
+        'core_checks':['retain-gaps'],
+        'known_repositories':[],
+        'target':None,
+        'allow_generation':False,
+    })
+
+    assert record['status'] == 'WAITING_USER'
+    assert record['route_acceptance_status'] == 'PASS'
+    assert record['real_delivery_passed'] is False
+    assert all('/messages' not in path for _, path, _ in transport.calls)
 
 
 def test_runner_saves_protected_evidence_under_the_run_directory(tmp_path):
@@ -555,5 +637,8 @@ def test_algorithm_case_suite_covers_required_adversarial_scenarios():
         "build_failure",
         "cross_user_access",
         "migration_proof_failure",
+        "reuse_modify_existing",
+        "reuse_compose_components",
+        "no_reusable_solution",
     }
     assert all("release_checks" not in case for case in cases)

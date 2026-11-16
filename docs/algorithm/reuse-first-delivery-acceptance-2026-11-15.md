@@ -104,3 +104,11 @@ StackEdit 128edaa4的官方构建最终因Git来源依赖认证失败，真实�
 `Nisheet-Patel/NOTE-IT-APP` 固定在 `ef24b419439d2e6f092dd4a50b6ca6647fd2f15d`，源码存在 Flask-Login、密码哈希、按 `user_id` 查询和校验、笔记新增/修改/删除、SQLAlchemy 提交证据。但最后提交时间是 2023-05-23，依赖锁定 Flask 2.0.2，数据库固定为本地 SQLite，只提供 Procfile 而没有当前可验证的自托管材料，README 中的 PythonAnywhere 演示已返回 HTTP 404。因此它是有改造价值的源码候选，不是当前可直接交付的 A 成功样本。
 
 本轮未启动普通 API 真实任务：本机 API/Worker/Runner 端口均未监听，专用测试 PostgreSQL 也未启动，Docker daemon 不可用。这不是算法失败，但也不能记真实 API `SUCCEEDED`；证据保持 `NOT_RUN: CONTROLLED_LOCAL_SERVICES_UNAVAILABLE`，不使用强制候选、强制路线或历史任务替代。
+
+## B/C/无解分类验收准备
+
+已固定三个互不冒充的案例：B 要求在私有笔记主体上只补每日摘要，并保留登录、CRUD 和账号隔离；C 要求真实绑定私有笔记与联网检索两个来源；无解案例明确禁止从头生成，找不到时必须保留最接近候选和缺口。
+
+验收器现在要求 B 必须有带 40 位提交的实际主体来源且完成托管交付；C 必须有两个不同 URL、不同角色、固定提交的来源且完成托管交付；路线不匹配不再被记为真实交付成功。无解记录必须处于 `WAITING_USER`、无来源/无交付结果、`allow_generation=false`，并保留检索候选或缺口证据；它可以通过分类验收，但不计入“已交付成功”。
+
+三条普通 API 真实记录尚未执行，原因与上节相同：受控本地服务未启动，当前仍是 `NOT_RUN: CONTROLLED_LOCAL_SERVICES_UNAVAILABLE`。B/C 没有产生真实产品结果前，不向人工索要“是否保留已有能力”的结论；待两条交付产生后，只需人工审核 B 和 C 各一条产品结果。

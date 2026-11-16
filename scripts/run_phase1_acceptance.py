@@ -90,6 +90,47 @@ def _canonical_repository_url(value: object) -> str:
     return urlunsplit((parsed.scheme.lower(), host, path, "", ""))
 
 
+def classify_route_record(record: dict) -> str:
+    expected = record.get('expected_route')
+    sources = [
+        source for source in record.get('sources') or []
+        if isinstance(source, dict)
+        and _canonical_repository_url(source.get('url'))
+        and re.fullmatch(r'[0-9a-f]{40}', str(source.get('commit') or ''))
+    ]
+    if expected == 'NO_REUSABLE_SOLUTION':
+        has_gap_evidence = bool(
+            record.get('reuse_unconfirmed')
+            or (record.get('retrieval') or {}).get('candidates')
+        )
+        valid = (
+            record.get('allow_generation') is False
+            and record.get('status') == 'WAITING_USER'
+            and record.get('route') is None
+            and not sources
+            and not record.get('result')
+            and has_gap_evidence
+        )
+        return 'PASS' if valid else 'FAIL'
+
+    if record.get('route') != expected:
+        return 'FAIL'
+    delivered = (
+        record.get('status') == 'SUCCEEDED'
+        and record.get('delivery_kind') == 'HOSTED_INSTANCE'
+        and bool((record.get('result') or {}).get('url'))
+    )
+    if not delivered:
+        return 'FAIL'
+    if expected == 'MODIFY_EXISTING':
+        return 'PASS' if sources else 'FAIL'
+    if expected == 'COMPOSE_COMPONENTS':
+        urls = {_canonical_repository_url(source.get('url')) for source in sources}
+        roles = {source.get('role') for source in sources if source.get('role')}
+        return 'PASS' if len(urls) >= 2 and len(roles) >= 2 else 'FAIL'
+    return 'PASS'
+
+
 def evaluate_record(
     record: dict,
     core_checks: list[str],
@@ -100,6 +141,24 @@ def evaluate_record(
     known_repositories: list[str] | None = None,
 ) -> dict:
     reasons = []
+    route_record = {**record, 'expected_route': expected_route}
+    route_acceptance_status = classify_route_record(route_record)
+    if expected_route == 'NO_REUSABLE_SOLUTION':
+        return {
+            **record,
+            'expected_route': expected_route,
+            'route_matches_expected': record.get('route') is None,
+            'selection_mode': expected_selection_mode,
+            'reference_repositories': [],
+            'route_acceptance_status': route_acceptance_status,
+            'real_delivery_passed': False,
+            'failure_reasons': (
+                [] if route_acceptance_status == 'PASS'
+                else ['route_acceptance_failed']
+            ),
+        }
+    if route_acceptance_status == 'FAIL':
+        reasons.append('route_acceptance_failed')
     if record.get('delivery_kind') == 'EXTERNAL_LINK' or (record.get('result') or {}).get('kind') == 'EXTERNAL_LINK':
         reasons.append('external_link_not_hosted_deployment')
     if record.get("source_mode") != "real":
@@ -179,6 +238,7 @@ def evaluate_record(
         "route_matches_expected": route_matches_expected,
         "selection_mode": expected_selection_mode,
         "reference_repositories": reference_repositories,
+        "route_acceptance_status": route_acceptance_status,
         "real_delivery_passed": not reasons,
         "failure_reasons": reasons,
     }
@@ -427,6 +487,27 @@ class AcceptanceRunner:
             )
             status = snapshot.get("status")
             if status == "WAITING_USER":
+                if (
+                    case.get('expected_route') == 'NO_REUSABLE_SOLUTION'
+                    and case.get('allow_generation') is False
+                ):
+                    diagnostics = self.transport.request(
+                        'GET', f'/api/jobs/{job_id}/diagnostics'
+                    )
+                    return self._case_result(case, evaluate_record(
+                        {
+                            **diagnostics,
+                            'case_id': case_id,
+                            'status': status,
+                            'allow_generation': False,
+                            'snapshots': snapshots,
+                        },
+                        list(case.get('core_checks') or []),
+                        expected_route='NO_REUSABLE_SOLUTION',
+                        expected_selection_mode=case.get(
+                            'selection_mode', 'automatic'
+                        ),
+                    ))
                 answer, answer_index = self._answer(
                     case, snapshot.get("question"), answer_index
                 )
