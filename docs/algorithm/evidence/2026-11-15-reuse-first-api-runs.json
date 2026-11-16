@@ -12370,5 +12370,78 @@
     "server_volume_persistence": "NOT_RUN",
     "initial_start_blocker": "PRICE_UNAVAILABLE",
     "runtime_rates": "controlled reference, supplier cost UNKNOWN"
+  },
+  "human_reviewed_reuse_followup_2026_11_16": {
+    "classification": "public read-only candidate preflight plus local decision regressions; not a real API delivery",
+    "algorithm_commit": "91a0539325be34ef01717e844c6a459daef1b2eb",
+    "human_labels_in_production_models": false,
+    "historical_top5": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "rejected_candidates_enriched": 17
+    },
+    "current_top5": {
+      "recall": 1.0,
+      "precision": 0.4,
+      "rejected_candidates_enriched": 3,
+      "a_candidate_ranks": [
+        1,
+        2
+      ]
+    },
+    "candidate_preflight": [
+      {
+        "repository": "https://github.com/editinghero/AstralNotes-Android",
+        "commit": "7b9150cbba8146fa940dc94324eb6a73c7ef4dab",
+        "official_service": "https://astralnotesweb.pages.dev/",
+        "official_service_http_status": 200,
+        "source_evidence": [
+          "IndexedDB local persistence",
+          "Google authentication and Firestore synchronization",
+          "user-scoped notes path",
+          "create, update, delete and encrypted vault flows"
+        ],
+        "delivery_status": "WAITING_USER",
+        "blocking_reasons": [
+          "real authenticated account isolation not run",
+          "real service restart behavior not run"
+        ]
+      },
+      {
+        "repository": "https://github.com/Nisheet-Patel/NOTE-IT-APP",
+        "commit": "ef24b419439d2e6f092dd4a50b6ca6647fd2f15d",
+        "official_demo": "https://noteit.pythonanywhere.com/",
+        "official_demo_http_status": 404,
+        "source_evidence": [
+          "Flask-Login authentication",
+          "password hashing",
+          "user_id-scoped note access",
+          "create, update, delete and SQLAlchemy commits"
+        ],
+        "delivery_status": "NOT_RUN",
+        "blocking_reasons": [
+          "last source commit is 2023-05-23",
+          "Flask 2.0.2 and unpinned legacy dependencies",
+          "hard-coded local SQLite storage",
+          "official demo is unavailable",
+          "no current verified self-hosting package"
+        ]
+      }
+    ],
+    "normal_api_replay": {
+      "status": "NOT_RUN",
+      "reason": "CONTROLLED_LOCAL_SERVICES_UNAVAILABLE",
+      "observed_closed_ports": [
+        9000,
+        9007,
+        18080,
+        55432,
+        55444,
+        55446
+      ],
+      "docker_daemon": "UNAVAILABLE",
+      "forced_candidate": false,
+      "forced_route": false
+    }
   }
 }

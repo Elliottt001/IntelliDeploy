@@ -53,6 +53,48 @@ def test_external_service_does_not_require_permission_to_redistribute_code():
     with pytest.raises(NoReusableSolution): choose_reuse_decision(req,[a],[p])
 
 
+def test_official_link_can_win_when_repository_self_hosting_is_unsupported():
+    from app.agent.contracts import CandidateAssessment, DeploymentAsset
+    from app.agent.reuse import choose_reuse_decision
+    from test_candidate_ranking import profile
+
+    req = Requirement(prompt='在线笔记', acceptance=[
+        {'id':'notes','action':'编辑笔记','expected':'可用'},
+    ])
+    p = profile('notes')
+    p.compatibility.status = 'UNSUPPORTED'
+    p.deployment_assets = [DeploymentAsset(
+        kind='OFFICIAL_SERVICE',
+        location='https://notes.example/',
+        source_ref='github:homepage',
+        source_digest='a' * 64,
+    )]
+    assessment = CandidateAssessment(
+        repo_url=p.repo_url,
+        commit=p.commit,
+        requirement_revision=1,
+        capabilities=[{
+            'acceptance_id':'notes',
+            'status':'SUPPORTED',
+            'evidence_refs':['README.md'],
+            'quote':'online notes',
+            'reason':'official service provides note editing',
+        }],
+    )
+
+    decision = choose_reuse_decision(req, [assessment], [p])
+
+    assert decision.delivery_kind == 'EXTERNAL_LINK'
+    assert decision.deployment_asset.kind == 'OFFICIAL_SERVICE'
+
+
+def test_human_label_is_not_a_production_decision_input():
+    from app.agent.contracts import CandidateAssessment, ReuseDecision
+
+    assert 'human_label' not in ReuseDecision.model_fields
+    assert 'human_label' not in CandidateAssessment.model_fields
+
+
 @pytest.mark.asyncio
 async def test_unknown_anonymous_access_is_verified_at_official_service_not_assumed():
     from app.agent.reuse import choose_reuse_decision, NoReusableSolution

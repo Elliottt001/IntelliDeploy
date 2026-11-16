@@ -94,3 +94,13 @@ StackEdit 128edaa4的官方构建最终因Git来源依赖认证失败，真实�
 受控实例STOP de27e2bb成功，初始START因PRICE_UNAVAILABLE拒绝。仅已识别paired测试库补入既有fixture标准非零1/1000运行参考价格，实际供应商托管费用仍UNKNOWN；模型价格未改。后续START 5b75c093成功，实例保持原URL，实际固定回环10004；额外浏览器复核与存储范围分别记录。此参考价格不构成真实人民币成本或Hybrid费用门槛PASS。
 
 2026-11-15最新核对：463f1cd后端全量709 passed/4 skipped（157.42秒），无随后产品代码变化。原句后续15f26c64最终FAILED，合法generation_manifest已提交但登录/隔离/实际存储代码没有形成，候选审阅正确拒绝；38次METERED，预留后修复没有可用轮数，最终“无运行清单”是症状。旧失败与追加操作消息分别保留。明确服务器保存的待办独立测试b589fc65为WAITING_USER，仍无确认合适来源、无D；不得记服务器卷重启或私有持久化PASS。72a独立实例与API STOP→START同URL编辑/预览PASS，平台所有者登录可访问、未登录403；原句保存/本人要求、服务器卷、C实际组合、19候选人类反馈及成功同条件Baseline/Hybrid pair仍未完成。运行参考价格只用于受控测试预算和账本，供应商实际托管费UNKNOWN。release_ready=false、hybrid_default_ready=false。
+
+## 2026-11-16 人工基线后的 A 候选复核
+
+人工已对 19 个候选完成标注，标注只用于测试和评估，没有进入 `CandidateAssessment` 或 `ReuseDecision` 等运行时模型。通用相关性修复后，两个 A 候选进入前 2；Top-5 recall 由 0.0 升为 1.0，Top-5 precision 为 0.4，人工拒绝项进入前 5 的数量由 17 降为 3。
+
+`editinghero/AstralNotes-Android` 固定在 `7b9150cbba8146fa940dc94324eb6a73c7ef4dab`，仓库 README 明确给出官方 Web 入口 `https://astralnotesweb.pages.dev/`，本次公开只读检查返回 HTTP 200。源码中有 IndexedDB 本地持久化、Firestore 同步、Google 登录、按 `user/{uid}/notes` 存储、创建/更新/删除及私密保险库证据。但官方页允许未登录的本地使用；“登录后不同账号隔离”和服务端重启后的真实行为仍需真人账号/真机验证，当前只能记 `WAITING_USER/NOT_RUN`。
+
+`Nisheet-Patel/NOTE-IT-APP` 固定在 `ef24b419439d2e6f092dd4a50b6ca6647fd2f15d`，源码存在 Flask-Login、密码哈希、按 `user_id` 查询和校验、笔记新增/修改/删除、SQLAlchemy 提交证据。但最后提交时间是 2023-05-23，依赖锁定 Flask 2.0.2，数据库固定为本地 SQLite，只提供 Procfile 而没有当前可验证的自托管材料，README 中的 PythonAnywhere 演示已返回 HTTP 404。因此它是有改造价值的源码候选，不是当前可直接交付的 A 成功样本。
+
+本轮未启动普通 API 真实任务：本机 API/Worker/Runner 端口均未监听，专用测试 PostgreSQL 也未启动，Docker daemon 不可用。这不是算法失败，但也不能记真实 API `SUCCEEDED`；证据保持 `NOT_RUN: CONTROLLED_LOCAL_SERVICES_UNAVAILABLE`，不使用强制候选、强制路线或历史任务替代。
