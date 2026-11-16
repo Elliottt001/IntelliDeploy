@@ -42,5 +42,10 @@ export function validateNativeRenderBaselineManifest(value) {
     || !Number.isFinite(value.metrics?.rafCallbacks)) {
     throw new Error('ten-second idle metrics are required');
   }
+  if (value.phase === 'after' && (!(value.activeCadence?.fps > 0)
+    || !(value.activeCadence?.samples >= 2)
+    || !(value.activeCadence?.durationMs > 0))) {
+    throw new Error('active cadence evidence is required');
+  }
   return value;
 }

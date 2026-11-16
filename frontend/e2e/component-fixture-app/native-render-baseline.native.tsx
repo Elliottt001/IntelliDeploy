@@ -8,7 +8,7 @@ import { AppBackground, BrandHeader } from '../../components/mobile';
 import type { FigmaTreeNode } from '../../components/mobile/FigmaTree';
 import { NativeFigmaScene } from '../../components/mobile/NativeFigmaScene.native';
 import { LiveGlassBackdrop, useLiveGlassBackdrop } from '../../components/mobile/glass/LiveGlassBackdrop.native';
-import { BackdropCaptureProvider } from '../../components/mobile/glass/BackdropCaptureProvider.native';
+import { BackdropCaptureProvider, useBackdropCaptureContext } from '../../components/mobile/glass/BackdropCaptureProvider.native';
 import { sourceRouteOffsets } from '../../components/mobile/sourceRouteMotion';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import { glassEvidence } from '../../design/glassEvidence';
@@ -101,6 +101,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
   onReady(payload: Record<string, unknown>): void;
 }) {
   const live = useLiveGlassBackdrop();
+  const { coordinator } = useBackdropCaptureContext();
   const viewport = useWindowDimensions();
   const firstCapture = useRef(live.captureRevision);
   const latest = useRef({ captureRevision: live.captureRevision, compositions: compositions.current });
@@ -128,29 +129,60 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
 
   useEffect(() => {
     if (!rgbaSha256) return undefined;
+    let cancelled = false;
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
     let profileTimer: ReturnType<typeof setTimeout> | null = null;
-    const settleTimer = setTimeout(() => {
-      const startedCaptures = latest.current.captureRevision;
-      const startedCompositions = latest.current.compositions;
-      profileTimer = setTimeout(() => {
-        const captures = latest.current.captureRevision - startedCaptures;
-        const payload = {
-          scenario,
-          idleSeconds: 10,
-          captures,
-          compositions: latest.current.compositions - startedCompositions,
-          rafCallbacks: captures,
-        };
-        console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
-      }, 10_000);
-    }, 500);
+    void coordinator.whenIdle().then(() => {
+      if (cancelled) return;
+      settleTimer = setTimeout(() => {
+        const startedCaptures = latest.current.captureRevision;
+        const startedCompositions = latest.current.compositions;
+        profileTimer = setTimeout(() => {
+          const captures = latest.current.captureRevision - startedCaptures;
+          const payload = {
+            scenario,
+            idleSeconds: 10,
+            captures,
+            compositions: latest.current.compositions - startedCompositions,
+            rafCallbacks: captures,
+          };
+          console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
+        }, 10_000);
+      }, 500);
+    });
     return () => {
-      clearTimeout(settleTimer);
+      cancelled = true;
+      if (settleTimer) clearTimeout(settleTimer);
       if (profileTimer) clearTimeout(profileTimer);
     };
-  }, [rgbaSha256, scenario]);
+  }, [coordinator, rgbaSha256, scenario]);
 
   return <Text selectable testID="native-render-baseline-report" style={styles.report}>{report}</Text>;
+}
+
+function ActiveCadenceProfiler({ enabled }: { enabled: boolean }) {
+  const { coordinator } = useBackdropCaptureContext();
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const timestamps: number[] = [];
+    let release = () => {};
+    const unsubscribe = coordinator.subscribe(event => {
+      if (event.type !== 'capture-published' || event.id !== 'baseline-glass-root') return;
+      timestamps.push(performance.now());
+      if (timestamps.length !== 31) return;
+      release();
+      unsubscribe();
+      const durationMs = timestamps.at(-1)! - timestamps[0];
+      const payload = { fps: ((timestamps.length - 1) * 1000) / durationMs, samples: timestamps.length, durationMs };
+      console.log('NATIVE_RENDER_ACTIVE_PROFILE', JSON.stringify(payload));
+    });
+    release = coordinator.acquireContinuous('baseline-glass-root', 'motion');
+    return () => {
+      release();
+      unsubscribe();
+    };
+  }, [coordinator, enabled]);
+  return null;
 }
 
 function GlassBaseline({ scenario, progress, onReady }: { scenario: BaselineScenario; progress: number; onReady(payload: Record<string, unknown>): void }) {
@@ -159,20 +191,26 @@ function GlassBaseline({ scenario, progress, onReady }: { scenario: BaselineScen
   const onImage = useCallback((image: SkImage) => {
     void imageHash(image).then(setHash);
   }, []);
-  const scene = <NativeFigmaScene
+  const visibleScene = <NativeFigmaScene node={glassTree()} width={width} height={height} />;
+  const diagnosticScene = <NativeFigmaScene
     node={glassTree()}
     width={width}
     height={height}
     onImage={onImage}
     onMetrics={() => { compositions.current += 1; }}
   />;
+  const underlayScene = <NativeFigmaScene node={glassTree()} width={width} height={height} />;
   const underlay = <View style={[StyleSheet.absoluteFill, { backgroundColor: progress >= 0.5 ? '#FFE8D6' : '#DCEAFF' }]} />;
-  return <LiveGlassBackdrop captureId="baseline-glass-root" underlay={underlay}>
-    {scenario === 'glass-multiple-prefixes'
-      ? <LiveGlassBackdrop captureId="baseline-glass-nested" underlay={scene}>{scene}</LiveGlassBackdrop>
-      : scene}
-    <Reporter scenario={scenario} progress={progress} rgbaSha256={hash} compositions={compositions} onReady={onReady} />
-  </LiveGlassBackdrop>;
+  return <>
+    <LiveGlassBackdrop captureId="baseline-glass-root" underlay={underlay}>
+      {scenario === 'glass-multiple-prefixes'
+        ? <LiveGlassBackdrop captureId="baseline-glass-nested" underlay={underlayScene}>{visibleScene}</LiveGlassBackdrop>
+        : visibleScene}
+      <Reporter scenario={scenario} progress={progress} rgbaSha256={hash} compositions={compositions} onReady={onReady} />
+      <ActiveCadenceProfiler enabled={scenario === 'glass-nested' && progress === 0} />
+    </LiveGlassBackdrop>
+    <View style={styles.diagnostic}>{diagnosticScene}</View>
+  </>;
 }
 
 function FrameAnnouncer({ scenario, progress, onReady }: { scenario: BaselineScenario; progress: number; onReady(payload: Record<string, unknown>): void }) {
@@ -236,13 +274,14 @@ function NativeRenderBaselineFrame({ scenario, progress, onReady }: { scenario: 
 }
 
 function BatchNativeRenderBaseline() {
+  const { coordinator } = useBackdropCaptureContext();
   const [index, setIndex] = useState(0);
   const frame = batchFrames[index];
-  const ready = useCallback(() => {
+  const ready = useCallback(async () => {
     if (index >= batchFrames.length - 1) return;
-    const timer = setTimeout(() => setIndex(value => value + 1), index === 0 ? 13_000 : 1_500);
-    return () => clearTimeout(timer);
-  }, [index]);
+    await coordinator.whenIdle();
+    setTimeout(() => setIndex(value => value + 1), index === 0 ? 13_000 : 1_500);
+  }, [coordinator, index]);
   return <NativeRenderBaselineFrame key={`${frame.scenario}:${frame.progress}`} {...frame} onReady={ready} />;
 }
 
@@ -256,6 +295,7 @@ export default function NativeRenderBaseline() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingTop: 120, alignItems: 'center', backgroundColor: '#EFF3FF' },
+  diagnostic: { position: 'absolute', width, height, opacity: 0 },
   report: { position: 'absolute', left: 8, right: 8, bottom: 24, fontSize: 9, color: '#19203A' },
   home: { flex: 1, paddingTop: 72, paddingHorizontal: 20 },
   card: { width: 321, height: 195, marginTop: 56, overflow: 'hidden' },

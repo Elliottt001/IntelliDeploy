@@ -15,7 +15,7 @@ const parse=(t?:string):Matrix=>{'worklet';return (t?.match(/-?\d+(?:\.\d+)?(?:e
 const columns=([a,b,c,d,x,y]:Matrix)=>{'worklet';return [a,b,0,c,d,0,x,y,1];};
 const inverse=([a,b,c,d,x,y]:Matrix):Matrix=>{'worklet';const det=a*d-b*c;return [d/det,-b/det,-c/det,a/det,(c*y-d*x)/det,(b*x-a*y)/det];};
 const matrix=(sk:typeof Skia,[a,b,c,d,x,y]:Matrix)=>{'worklet';return sk.Matrix([a,c,x,b,d,y,0,0,1]);};
-export type NativeGroupSceneOptions={width:number;height:number;dpr:number;world?:Matrix;includeBackdrop?:boolean;backdrops:readonly {image:SkImage;x:number;y:number;width:number;height:number}[]};
+export type NativeGroupSceneOptions={width:number;height:number;dpr:number;world?:Matrix;includeBackdrop?:boolean;backdrops:readonly {image:SkImage;x:number;y:number;width:number;height:number}[];outputSurface?:{value:SkSurface|null}};
 const shaders=new Map<string,SkRuntimeEffect>();
 const staticGroups=new Map<string,SkPicture>();
 const visible=(e:FigmaSourceEffect)=>{'worklet';return e.visible!==false;};
@@ -71,7 +71,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
  const W=Math.max(1,Math.ceil((o.width+2*pad)*o.dpr)),H=Math.max(1,Math.ceil((o.height+2*pad)*o.dpr));
  // Make is SkSurfaces::Raster in the official native factory; MakeOffscreen
  // shares Metal/Ganesh with UI and must never run on this JS composition path.
- const surface=()=>{const s=worklet?sk.Surface.MakeOffscreen(W,H):sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
+ const surface=()=>{const s=sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
  const snapshot=(s:SkSurface)=>{s.flush();return s.makeImageSnapshot();};
  const merge=(before:SkImage,current:SkSurface)=>{const s=surface();canvasOf(s).drawImage(before,0,0);const image=snapshot(current);canvasOf(s).drawImage(image,0,0);release(image);const result=snapshot(s);release(s);return result;};
  const drawImage=(target:SkSurface,image:SkImage,opacity=1,filter:SkImageFilter|null=null,blend?:string)=>{const p=sk.Paint();p.setAlphaf(opacity);if(blend&&blend!=='NORMAL'){const key=Object.keys(BlendMode).find(k=>k.toLowerCase()===blend.toLowerCase().replaceAll('_',''));if(key)p.setBlendMode(BlendMode[key as keyof typeof BlendMode] as BlendMode);}if(filter)p.setImageFilter(filter);canvasOf(target).drawImage(image,0,0,p);release(p);};
@@ -142,7 +142,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
  const parent=surface();for(const b of o.backdrops){const p=sk.Paint();canvasOf(parent).drawImageRect(b.image,sk.XYWHRect(0,0,b.image.width(),b.image.height()),sk.XYWHRect((b.x+pad)*o.dpr,(b.y+pad)*o.dpr,b.width*o.dpr,b.height*o.dpr),p);release(p);}
  const prefix=snapshot(parent),world=multiply([o.dpr,0,0,o.dpr,pad*o.dpr,pad*o.dpr],o.world??identity),image=paintNode(node,prefix,world,true);
  if(o.includeBackdrop===false)canvasOf(parent).clear(sk.Color('transparent'));
- drawImage(parent,image,node.opacity,effectFilter(sk,node.effects,world),node.blendMode);release(prefix);release(image);parent.flush();const result=parent.makeImageSnapshot(sk.XYWHRect(pad*o.dpr,pad*o.dpr,Math.ceil(o.width*o.dpr),Math.ceil(o.height*o.dpr)));release(parent);return result;
+ drawImage(parent,image,node.opacity,effectFilter(sk,node.effects,world),node.blendMode);release(prefix);release(image);parent.flush();const result=parent.makeImageSnapshot(sk.XYWHRect(pad*o.dpr,pad*o.dpr,Math.ceil(o.width*o.dpr),Math.ceil(o.height*o.dpr)));if(o.outputSurface)o.outputSurface.value=parent;else release(parent);return result;
  }finally{const metrics=frame.finish();if(typeof _WORKLET==='undefined'||!_WORKLET)lastNativeFrameResources=metrics;}
 }
 export let lastNativeFrameResources={created:0,released:0,live:0};

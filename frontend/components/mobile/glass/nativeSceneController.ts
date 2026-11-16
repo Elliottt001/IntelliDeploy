@@ -11,12 +11,14 @@ export function createNativeSceneController<TImage extends { dispose(): void }, 
   program,
   schedule,
   compose,
+  copyForPublish,
   onPublish,
 }: {
   image: MutableValue<TImage | null>;
   program: TProgram;
   schedule(job: () => void): void;
   compose(program: TProgram, backdrops: readonly any[]): TImage;
+  copyForPublish?(image: TImage): TImage;
   onPublish?(image: TImage): void;
 }): NativeSceneController<TImage> {
   let requestedGeneration = 0;
@@ -35,7 +37,7 @@ export function createNativeSceneController<TImage extends { dispose(): void }, 
         const previous = image.value;
         image.value = next;
         previous?.dispose();
-        onPublish?.(next);
+        if (onPublish) onPublish(copyForPublish?.(next) ?? next);
       });
     },
     dispose() {

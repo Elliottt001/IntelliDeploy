@@ -68,6 +68,22 @@ test('NativeFigmaScene render delegates composition to the native scene controll
 test('UI composition does not write JS-only module metric bindings', () => {
   const source = readFileSync(resolve(process.cwd(), 'components/mobile/glass/nativeGroupScene.ts'), 'utf8');
   expect(source).toContain("typeof _WORKLET==='undefined'||!_WORKLET");
-  expect(source).toContain("worklet?sk.Surface.MakeOffscreen(W,H):sk.Surface.Make(W,H)");
+  expect(source).toContain('const surface=()=>{const s=sk.Surface.Make(W,H)');
+  expect(source).not.toContain('sk.Surface.MakeOffscreen(W,H)');
   expect(source).not.toContain('some(containsGlass)');
+});
+
+test('native glass field helpers are serializable into the UI worklet', () => {
+  const source = readFileSync(resolve(process.cwd(), 'components/mobile/glass/sourceGlassModel.ts'), 'utf8');
+  expect(source).toContain("const clamp=(v:number)=>{'worklet';");
+});
+
+test('native GPU composition retains its output surface until the controller releases the image', () => {
+  const compiled = readFileSync(resolve(process.cwd(), 'components/mobile/glass/compiledNativeScene.native.ts'), 'utf8');
+  const controller = readFileSync(resolve(process.cwd(), 'components/mobile/glass/nativeSceneController.native.ts'), 'utf8');
+  expect(compiled).toContain('NativeSceneComposition');
+  expect(compiled).toContain('outputSurface');
+  expect(controller).toContain('surface: SharedValue<SkSurface | null>');
+  expect(controller).toContain('surface.value = next.surface');
+  expect(controller).toContain('previousSurface?.dispose()');
 });

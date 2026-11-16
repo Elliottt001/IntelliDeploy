@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type RefObject} from 'react';
 import {PixelRatio,View,StyleSheet} from 'react-native';
-import {Canvas,Image,Skia,type CanvasRef,type SkImage} from '@shopify/react-native-skia';
+import {Canvas,Image,Skia,type CanvasRef,type SkImage,type SkSurface} from '@shopify/react-native-skia';
 import {useSharedValue} from 'react-native-reanimated';
 import type {FigmaVectorLayer} from '../../design/figmaComponentEvidence';
 import type {FigmaSourceEffect} from './FigmaEffects';
@@ -27,9 +27,10 @@ export function NativeFigmaScene({geometry,width,height,transform,node,testID,so
  const tree=useMemo(()=>node??geometryTree(geometry??[],width,height),[node,JSON.stringify(geometry),width,height]);
  const worldKey=JSON.stringify(world),dpr=PixelRatio.get();
  const compiled=useMemo(()=>compileNativeGroupScene(Skia,tree,{width:layoutWidth,height,dpr,world,includeBackdrop:!surfaceOnly}),[tree,layoutWidth,height,dpr,worldKey,surfaceOnly]);
- const image=useSharedValue<SkImage|null>(null),requestedGeneration=useSharedValue(0),publishedGeneration=useSharedValue(0);
- const publish=useCallback((next:SkImage,metrics:NativeSceneMetrics)=>{onMetrics?.(metrics);onImage?.(next);},[onImage,onMetrics]);
- const controller=useMemo(()=>createNativeSceneController({image,requestedGeneration,publishedGeneration,program:compiled.program,onPublish:publish}),[compiled.program,image,publish,publishedGeneration,requestedGeneration]);
+ const image=useSharedValue<SkImage|null>(null),surface=useSharedValue<SkSurface|null>(null),requestedGeneration=useSharedValue(0),publishedGeneration=useSharedValue(0);
+ const publish=useCallback((next:SkImage,metrics:NativeSceneMetrics)=>{try{onMetrics?.(metrics);onImage?.(next);}finally{next.dispose();}},[onImage,onMetrics]);
+ const diagnosticPublish=onImage||onMetrics?publish:undefined;
+ const controller=useMemo(()=>createNativeSceneController({image,surface,requestedGeneration,publishedGeneration,program:compiled.program,onPublish:diagnosticPublish}),[compiled.program,diagnosticPublish,image,publishedGeneration,requestedGeneration,surface]);
  useEffect(()=>{const backdrops=layers.filter(l=>origins.has(l.root)).map(l=>({image:l.image,...origins.get(l.root)!,width:l.image.width()/dpr,height:l.image.height()/dpr}));controller.update(backdrops,++generation.current);},[controller,dpr,layers,origins]);
  useEffect(()=>()=>{controller.dispose();compiled.dispose();},[compiled,controller]);
  return <View ref={ref} collapsable={false} testID={testID} pointerEvents="none" accessibilityElementsHidden style={{width:'100%',height}} onLayout={e=>setLayoutWidth(e.nativeEvent.layout.width)}><Canvas ref={canvasRef} style={StyleSheet.absoluteFill}><Image image={controller.image} x={0} y={0} width={layoutWidth} height={height}/></Canvas></View>;

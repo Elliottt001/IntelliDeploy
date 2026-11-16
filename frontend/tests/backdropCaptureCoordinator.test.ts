@@ -55,6 +55,57 @@ function createHarness() {
 }
 
 describe('backdrop capture coordinator', () => {
+  test('waits for scheduled and in-flight captures before reporting idle', async () => {
+    const { coordinator, scheduler } = createHarness();
+    const capture = deferred<TestImage | null>();
+    coordinator.register({ id: 'root', dependencies: [], capture: () => capture.promise, publish() {} });
+
+    coordinator.invalidate('root', 'content');
+    let idle = false;
+    const waiting = coordinator.whenIdle().then(() => { idle = true; });
+    await Promise.resolve();
+    expect(idle).toBe(false);
+
+    await scheduler.runNext();
+    expect(idle).toBe(false);
+    capture.resolve(null);
+    await waiting;
+    expect(idle).toBe(true);
+    coordinator.dispose();
+  });
+
+  test('continuous capture keeps the existing 30 FPS scheduling timeline', async () => {
+    const { coordinator, scheduler } = createHarness();
+    const startedAt: number[] = [];
+    coordinator.subscribe(event => {
+      if (event.type === 'capture-started') startedAt.push(scheduler.now());
+    });
+    coordinator.register({ id: 'root', dependencies: [], capture: async () => null, publish() {} });
+    const release = coordinator.acquireContinuous('root', 'motion');
+
+    for (let frame = 0; frame < 61; frame += 1) await scheduler.runNext(1000 / 60);
+    release();
+
+    expect(startedAt).toHaveLength(31);
+    expect(startedAt[1] - startedAt[0]).toBeCloseTo(1000 / 60, 6);
+    expect(startedAt.slice(2).every((time, index) => Math.abs(time - startedAt[index + 1] - (1000 / 30)) < 0.001)).toBe(true);
+    coordinator.dispose();
+  });
+
+  test('releasing the final clean lease resolves idle waiters without another frame', async () => {
+    const { coordinator, scheduler } = createHarness();
+    coordinator.register({ id: 'root', dependencies: [], capture: async () => null, publish() {} });
+    const release = coordinator.acquireContinuous('root', 'motion');
+    await scheduler.runNext();
+    const waiting = coordinator.whenIdle();
+
+    release();
+
+    await expect(waiting).resolves.toBeUndefined();
+    expect(scheduler.pending()).toBe(0);
+    coordinator.dispose();
+  });
+
   test('stops requesting frames when every node is clean and no lease remains', async () => {
     const { coordinator, scheduler } = createHarness();
     const metrics: Array<{ type: string }> = [];

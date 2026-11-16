@@ -108,6 +108,7 @@ async function captureBatch(outputDirectory) {
     run('xcrun', ['simctl', 'launch', udid, bundleId]);
     const frames = [];
     let profile = null;
+    let activeCadence = null;
     for (const scenario of nativeRenderScenarios) {
       for (const progress of nativeRenderProgressSamples) {
         const visual = await waitForPayload(log, 'NATIVE_RENDER_BASELINE', 30_000);
@@ -128,12 +129,13 @@ async function captureBatch(outputDirectory) {
           dpr: visual.dpr,
         });
         if (!profile && scenario === 'glass-nested' && progress === 0) {
-          profile = await waitForPayload(log, 'NATIVE_RENDER_PROFILE', 15_000);
+          activeCadence = await waitForPayload(log, 'NATIVE_RENDER_ACTIVE_PROFILE', 15_000);
+          profile = await waitForPayload(log, 'NATIVE_RENDER_PROFILE', 20_000);
         }
         log.value = '';
       }
     }
-    return { frames, profile };
+    return { frames, profile, activeCadence };
   } finally {
     stream.kill('SIGTERM');
     run('xcrun', ['simctl', 'terminate', udid, bundleId], { allowFailure: true });
@@ -179,8 +181,9 @@ async function main() {
   const appPath = join(derivedData, 'Build/Products/Release-iphonesimulator/IntelliDeploy.app');
   run('xcrun', ['simctl', 'install', udid, appPath]);
 
-  const { frames, profile: metrics } = await captureBatch(outputDirectory);
+  const { frames, profile: metrics, activeCadence } = await captureBatch(outputDirectory);
   if (!metrics) throw new Error('Native ten-second profile was not collected');
+  if (!activeCadence) throw new Error('Native active cadence profile was not collected');
 
   const commit = run('git', ['rev-parse', 'HEAD'], { capture: true }).stdout.trim();
   const first = frames[0];
@@ -206,6 +209,7 @@ async function main() {
       compositions: metrics.compositions,
       rafCallbacks: metrics.rafCallbacks,
     },
+    activeCadence,
     androidNative: { status: 'NOT_RUN', device: null },
   });
   await writeFile(join(outputDirectory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);

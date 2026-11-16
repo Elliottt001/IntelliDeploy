@@ -37,6 +37,7 @@ export type BackdropCaptureCoordinator<TImage extends { dispose(): void }> = {
   acquireContinuous(id: string, reason: 'motion' | 'scroll' | 'gesture'): () => void;
   updateGeneration(reason: 'viewport' | 'app-state'): void;
   subscribe(listener: (event: CaptureMetricEvent) => void): () => void;
+  whenIdle(): Promise<void>;
   dispose(): void;
 };
 
@@ -70,6 +71,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
 ): BackdropCaptureCoordinator<TImage> {
   const nodes = new Map<string, InternalNode<TImage>>();
   const listeners = new Set<(event: CaptureMetricEvent) => void>();
+  const idleWaiters = new Set<() => void>();
   const leases = new Map<symbol, ContinuousLease>();
   let topologicalOrder: string[] = [];
   let generation = 0;
@@ -132,6 +134,19 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
   };
 
   const hasDirtyNode = () => [...nodes.values()].some(node => node.dirty);
+
+  const isIdle = () => disposed || (
+    !processing
+    && frameHandle === null
+    && leases.size === 0
+    && [...nodes.values()].every(node => !node.dirty && !node.busy)
+  );
+
+  const flushIdleWaiters = () => {
+    if (!isIdle()) return;
+    for (const resolve of idleWaiters) resolve();
+    idleWaiters.clear();
+  };
 
   const requestNextFrame = () => {
     if (disposed || processing || frameHandle !== null) return;
@@ -236,8 +251,8 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
   const processFrame = async (time: number) => {
     if (disposed || processing) return;
     processing = true;
-    if (leases.size && time - lastContinuousFrame >= continuousFrameMs) {
-      lastContinuousFrame = time;
+    if (leases.size && time - lastContinuousFrame + 0.001 >= continuousFrameMs) {
+      lastContinuousFrame += continuousFrameMs;
       for (const lease of leases.values()) {
         revision += 1;
         markDirty(lease.id, lease.reason, revision);
@@ -263,6 +278,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       const runnableDirty = [...nodes.values()].some(node =>
         node.dirty && unresolvedDependencies(node).length === 0 && dependenciesReady(node));
       if (runnableDirty || leases.size) requestNextFrame();
+      flushIdleWaiters();
     }
   };
 
@@ -276,6 +292,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       options.cancelFrame(frameHandle);
       frameHandle = null;
     }
+    flushIdleWaiters();
   };
 
   return {
@@ -332,6 +349,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       revision += 1;
       markDirty(id, reason, revision);
       requestNextFrame();
+      flushIdleWaiters();
     },
     acquireContinuous(id, reason) {
       if (disposed) return () => {};
@@ -363,6 +381,10 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    whenIdle() {
+      if (isIdle()) return Promise.resolve();
+      return new Promise(resolve => idleWaiters.add(resolve));
+    },
     dispose() {
       if (disposed) return;
       if (frameHandle !== null) options.cancelFrame(frameHandle);
@@ -379,6 +401,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       nodes.clear();
       topologicalOrder = [];
       listeners.clear();
+      flushIdleWaiters();
     },
   };
 }

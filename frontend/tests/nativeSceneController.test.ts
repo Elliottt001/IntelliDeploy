@@ -59,3 +59,28 @@ test('repeated publications dispose the replaced image and teardown releases the
   expect(disposed).toEqual(['first', 'second']);
   expect(controller.image.value).toBeNull();
 });
+
+test('diagnostic publication uses a transferable copy without replacing the rendered image', () => {
+  const jobs: Array<() => void> = [];
+  const disposed: string[] = [];
+  const published: string[] = [];
+  const rendered = { id: 'gpu', dispose: () => disposed.push('gpu') };
+  const controller = createNativeSceneController({
+    image: { value: null },
+    program: { width: 1, height: 1, dpr: 1 },
+    schedule: job => jobs.push(job),
+    compose: () => rendered,
+    copyForPublish: image => ({ id: `${image.id}-cpu`, dispose: () => disposed.push('cpu') }),
+    onPublish: image => {
+      published.push(image.id);
+      image.dispose();
+    },
+  });
+
+  controller.update([], 1);
+  jobs.shift()!();
+
+  expect(controller.image.value).toBe(rendered);
+  expect(published).toEqual(['gpu-cpu']);
+  expect(disposed).toEqual(['cpu']);
+});

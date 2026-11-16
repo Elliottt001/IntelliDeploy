@@ -1,4 +1,4 @@
-import { Skia, type SkImage } from '@shopify/react-native-skia';
+import { Skia, type SkImage, type SkSurface } from '@shopify/react-native-skia';
 
 import type { FigmaTreeNode } from '../FigmaTree';
 import { renderNativeGroupScene, type NativeGroupSceneOptions } from './nativeGroupScene';
@@ -17,6 +17,11 @@ export type CompiledNativeSceneProgram = {
 export type CompiledNativeGroupScene = {
   readonly program: CompiledNativeSceneProgram;
   dispose(): void;
+};
+
+export type NativeSceneComposition = {
+  image: SkImage;
+  surface: SkSurface;
 };
 
 export function compileNativeGroupScene(
@@ -38,14 +43,21 @@ export function compileNativeGroupScene(
 export function composeCompiledNativeScene(
   program: CompiledNativeSceneProgram,
   backdrops: readonly NativeBackdrop[],
-): SkImage {
+): NativeSceneComposition {
   'worklet';
-  return renderNativeGroupScene(Skia, program.node, {
+  const outputSurface = { value: null as SkSurface | null };
+  const image = renderNativeGroupScene(Skia, program.node, {
     width: program.width,
     height: program.height,
     dpr: program.dpr,
     world: program.world,
     includeBackdrop: program.includeBackdrop,
     backdrops,
+    outputSurface,
   });
+  if (!outputSurface.value) {
+    image.dispose();
+    throw new Error('Native scene output surface was not retained');
+  }
+  return { image, surface: outputSurface.value };
 }
