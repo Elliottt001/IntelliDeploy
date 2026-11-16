@@ -1,0 +1,116 @@
+[
+  {
+    "repo_url": "https://github.com/Dujltqzv/Some-Many-Books",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/CorentinTh/enclosed",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/jaityron/new-pac-wiki",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/chikitang/A",
+    "human_label": "REJECT",
+    "human_reason": "完全没有源代码，空项目",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/wmuza/SocketIO-Chat-App",
+    "human_label": "REJECT",
+    "human_reason": "是一个聊天应用，与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/vincenzo-afk/MAYA",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关，但是有一些相关性",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/Nisheet-Patel/NOTE-IT-APP",
+    "human_label": "A",
+    "human_reason": "符合要求，知识稍微有点旧",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/saddam1999/hacherthon",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/Mhemd139/Samsung_Notes",
+    "human_label": "REJECT",
+    "human_reason": "与需求无关，是一个处理三星手机笔记的应用",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/siegerts/dossi-app",
+    "human_label": "REJECT",
+    "human_reason": "场景单一，与需求基本无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/jsmsj/GdriveCloneWeb",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/PatrickOjiambo/Password-cracking-John-the-ripper",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关，基本是空项目，没有源码",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/https-github-com-Rama24/peretesan.",
+    "human_label": "REJECT",
+    "human_reason": "完全没有源代码，空项目",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/editinghero/AstralNotes-Android",
+    "human_label": "A",
+    "human_reason": "最支持最完整，有线上链接可以直接给用户链接，不需要自己部署",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/Tech-with-Vidhya/productionized_docker_ML_model_application_into_kubernetes_cluster_using_AWS_EKS_CloudFormation_EMR",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/thebibek/Quick-Support-Tickets-System-And-Knowledge-Base",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/BabyJ723/OnLinE-MulaH-411",
+    "human_label": "REJECT",
+    "human_reason": "与需求完全无关，完全没有源代码，空项目",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/youssefbrr/SecrecyNote",
+    "human_label": "REJECT",
+    "human_reason": "核心功能不相关",
+    "review_status": "HUMAN_REVIEWED"
+  },
+  {
+    "repo_url": "https://github.com/mercerheather476/turbo-garbanzo",
+    "human_label": "REJECT",
+    "human_reason": "几乎完全没有源代码",
+    "review_status": "HUMAN_REVIEWED"
+  }
+]
