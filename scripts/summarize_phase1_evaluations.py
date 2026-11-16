@@ -32,6 +32,15 @@ RELEASE_EVIDENCE = {
 }
 EVIDENCE_STATUS = {"PASS", "FAIL", "NOT_RUN"}
 PAIR_MODES = {"baseline", "hybrid"}
+HUMAN_ACCEPTED_LABELS = {"A", "B", "C"}
+OBSERVED_REUSE_ROUTES = {
+    "A",
+    "B",
+    "C",
+    "DEPLOY_EXISTING",
+    "MODIFY_EXISTING",
+    "COMPOSE_COMPONENTS",
+}
 
 
 def _case_ids(rows: list[dict], *, label: str) -> set[str]:
@@ -41,6 +50,86 @@ def _case_ids(rows: list[dict], *, label: str) -> set[str]:
     if len(values) != len(set(values)):
         raise ValueError(f"{label} contain duplicate case ids")
     return set(values)
+
+
+def _review_url(value) -> str:
+    return str(value or "").rstrip("/")
+
+
+def summarize_candidate_review(
+    expected: list[dict], observed: list[dict], *, top_k: int = 5
+) -> dict:
+    if top_k < 1:
+        raise ValueError("top_k must be positive")
+
+    reviewed = {
+        _review_url(row.get("repo_url")): row
+        for row in expected
+        if row.get("human_label") != "UNREVIEWED"
+    }
+    unreviewed = [
+        _review_url(row.get("repo_url"))
+        for row in expected
+        if row.get("human_label") == "UNREVIEWED"
+    ]
+    accepted = {
+        url
+        for url, row in reviewed.items()
+        if row.get("human_label") in HUMAN_ACCEPTED_LABELS
+    }
+    observed_by_url = {
+        _review_url(row.get("repo_url")): row
+        for row in observed
+        if _review_url(row.get("repo_url"))
+    }
+    top_urls = {
+        url
+        for url, row in observed_by_url.items()
+        if isinstance(row.get("rank"), int) and row["rank"] <= top_k
+    }
+    reviewed_top = top_urls & reviewed.keys()
+    accepted_top = top_urls & accepted
+    false_positive_urls = sorted(
+        url
+        for url, row in observed_by_url.items()
+        if url in reviewed
+        and reviewed[url].get("human_label") == "REJECT"
+        and row.get("route") in OBSERVED_REUSE_ROUTES
+    )
+    route_confusion = Counter(
+        (
+            str(reviewed[url].get("human_label")),
+            str(row.get("route") or "UNSELECTED"),
+        )
+        for url, row in observed_by_url.items()
+        if url in reviewed
+    )
+
+    return {
+        "reviewed_count": len(reviewed),
+        "unreviewed_count": len(unreviewed),
+        "unreviewed_urls": sorted(unreviewed),
+        "accepted_urls": sorted(accepted),
+        "top_k": top_k,
+        "top_k_recall": len(accepted_top) / len(accepted) if accepted else None,
+        "top_k_precision": (
+            len(accepted_top) / len(reviewed_top) if reviewed_top else None
+        ),
+        "irrelevant_enrichment_count": sum(
+            bool(row.get("enriched"))
+            and url in reviewed
+            and reviewed[url].get("human_label") == "REJECT"
+            for url, row in observed_by_url.items()
+        ),
+        "route_confusion": {
+            f"{human_label}->{observed_route}": count
+            for (human_label, observed_route), count in sorted(
+                route_confusion.items()
+            )
+        },
+        "false_positive_urls": false_positive_urls,
+        "missed_urls": sorted(accepted - top_urls),
+    }
 
 
 def _group(records: list[dict], predicate) -> dict:
