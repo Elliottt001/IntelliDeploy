@@ -12373,14 +12373,16 @@
   },
   "human_reviewed_reuse_followup_2026_11_16": {
     "classification": "public read-only candidate preflight plus local decision regressions; not a real API delivery",
-    "algorithm_commit": "91a0539325be34ef01717e844c6a459daef1b2eb",
+    "reverted_algorithm_commit": "91a0539325be34ef01717e844c6a459daef1b2eb",
+    "revert_commit": "fd379cb86c38562e356415d8b289448bce57d658",
+    "algorithm_status": "REVERTED_OVERFIT_RISK",
     "human_labels_in_production_models": false,
     "historical_top5": {
       "recall": 0.0,
       "precision": 0.0,
       "rejected_candidates_enriched": 17
     },
-    "current_top5": {
+    "reverted_replay_top5": {
       "recall": 1.0,
       "precision": 0.4,
       "rejected_candidates_enriched": 3,

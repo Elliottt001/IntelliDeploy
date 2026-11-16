@@ -97,7 +97,7 @@ StackEdit 128edaa4的官方构建最终因Git来源依赖认证失败，真实�
 
 ## 2026-11-16 人工基线后的 A 候选复核
 
-人工已对 19 个候选完成标注，标注只用于测试和评估，没有进入 `CandidateAssessment` 或 `ReuseDecision` 等运行时模型。通用相关性修复后，两个 A 候选进入前 2；Top-5 recall 由 0.0 升为 1.0，Top-5 precision 为 0.4，人工拒绝项进入前 5 的数量由 17 降为 3。
+人工已对 19 个候选完成标注，标注只用于测试和评估，没有进入 `CandidateAssessment` 或 `ReuseDecision` 等运行时模型。曾尝试的能力加权排序在该私有笔记样本上将两个 A 候选提到前 2，但对文件、博客、搜索等其他需求有明显过拟合风险，已由 `fd379cb` 完整撤回。因此 Top-5 recall 1.0、precision 0.4 只是已撤回方案的历史重放结果，不代表当前算法。
 
 `editinghero/AstralNotes-Android` 固定在 `7b9150cbba8146fa940dc94324eb6a73c7ef4dab`，仓库 README 明确给出官方 Web 入口 `https://astralnotesweb.pages.dev/`，本次公开只读检查返回 HTTP 200。源码中有 IndexedDB 本地持久化、Firestore 同步、Google 登录、按 `user/{uid}/notes` 存储、创建/更新/删除及私密保险库证据。但官方页允许未登录的本地使用；“登录后不同账号隔离”和服务端重启后的真实行为仍需真人账号/真机验证，当前只能记 `WAITING_USER/NOT_RUN`。
 
