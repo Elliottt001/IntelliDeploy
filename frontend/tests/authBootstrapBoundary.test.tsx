@@ -7,7 +7,7 @@ vi.mock('expo-router',()=>{const Stack=({children}:React.PropsWithChildren)=><>{
 vi.mock('expo-font',()=>({useFonts:()=>[true]}));
 vi.mock('react-native',()=>({Platform:{OS:'ios'},LogBox:{ignoreLogs(){}},View:({children}:React.PropsWithChildren)=><div>{children}</div>,ActivityIndicator:()=> <span>loading</span>}));
 vi.mock('../components/mobile/SourceRouteTransition',()=>({SourceRouteTransition:({children}:React.PropsWithChildren)=><>{children}</>}));
-vi.mock('../components/mobile/glass/BackdropCaptureProvider',()=>({BackdropCaptureProvider:({children}:React.PropsWithChildren)=><>{children}</>}));
+vi.mock('../components/mobile/glass/BackdropCaptureProvider',()=>({BackdropCaptureProvider:({children}:React.PropsWithChildren)=><>{children}</>,renderBackdropScreen:({children}:React.PropsWithChildren)=><>{children}</>}));
 vi.mock('../services/api',()=>({authAPI:{getToken:async()=>state.token,subscribe:()=>()=>{}}}));
 import RootLayout from '../app/_layout';
 test('unauthenticated cold launch never mounts a protected view tree before redirect',async()=>{

@@ -217,6 +217,7 @@ if (!deviceEntry?.isAvailable) throw Error('Selected simulator is unavailable');
     activeCadence,
     androidNative: { status: 'NOT_RUN', device: null },
   });
+  await writeFile(join(outputDirectory, 'capture-events.json'), JSON.stringify({schema:1,dataMode:'internal-optical-fixture-idle',events:metrics.events??[]},null,2)+'\n');
   await writeFile(join(outputDirectory, 'capture-profile.json'), JSON.stringify({schema:1,dataMode:'internal-optical-fixture', capturesPerSecond:activeCadence.capturesPerSecond,metrics},null,2)+'\n');
   await writeFile(join(outputDirectory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(JSON.stringify({ outputDirectory, frames: frames.length, metrics: manifest.metrics }, null, 2));

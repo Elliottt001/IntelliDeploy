@@ -55,6 +55,19 @@ function createHarness() {
 }
 
 describe('backdrop capture coordinator', () => {
+  test('inactive retained pages cancel frames, discard pending captures and resume with fresh work',async()=>{
+    const {coordinator,scheduler}=createHarness();
+    const capture=deferred<TestImage|null>();const image={id:'late',dispose:vi.fn()},publish=vi.fn();
+    coordinator.register({id:'root',dependencies:[],capture:()=>capture.promise,publish});
+    coordinator.acquireContinuous('root','motion');await scheduler.runNext();
+    coordinator.setActive(false);capture.resolve(image);
+    await coordinator.whenIdle();
+    expect(publish).not.toHaveBeenCalled();expect(image.dispose).toHaveBeenCalledTimes(1);
+    coordinator.invalidate('root','content');coordinator.acquireContinuous('root','motion');
+    expect(scheduler.pending()).toBe(0);
+    coordinator.setActive(true);expect(scheduler.pending()).toBe(1);
+    coordinator.dispose();
+  });
   test('waits for scheduled and in-flight captures before reporting idle', async () => {
     const { coordinator, scheduler } = createHarness();
     const capture = deferred<TestImage | null>();

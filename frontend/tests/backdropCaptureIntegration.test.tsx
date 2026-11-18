@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import React, { act, forwardRef, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 const native = vi.hoisted(() => ({ captures: 0, disposed: 0 }));
+beforeEach(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;});
 
 vi.mock('react-native', () => ({
   AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
@@ -26,7 +27,7 @@ vi.mock('@shopify/react-native-skia', () => ({
 }));
 
 import { createBackdropCaptureCoordinator } from '../components/mobile/glass/backdropCaptureCoordinator';
-import { BackdropCaptureProvider } from '../components/mobile/glass/BackdropCaptureProvider.native';
+import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mobile/glass/BackdropCaptureProvider.native';
 import { LiveGlassBackdrop } from '../components/mobile/glass/LiveGlassBackdrop.native';
 import { useBackdropInvalidation } from '../components/mobile/glass/useBackdropInvalidation.native';
 
@@ -84,6 +85,17 @@ afterEach(() => {
   document.body.innerHTML = '';
   native.captures = 0;
   native.disposed = 0;
+});
+
+test('retained native stack screens independently own identical page capture IDs',async()=>{
+ vi.stubGlobal('requestAnimationFrame',vi.fn(()=>1));
+ vi.stubGlobal('cancelAnimationFrame',vi.fn());
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try {
+  await act(async()=>root.render(<>{renderBackdropScreen({children:<BackdropChain/>})}{renderBackdropScreen({children:<BackdropChain/>})}</>));
+  expect(host.textContent).toContain('foreground');
+  expect(host.querySelectorAll('span').length).toBe(24);
+ }finally{await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
 
 test('eleven mounted backdrops share one coordinator and schedule no idle frame after settling', async () => {

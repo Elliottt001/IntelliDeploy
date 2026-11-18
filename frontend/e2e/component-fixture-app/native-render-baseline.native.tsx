@@ -104,8 +104,9 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
   const { coordinator } = useBackdropCaptureContext();
   const viewport = useWindowDimensions();
   const firstCapture = useRef(live.captureRevision);
+  const captureEvents = useRef<import('../../components/mobile/glass/backdropCaptureCoordinator').CaptureMetricEvent[]>([]);
   const rafRequested = useRef(0);
-  useEffect(() => coordinator.subscribe(event => { if(event.type === 'raf-requested') rafRequested.current += 1; }), [coordinator]);
+  useEffect(() => coordinator.subscribe(event => { captureEvents.current.push(event); if(event.type === 'raf-requested') rafRequested.current += 1; }), [coordinator]);
   const latest = useRef({ captureRevision: live.captureRevision, compositions: compositions.current });
   latest.current = { captureRevision: live.captureRevision, compositions: compositions.current };
   const [report, setReport] = useState('waiting');
@@ -139,6 +140,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
       settleTimer = setTimeout(() => {
         const startedCaptures = latest.current.captureRevision;
         const startedRAF = rafRequested.current;
+        const startedEvent = captureEvents.current.length;
         const startedCompositions = latest.current.compositions;
         profileTimer = setTimeout(() => {
           const captures = latest.current.captureRevision - startedCaptures;
@@ -148,6 +150,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
             captures,
             compositions: latest.current.compositions - startedCompositions,
             rafCallbacks: rafRequested.current - startedRAF,
+            events: captureEvents.current.slice(startedEvent),
           };
           console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
         }, 10_000);

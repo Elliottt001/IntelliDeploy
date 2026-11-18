@@ -1,5 +1,5 @@
 import { SourceRouteTransition } from '../components/mobile/SourceRouteTransition';
-import { BackdropCaptureProvider } from '../components/mobile/glass/BackdropCaptureProvider';
+import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mobile/glass/BackdropCaptureProvider';
 import '../global.css';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
@@ -94,6 +94,7 @@ export default function RootLayout() {
   return (
     <BackdropCaptureProvider><View style={{ flex: 1 }}>
       <SourceRouteTransition currentPath={pathname}><Stack
+        screenLayout={renderBackdropScreen}
         screenOptions={{
           animation: 'none', // The source presentation owns slide/SMART timing on native too.
           headerStyle: { backgroundColor: '#4A90D9' },
