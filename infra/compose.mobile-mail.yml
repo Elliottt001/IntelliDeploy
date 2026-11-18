@@ -1,0 +1,19 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    ports:
+      - "127.0.0.1:18025:8025"
+      - "127.0.0.1:19125:1025"
+    environment:
+      MP_SMTP_TLS_CERT: /certs/server.crt
+      MP_SMTP_TLS_KEY: /certs/server.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_SMTP_ALLOWED_RECIPIENTS: "@mobile-acceptance\\.example\\.com$$"
+      MP_SMTP_DISABLE_RDNS: "true"
+    volumes:
+      - ${MOBILE_MAIL_CERT_DIR:?set the run certificate directory}:/certs:ro
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
