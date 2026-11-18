@@ -104,3 +104,15 @@ test('public posts use the feed endpoint and encode pagination cursors without a
   ]);
   expect(fetchImpl.mock.calls.every(([, init]) => init?.method === 'GET' && !new Headers(init.headers).has('Authorization'))).toBe(true);
 });
+
+test('unified auth returns credentials and recovery confirmation accepts 204',async()=>{
+ const calls:Array<[string,RequestInit|undefined]>=[];
+ const api=createApiClient({baseUrl:'',fetchImpl:async(input,init)=>{
+  calls.push([String(input),init]);
+  return String(input).endsWith('/confirm')?new Response(null,{status:204}):new Response(JSON.stringify({access_token:'issued',token_type:'bearer',created:true}));
+ }});
+ expect(await api.exchangeAuth('new@test','password')).toMatchObject({created:true});
+ await api.confirmPasswordRecovery('new@test','12345678','replacement');
+ expect(JSON.parse(calls[0][1]!.body as string)).toEqual({account:'new@test',password:'password'});
+ expect(calls[1][0]).toBe('/auth/password-recovery/confirm');
+});

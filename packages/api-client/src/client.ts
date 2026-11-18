@@ -36,6 +36,9 @@ export function createApiClient(options: ClientOptions) {
   const id = encodeURIComponent;
   const artifact = (appId: string, versionId: string) => `/api/apps/${id(appId)}/versions/${id(versionId)}/artifact`;
   return {
+    exchangeAuth: (account: string, password: string) => request<Schema['AuthExchangeResponse']>('/auth/exchange','POST',{account,password}),
+    requestPasswordRecovery: (account: string) => request<Schema['PasswordRecoveryAccepted']>('/auth/password-recovery/request','POST',{account}),
+    confirmPasswordRecovery: async (account: string, code: string, newPassword: string): Promise<void> => { await response('/auth/password-recovery/confirm','POST',{account,code,new_password:newPassword}); },
     createApp: (prompt: string, budgetUnits: number | undefined, operationId: string, evaluationTargetId?: string) => request<Schema['CreateAppResponse']>('/api/apps', 'POST', { prompt, budget_units: budgetUnits, evaluation_target_id: evaluationTargetId }, operationId),
     createEvaluationRun: (prompt: string, budgetUnits: number | undefined, targetId: string | undefined, algorithmMode: Schema['EvaluationRunRequest']['algorithm_mode'], operationId: string) => request<Schema['CreateAppResponse']>('/api/evaluation/runs', 'POST', { prompt, budget_units: budgetUnits, target_id: targetId, algorithm_mode: algorithmMode }, operationId),
     sendMessage: (appId: string, content: string, operationId: string, budgetUnits?: number) => request<Schema['JobRef']>(`/api/apps/${id(appId)}/messages`, 'POST', { content, budget_units: budgetUnits }, operationId),

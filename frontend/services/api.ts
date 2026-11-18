@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { createApiClient } from '@intellideploy/api-client';
-import { authStorage } from './authStorage';
+import { authStorage, type SessionMode } from './authStorage';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:9000';
 type AuthListener = (token: string | null) => void;
@@ -20,9 +20,12 @@ api.interceptors.response.use(response => response, async error => {
 export const authAPI = {
   register: (username: string, email: string, password: string) => api.post('/auth/register', { username, email, password }),
   login: (username: string, password: string) => api.post<{ access_token: string }>('/auth/login', { username, password }),
+  exchange: (account: string, password: string) => phase1Api.exchangeAuth(account,password),
+  requestPasswordRecovery: (account: string) => phase1Api.requestPasswordRecovery(account),
+  confirmPasswordRecovery: (account: string, code: string, password: string) => phase1Api.confirmPasswordRecovery(account,code,password),
   getMe: () => api.get<{ id: number; username: string }>('/auth/me'),
   getToken: authStorage.getToken,
-  setToken: async (token: string) => { await authStorage.setToken(token); notify(token); },
+  setToken: async (token: string, mode: SessionMode = 'persistent') => { await authStorage.setToken(token, mode); notify(token); },
   clearToken: async () => { await authStorage.clearToken(); notify(null); },
   subscribe: (listener: AuthListener) => { authListeners.add(listener); return () => { authListeners.delete(listener); }; },
 };

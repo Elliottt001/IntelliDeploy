@@ -49,3 +49,26 @@ test('browser preview uses its own storage adapter and never invokes native secu
   await authStorage.clearToken();
   expect(await authStorage.getToken()).toBeNull();
 });
+
+test('memory sessions never persist and disappear after process reload', async () => {
+  const {authStorage} = await import('../services/authStorage');
+  await authStorage.setToken('memory-token','memory');
+  expect(await authStorage.getToken()).toBe('memory-token');
+  expect(stores.secure.size).toBe(0);expect(stores.legacy.size).toBe(0);
+  vi.resetModules();
+  expect(await (await import('../services/authStorage')).authStorage.getToken()).toBeNull();
+});
+test('failed persistence cannot leave an authenticated memory session',async()=>{
+  stores.failSecure=true;
+  const {authStorage}=await import('../services/authStorage');
+  await expect(authStorage.setToken('new-token','persistent')).rejects.toThrow();
+  expect(await authStorage.getToken()).toBeNull();
+});
+test('persistent sessions survive reload and memory mode removes old credentials',async()=>{
+  const {authStorage}=await import('../services/authStorage');
+  await authStorage.setToken('saved','persistent');vi.resetModules();
+  const reloaded=(await import('../services/authStorage')).authStorage;
+  expect(await reloaded.getToken()).toBe('saved');
+  await reloaded.setToken('temporary','memory');
+  expect(stores.secure.size).toBe(0);expect(stores.legacy.size).toBe(0);
+});
