@@ -168,6 +168,7 @@ const deviceEntry = Object.entries(deviceList.devices).flatMap(([runtime,devices
 if (!deviceEntry?.isAvailable) throw Error('Selected simulator is unavailable');
   const buildEnvironment = {
     ...process.env,
+    INTELLIDEPLOY_METRO_CACHE_ROOT: process.env.INTELLIDEPLOY_METRO_CACHE_ROOT ?? join(outputDirectory, 'metro-cache'),
     INTELLIDEPLOY_COMPONENT_FIXTURE: '1',
     INTELLIDEPLOY_BUILD_PROFILE: 'internal',
     EXPO_PUBLIC_API_BASE_URL: 'http://127.0.0.1:9199',

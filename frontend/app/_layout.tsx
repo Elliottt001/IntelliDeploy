@@ -20,6 +20,7 @@ export default function RootLayout() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const nativeURL=useLinkingURL();
+  const [fontsLoaded] = useFonts(mobileFontAssets);
   const pendingNativeLink=useRef(Platform.OS==='web'?null:nativeProtectedLinkPath(nativeURL));
   const lastAuthRedirect=useRef<string|null>(null);
   useEffect(()=>{
@@ -63,10 +64,15 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (isCheckingAuth) {
+    if (isCheckingAuth || !fontsLoaded) {
       return;
     }
-    if(isAuthenticated){pendingNativeLink.current=null;lastAuthRedirect.current=null;return;}
+    if(isAuthenticated){
+      const pending=pendingNativeLink.current;
+      pendingNativeLink.current=null;lastAuthRedirect.current=null;
+      if(pending&&pathname!==pending)router.replace(pending);
+      return;
+    }
     // Stack.Protected may already have fallen back to login before pathname updates.
     const pending=pendingNativeLink.current;
     if(pending){
@@ -83,13 +89,11 @@ export default function RootLayout() {
     if (!isAuthenticated) {
       router.replace({ pathname: '/login', params: { next: pathname } });
     }
-  }, [isAuthenticated, isCheckingAuth, pathname, router,nativeURL]);
+  }, [isAuthenticated, isCheckingAuth, pathname, router,nativeURL,fontsLoaded]);
 
   const isPublicRoute = isPublicPath(pathname);
   const shouldShowAuthOverlay = isCheckingAuth && !isPublicRoute;
 
-
-  const [fontsLoaded] = useFonts(mobileFontAssets);
 
   if (!fontsLoaded || isCheckingAuth) {
     return (

@@ -12,3 +12,22 @@ test('owned task read does not fetch unbounded pages or retain private conversat
  const rows=await readOwnedTaskNotifications(1,new AbortController().signal,api);
  expect(pages).toBe(5);expect(reads).toBe(100);expect(JSON.stringify(rows)).not.toContain('private');
 });
+test('native signals without throwIfAborted can read tasks and still cancel safely',async()=>{
+ const controller=new AbortController();
+ Object.defineProperty(controller.signal,'throwIfAborted',{value:undefined});
+ let lists=0,details=0;
+ const api={listMyApps:async()=>{lists++;return {items:[{id:'a',name:'A'}]};},getApp:async()=>{details++;return {latest_job:job};}};
+ expect(await readOwnedTaskNotifications(1,controller.signal,api)).toHaveLength(1);
+ controller.abort();
+ await expect(readOwnedTaskNotifications(1,controller.signal,api)).rejects.toThrow();
+ expect({lists,details}).toEqual({lists:1,details:1});
+});
+test('native cancellation while detail is in flight discards that task snapshot',async()=>{
+ const controller=new AbortController();Object.defineProperty(controller.signal,'throwIfAborted',{value:undefined});
+ let finish!:(value:{latest_job:typeof job})=>void;
+ const api={listMyApps:async()=>({items:[{id:'a',name:'A'}]}),getApp:()=>new Promise<{latest_job:typeof job}>(resolve=>{finish=resolve;})};
+ const pending=readOwnedTaskNotifications(1,controller.signal,api);
+ await Promise.resolve();await Promise.resolve();
+ controller.abort();finish({latest_job:job});
+ await expect(pending).rejects.toThrow();
+});

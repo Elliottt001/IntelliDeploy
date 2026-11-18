@@ -2,10 +2,10 @@
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {expect,test,vi} from 'vitest';
-const state=vi.hoisted(()=>({stackMounts:0,replace:vi.fn(),token:null as string|null,header:undefined as boolean|undefined,path:'/',url:null as string|null}));
+const state=vi.hoisted(()=>({stackMounts:0,replace:vi.fn(),token:null as string|null,header:undefined as boolean|undefined,path:'/',url:null as string|null,fonts:true}));
 vi.mock('expo-router',()=>{const Stack=({children}:React.PropsWithChildren)=><>{children}</>;Stack.Screen=({name,options}:{name:string;options?:{headerShown?:boolean}})=>{if(name==='index'){state.stackMounts++;state.header=options?.headerShown;}return null;};Stack.Protected=({guard,children}:{guard:boolean}&React.PropsWithChildren)=>guard?<>{children}</>:null;return {Stack,usePathname:()=>state.path,useRouter:()=>({replace:state.replace})};});
 vi.mock('expo-linking',()=>({useLinkingURL:()=>state.url}));
-vi.mock('expo-font',()=>({useFonts:()=>[true]}));
+vi.mock('expo-font',()=>({useFonts:()=>[state.fonts]}));
 vi.mock('react-native',()=>({Platform:{OS:'ios'},LogBox:{ignoreLogs(){}},View:({children}:React.PropsWithChildren)=><div>{children}</div>,ActivityIndicator:()=> <span>loading</span>}));
 vi.mock('../components/mobile/SourceRouteTransition',()=>({SourceRouteTransition:({children}:React.PropsWithChildren)=><>{children}</>}));
 vi.mock('../components/mobile/glass/BackdropCaptureProvider',()=>({BackdropCaptureProvider:({children}:React.PropsWithChildren)=><>{children}</>,renderBackdropScreen:({children}:React.PropsWithChildren)=><>{children}</>}));
@@ -35,4 +35,20 @@ test('native authenticated home uses its source header without an extra Stack he
  await act(async()=>root.render(<RootLayout/>));
  expect(state.stackMounts).toBeGreaterThan(0);expect(state.header).toBe(false);
  await act(async()=>root.unmount());host.remove();state.token=null;
+});
+test('a stored native session restores the protected launch link after Stack fallback',async()=>{
+ state.token='fixture';state.path='/';state.url='intellideploy://notifications';state.replace.mockClear();
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try{await act(async()=>root.render(<RootLayout/>));
+  expect(state.replace).toHaveBeenCalledWith('/notifications');
+ }finally{await act(async()=>root.unmount());host.remove();state.token=null;state.url=null;state.path='/';}
+});
+test('native link restoration waits for fonts and the protected Stack to mount',async()=>{
+ state.token='fixture';state.path='/';state.url='intellideploy://notifications';state.fonts=false;state.replace.mockClear();state.stackMounts=0;
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try{await act(async()=>root.render(<RootLayout/>));
+  expect(state.replace).not.toHaveBeenCalled();expect(state.stackMounts).toBe(0);
+  state.fonts=true;await act(async()=>root.render(<RootLayout/>));
+  expect(state.replace).toHaveBeenCalledWith('/notifications');expect(state.stackMounts).toBeGreaterThan(0);
+ }finally{await act(async()=>root.unmount());host.remove();state.token=null;state.url=null;state.path='/';state.fonts=true;}
 });

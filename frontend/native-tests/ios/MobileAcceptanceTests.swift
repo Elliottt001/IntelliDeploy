@@ -108,6 +108,43 @@ final class MobileAcceptanceTests: XCTestCase {
         app.terminate(); app.launch(); open("storage-migration"); tap("migration-inspect")
         XCTAssertTrue(app.staticTexts["已迁移：安全凭证存在，旧记录已清理"].waitForExistence(timeout: 30)); screenshot("legacy-storage-migrated")
     }
+    func testTaskNotificationsLibrariesAndShareCancel() throws {
+        app.terminate(); app.launch(); open("notifications")
+        let notification = "notification-" + (try secret("MAESTRO_JOB_ID"))
+        wait(notification)
+        app.buttons["查看本轮原生验收"].tap(); wait("job-status")
+        open("notifications"); wait(notification)
+        let readMarker=app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "本轮原生验收", "已读")).firstMatch
+        screenshot("native-notification-read")
+        XCTAssertTrue(readMarker.waitForExistence(timeout: 30))
+        for kind in ["favorites", "recent"] {
+            open("library/" + kind); wait("product-folder-" + kind)
+            tap("product-folder-" + kind)
+            XCTAssertTrue(app.staticTexts["这个文件夹还没有应用"].waitForExistence(timeout: 30))
+        }
+        let share=app.buttons["分享广场公开入口"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 30)); share.tap()
+        let copy=app.descendants(matching:.any).matching(NSPredicate(format:"label == %@ OR label == %@ OR label == %@ OR label == %@", "Copy", "Copy Link", "拷贝", "复制")).firstMatch
+        let presented=copy.waitForExistence(timeout: 30)
+        if !presented {
+            let attachment=XCTAttachment(screenshot:XCUIScreen.main.screenshot());attachment.name="share-device-after-wait";attachment.lifetime = .keepAlways;add(attachment)
+            print("NATIVE_SHARE_AX " + app.debugDescription)
+        }
+        XCTAssertTrue(presented, "Actual native share actions must appear")
+        screenshot("native-public-share-sheet")
+        var dismissed=false
+        for label in ["关闭", "Close", "取消", "Cancel"] {
+            let close=app.buttons[label].firstMatch
+            if close.waitForExistence(timeout: 2) { close.tap(); dismissed=true; break }
+        }
+        // iOS 27 presents a compact popover with no Close button. Its measured
+        // window centre is outside the bottom popover; XCTest taps the app frame.
+        if !dismissed { app.tap() }
+        let gone=XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == false"),object:copy)
+        XCTAssertEqual(XCTWaiter.wait(for:[gone],timeout:10),.completed)
+        wait("product-folder-recent")
+        XCTAssertFalse(app.staticTexts["分享成功"].exists); screenshot("native-share-cancelled")
+    }
     func testTwentyMinuteStability() throws {
         app.terminate(); app.launch(); open(""); try login()
         let started = Date(); var cycles = 0, backgrounds = 0; var restarted = false

@@ -10,7 +10,7 @@ if(!/^[A-Fa-f0-9-]{36}$/.test(device))throw Error('Invalid simulator ID');
 const privatePath=resolve(runRoot,'credentials.json');if((await stat(privatePath)).mode&0o077)throw Error('Credentials must be private');
 const credentials=JSON.parse(await readFile(privatePath,'utf8'));
 await mkdir(output,{recursive:true,mode:0o700});
-const env={...process.env,TEST_RUNNER_MAESTRO_USERNAME:credentials.username,TEST_RUNNER_MAESTRO_PASSWORD:credentials.password,TEST_RUNNER_MAESTRO_APP_ID:credentials.appId,TEST_RUNNER_MAESTRO_OTHER_USERNAME:credentials.otherUsername,TEST_RUNNER_MAESTRO_OTHER_PASSWORD:credentials.otherPassword};
+const env={...process.env,INTELLIDEPLOY_METRO_CACHE_ROOT:resolve(runRoot,'metro-cache-ios-'+device),TEST_RUNNER_MAESTRO_USERNAME:credentials.username,TEST_RUNNER_MAESTRO_PASSWORD:credentials.password,TEST_RUNNER_MAESTRO_APP_ID:credentials.appId,TEST_RUNNER_MAESTRO_JOB_ID:credentials.jobId,TEST_RUNNER_MAESTRO_OTHER_USERNAME:credentials.otherUsername,TEST_RUNNER_MAESTRO_OTHER_PASSWORD:credentials.otherPassword};
 const configurationIndex=process.argv.indexOf('--configuration');
 const configuration=configurationIndex>=0?process.argv[configurationIndex+1]:'Release';
 if(!['Debug','Release'].includes(configuration))throw Error('Invalid native build configuration');

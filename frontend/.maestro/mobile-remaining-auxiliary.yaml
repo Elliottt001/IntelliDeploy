@@ -1,0 +1,31 @@
+appId: cn.elliotttzhang.intellideploy
+name: Actual task notifications collections and public sharing
+---
+- stopApp
+- openLink: intellideploy://notifications
+- assertVisible:
+    id: notification-${MAESTRO_JOB_ID}
+- tapOn: 查看本轮原生验收
+- assertVisible:
+    id: job-status
+- openLink: intellideploy://notifications
+- assertVisible: .*已读.*
+- openLink: intellideploy://library/favorites
+- assertVisible:
+    id: product-folder-favorites
+- tapOn:
+    id: product-folder-favorites
+- assertVisible: 这个文件夹还没有应用
+- openLink: intellideploy://library/recent
+- assertVisible:
+    id: product-folder-recent
+- tapOn:
+    id: product-folder-recent
+- assertVisible: 这个文件夹还没有应用
+- tapOn: 分享广场公开入口
+- assertVisible:
+    id: android:id/resolver_list
+- back
+- assertVisible:
+    id: product-folder-recent
+- assertNotVisible: 分享成功
