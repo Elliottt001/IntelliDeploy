@@ -43,4 +43,18 @@ function assertProductApproval(approval,candidate){
    ||baseline.viewport.width!==row.viewport.width||baseline.viewport.height!==row.viewport.height)throw Error('Product approval rendering state mismatch');
  }
 }
-module.exports={assertProductApproval,productBaselineName};
+const supplementalNames=new Set(['settings','privacy','password-recovery','notifications','billing','community-notes','library-favorites','library-recent','app-detail-app'].flatMap(route=>[320,360,375,390,430].map(width=>`${route}-${width}.png`)));
+function assertSupplementalApproval(approval,{name,provenance,baselineHash}){
+ if(approval?.schema!==1||approval.scope!=='mobile-product-supplemental'||approval.approvedBy!=='user'||!sha.test(approval.approvalEvidence??'')||!Number.isFinite(Date.parse(approval.approvedAt??''))||approval.rows?.length!==45)throw Error('Explicit approval for all auxiliary screenshots is required');
+ const seen=new Set();
+ for(const row of approval.rows){
+  const key=row.file?.replace(/^supplemental\//,'');
+  if(!supplementalNames.has(key)||row.file!==`supplemental/${key}`||row.baseline!==`supplemental-${key}`||!sha.test(row.sha256??'')||seen.has(key))throw Error('Invalid auxiliary baseline');
+  seen.add(key);
+ }
+ const row=approval.rows.find(row=>row.file===`supplemental/${name}`);
+ if(!row||row.sha256!==baselineHash)throw Error('Auxiliary baseline hash mismatch');
+ if(JSON.stringify(row.provenance)!==JSON.stringify(provenance))throw Error('Auxiliary rendering provenance mismatch');
+ return row;
+}
+module.exports={assertProductApproval,assertSupplementalApproval,productBaselineName};

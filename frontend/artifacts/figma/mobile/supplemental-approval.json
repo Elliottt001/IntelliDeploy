@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "scope": "mobile-product-supplemental",
+  "approvedBy": "user",
+  "approvedAt": "2026-11-18T13:33:10.596532+00:00",
+  "approvalEvidence": "09f331072020472cbdbf4a444478b347e6ffc487a0789335196ee2699a04e462",
+  "rows": [
+    {
+      "file": "supplemental/app-detail-app-320.png",
+      "sha256": "769b27f84f777fa23cd5494ded60e0680c2e8f145ca659f77046b7d3b4ebee87",
+      "provenance": {
+        "route": "/app-detail/app",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-app-detail-app-320.png"
+    },
+    {
+      "file": "supplemental/app-detail-app-360.png",
+      "sha256": "c3c87b64e1c61bc1e7aeb5522d1b5b70dbadb53394d559c26c4fe407daa77fba",
+      "provenance": {
+        "route": "/app-detail/app",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-app-detail-app-360.png"
+    },
+    {
+      "file": "supplemental/app-detail-app-375.png",
+      "sha256": "7564b8e2d86a39ffda090e1e6449c74ae8f9ba4694916edfd110b4f694fce87f",
+      "provenance": {
+        "route": "/app-detail/app",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-app-detail-app-375.png"
+    },
+    {
+      "file": "supplemental/app-detail-app-390.png",
+      "sha256": "16dd2e5efcc3217bffc5c928f11e17ad71b40a6d6b423156ac9ab5e74e891678",
+      "provenance": {
+        "route": "/app-detail/app",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-app-detail-app-390.png"
+    },
+    {
+      "file": "supplemental/app-detail-app-430.png",
+      "sha256": "9bb3360f61537396f4d37400f75b18c12a5f74fd2186de05bc3dc5ee9d717dd5",
+      "provenance": {
+        "route": "/app-detail/app",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-app-detail-app-430.png"
+    },
+    {
+      "file": "supplemental/billing-320.png",
+      "sha256": "d4c3cec2b33431dfd255065efe2df2d2e276350955d5dd258b0bcbcc664ded73",
+      "provenance": {
+        "route": "/billing",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-billing-320.png"
+    },
+    {
+      "file": "supplemental/billing-360.png",
+      "sha256": "781e43174bf90e85b4deb38327dc01efd8b3912910cf52c2fa8bc91a65a8e1b1",
+      "provenance": {
+        "route": "/billing",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-billing-360.png"
+    },
+    {
+      "file": "supplemental/billing-375.png",
+      "sha256": "e30e7e819dc6367a5f24d45cba5a3379322eac5ee3b4d37292375c602ba23133",
+      "provenance": {
+        "route": "/billing",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-billing-375.png"
+    },
+    {
+      "file": "supplemental/billing-390.png",
+      "sha256": "90402af5a0585961e6bfb68784fbb41203ee879e641882ed4bb16b0b9fc2c023",
+      "provenance": {
+        "route": "/billing",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-billing-390.png"
+    },
+    {
+      "file": "supplemental/billing-430.png",
+      "sha256": "f5316ada3333f55aba362e4f497855c42c72517c8dba7f20fcfa176f43ffad68",
+      "provenance": {
+        "route": "/billing",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-billing-430.png"
+    },
+    {
+      "file": "supplemental/community-notes-320.png",
+      "sha256": "72953ed4b3ab45b81c6e3efe958e2d201745095bd3458e85e7d2c043a0ebe826",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-community-notes-320.png"
+    },
+    {
+      "file": "supplemental/community-notes-360.png",
+      "sha256": "a7f89fbc53a8f4dd4efda86caa3c63556f4cad9376709fff6f20413ab8767267",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-community-notes-360.png"
+    },
+    {
+      "file": "supplemental/community-notes-375.png",
+      "sha256": "69315aa4b7b3a62b6807bfa13a7bc8f3065154ecd6e7f0dc03ca2368a24bb65c",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-community-notes-375.png"
+    },
+    {
+      "file": "supplemental/community-notes-390.png",
+      "sha256": "7439a2521bed6e7e80191ba8cf656e6d74723bc8c3f38ad261fd20fa4cf6b006",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-community-notes-390.png"
+    },
+    {
+      "file": "supplemental/community-notes-430.png",
+      "sha256": "094402e40f063bf023898e299982a3cf6926ee1d85bd43584279e3b20abbdd29",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-community-notes-430.png"
+    },
+    {
+      "file": "supplemental/library-favorites-320.png",
+      "sha256": "1b22a62928b212e0ac21c7b3377e26372969efbab81d65aff5a2f0f1b8acea8f",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-favorites-320.png"
+    },
+    {
+      "file": "supplemental/library-favorites-360.png",
+      "sha256": "aeb4f26dc9cd63dc16f5ba597ec3f8f9cb308e34cacb68ea966adc6799c0859d",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-favorites-360.png"
+    },
+    {
+      "file": "supplemental/library-favorites-375.png",
+      "sha256": "a6849f0201fa8db9b9bcb1bcf2480b5c2a67a0371192250ab8be00e3c077733a",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-favorites-375.png"
+    },
+    {
+      "file": "supplemental/library-favorites-390.png",
+      "sha256": "4061b4e551c18d7c14f6f4551272f531218309ea98f1b302000ebf40c902ea4c",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-favorites-390.png"
+    },
+    {
+      "file": "supplemental/library-favorites-430.png",
+      "sha256": "f52424bc7cb428d71ed94123c6d5d9c2d37f4b12296e0015a47b8762c1e043be",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-favorites-430.png"
+    },
+    {
+      "file": "supplemental/library-recent-320.png",
+      "sha256": "5ce3756a8f00de0d13049945576551e420b61f7d8e5310e1a8b917c3f3a8c150",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-recent-320.png"
+    },
+    {
+      "file": "supplemental/library-recent-360.png",
+      "sha256": "dbd47ff7f6c28b7d667926e25b11bbf4ec7e441a0f780f67a17ae151b7ee73f7",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-recent-360.png"
+    },
+    {
+      "file": "supplemental/library-recent-375.png",
+      "sha256": "63794f36948b39db723b69a7062bc545f4a82b1f084f99d463383bc522586b66",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-recent-375.png"
+    },
+    {
+      "file": "supplemental/library-recent-390.png",
+      "sha256": "36ba20c5d123f94b3b067009e5d3992aed6e2c610419006dc42035a8c8b69566",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-recent-390.png"
+    },
+    {
+      "file": "supplemental/library-recent-430.png",
+      "sha256": "eaaf81063f260d6594db16abac714e7c26bd2576579c5c484345965b80ceaf2b",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-library-recent-430.png"
+    },
+    {
+      "file": "supplemental/notifications-320.png",
+      "sha256": "9aa08f55dd9954d429f4b4f8ae190fd7ae4497361ba4b0ab2285c4d4fc2bfa6e",
+      "provenance": {
+        "route": "/notifications",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-notifications-320.png"
+    },
+    {
+      "file": "supplemental/notifications-360.png",
+      "sha256": "6808d839701774f87741396d1d18ff160a2e96025424ebba38f4056077d3cbe1",
+      "provenance": {
+        "route": "/notifications",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-notifications-360.png"
+    },
+    {
+      "file": "supplemental/notifications-375.png",
+      "sha256": "a40e43c0b07d715e805be36103e7f3e368dbb48d8a47b18fc19b036600182311",
+      "provenance": {
+        "route": "/notifications",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-notifications-375.png"
+    },
+    {
+      "file": "supplemental/notifications-390.png",
+      "sha256": "8b8224043236bc506f5e1de7f096b9fce944d5054a0b6c489f65ee90b54e783a",
+      "provenance": {
+        "route": "/notifications",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-notifications-390.png"
+    },
+    {
+      "file": "supplemental/notifications-430.png",
+      "sha256": "37d5a1f82269fabbd0085c26ae63518cec67c979b2ebe8c702776d2f5085b5b1",
+      "provenance": {
+        "route": "/notifications",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-notifications-430.png"
+    },
+    {
+      "file": "supplemental/password-recovery-320.png",
+      "sha256": "14e9d25b5b3799fa3270e95c3e7e15a3875ef5019a1b49c76a1fc0a3bf84d207",
+      "provenance": {
+        "route": "/password-recovery",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-password-recovery-320.png"
+    },
+    {
+      "file": "supplemental/password-recovery-360.png",
+      "sha256": "a5376b319936976825ececfc44f7f178d03c3dbc6864ee719808f8c62d25c699",
+      "provenance": {
+        "route": "/password-recovery",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-password-recovery-360.png"
+    },
+    {
+      "file": "supplemental/password-recovery-375.png",
+      "sha256": "410a9c34742c9cf3a6f77bd9d994e6409ff8965c74abfa599040854fec239f02",
+      "provenance": {
+        "route": "/password-recovery",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-password-recovery-375.png"
+    },
+    {
+      "file": "supplemental/password-recovery-390.png",
+      "sha256": "9313d3586b156a3974975651803916b8c8bb852a94e127dfd05e0935b951ba6d",
+      "provenance": {
+        "route": "/password-recovery",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-password-recovery-390.png"
+    },
+    {
+      "file": "supplemental/password-recovery-430.png",
+      "sha256": "060cacd4c7f0529eb10b6dd70a6b682839a27c3d9e886509207be02735161dc2",
+      "provenance": {
+        "route": "/password-recovery",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-password-recovery-430.png"
+    },
+    {
+      "file": "supplemental/privacy-320.png",
+      "sha256": "f26902b890260f575e5289540960c98efccd71e33d1c8077d3a57d774ee45c5d",
+      "provenance": {
+        "route": "/privacy",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-privacy-320.png"
+    },
+    {
+      "file": "supplemental/privacy-360.png",
+      "sha256": "e857acb2d54ada79b838984ce8c5fa107211aa1a3ab04dbfbd598005ccae7acc",
+      "provenance": {
+        "route": "/privacy",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-privacy-360.png"
+    },
+    {
+      "file": "supplemental/privacy-375.png",
+      "sha256": "9de9166004f8d3c6872e7fe3ae03ecec9ae4648e069b1cb177dc657bb852d01c",
+      "provenance": {
+        "route": "/privacy",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-privacy-375.png"
+    },
+    {
+      "file": "supplemental/privacy-390.png",
+      "sha256": "c8c002d9bf055ba0caec48a0cf0f5c56979fef767dd6bffef862961778c690a4",
+      "provenance": {
+        "route": "/privacy",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-privacy-390.png"
+    },
+    {
+      "file": "supplemental/privacy-430.png",
+      "sha256": "9ce674af25ec015367925df936bea4270a482edba00dfefbc93f610e5339e889",
+      "provenance": {
+        "route": "/privacy",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-privacy-430.png"
+    },
+    {
+      "file": "supplemental/settings-320.png",
+      "sha256": "6742431ba00e2252b7b62461b25b5597caf3799aa348ffabef4d70401e8a67d1",
+      "provenance": {
+        "route": "/settings",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-settings-320.png"
+    },
+    {
+      "file": "supplemental/settings-360.png",
+      "sha256": "1e4e25042b0ee66cba922bc206b81ecb372fa73b8d52b2492deef2911928a6cf",
+      "provenance": {
+        "route": "/settings",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-settings-360.png"
+    },
+    {
+      "file": "supplemental/settings-375.png",
+      "sha256": "4bef3030452cc29706123f80de00186a7a16b3d84300e29a6bf49709aeee1075",
+      "provenance": {
+        "route": "/settings",
+        "viewport": {
+          "width": 375,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-settings-375.png"
+    },
+    {
+      "file": "supplemental/settings-390.png",
+      "sha256": "20900afe3ffa4e9927af055f2fefbef7c7993857307de90f2a5130d1c1c24c06",
+      "provenance": {
+        "route": "/settings",
+        "viewport": {
+          "width": 390,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-settings-390.png"
+    },
+    {
+      "file": "supplemental/settings-430.png",
+      "sha256": "4a318893b059ddd57aca73f0db3b106b96ad430aa9c4d4c082214c07e2aeafb4",
+      "provenance": {
+        "route": "/settings",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      },
+      "baseline": "supplemental-settings-430.png"
+    }
+  ]
+}

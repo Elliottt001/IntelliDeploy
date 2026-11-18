@@ -1,0 +1,377 @@
+{
+  "schema": 1,
+  "sourceSha256": "378b0b88b0e2a5fa420f0178c830f25186b787efc5c1b9d77064aab505ff334e",
+  "fixtureVersion": "630286e61c0841423a180808fd007ded8204739d76b7fe088094f31d318aca63",
+  "browserVersion": "149.0.7827.55",
+  "platform": "darwin",
+  "rows": [
+    {
+      "actual": "login-page-01.png",
+      "actualSha256": "3b53d84e247f2fc83766c4a23dcfceca7f3fcdf50463201b5b4f25328e0cfc94",
+      "route": "/login",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "login",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-02.png",
+      "actualSha256": "893235467059082a5c27af8e1218019d83eafaa6c87ec40c18afa6c0a49ac9b2",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "store-page-03.png",
+      "actualSha256": "c55b8414629e43bb5361d293ce66219329195fef02f6d912c37b7fb6876b27a5",
+      "route": "/store",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "store",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-29.png",
+      "actualSha256": "9516eedfca77ce1ff243ff5f462d500002b5f1a9ac0c8335016e870d5bf38224",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-30.png",
+      "actualSha256": "f5e95e7ea524ec9a6254dd76bbb8f1d0b502cba1b0a684adb5a37e0a54e39367",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-31.png",
+      "actualSha256": "893235467059082a5c27af8e1218019d83eafaa6c87ec40c18afa6c0a49ac9b2",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-32.png",
+      "actualSha256": "ac40954852ac72dd259fc9da54c1c71bfd78f48bb32512ca60ce2cee5e3f1cb1",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-33.png",
+      "actualSha256": "b50eb37e9d88686e4938117768200b49f218339b89e49c3e1e5ba847a5456137",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-34.png",
+      "actualSha256": "c64971b5a1d59ee9f54cba05cc7a37e58c8a2279fa3b0a7a3ad8c543276bc5a8",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "home-page-35.png",
+      "actualSha256": "943cee66cecc49259a9fcb46c5b50efdbbad92fff9bddec3d6a95e34b23570c2",
+      "route": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "home",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "store-page-40.png",
+      "actualSha256": "02fbd93d430d734c7b946b7b14ad1ac317820fdbf2c10bd415ef783ec43ee4c0",
+      "route": "/store/ranking",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "store",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-46.png",
+      "actualSha256": "f4cb9d3dd20934d09b0466506bd6f3067e56f8ff9200c5e54751cbabed9f16e5",
+      "route": "/chatbot",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "chatbot",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-47.png",
+      "actualSha256": "27be22cd4395b154e68ca6eea967818aeb96d3ab133d6dc386b1a11360624d46",
+      "route": "/chatbot",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "submitting",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-48.png",
+      "actualSha256": "95cede446baed9fae9d4d486cc3b8ca7799ec48170464d6aaf76ccdfa8a347f1",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "QUEUED:clarifying",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-49.png",
+      "actualSha256": "1115ebb1f3f9bbfbc0a8ea9d8fa69aea46993f7f6bbbd5ae1fa3d81ddb6a2c4d",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:clarifying",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-50.png",
+      "actualSha256": "ccbc83af636ae8188344a8c3c86214ab5447a25764d9e79ee86c9175ba0e2f49",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:retrieving",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-51.png",
+      "actualSha256": "d49bac29941dd2502c5852905bc1265cfd7a0beac9cbafc1c9832bb07a726d3b",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:implementing",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-52.png",
+      "actualSha256": "4655feafe1470a3c4bc843ceaac81f6aa2b3548d0991a27362f9e8b81b6988da",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:building",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-53.png",
+      "actualSha256": "67ab6598e9811618c9c26c183172f10923e6edcd05a05c371ad8f8b3910a5e67",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:validating",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-54.png",
+      "actualSha256": "e06444dd50c6a9a2a81158d631db78840d0517e611d3fe373f7868f3eb051360",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:deploying",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-55.png",
+      "actualSha256": "e4324b96dfe3d08d2a2beee2b8111391887226f1b8058d3166996c9d1ecbdf64",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "RUNNING:building",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "chatbot-page-58.png",
+      "actualSha256": "d919bb534e684d6746527ac7a72689a6d274b40ceffaa1ed36923747c5c8b513",
+      "route": "/app-detail/app",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "SUCCEEDED:verifying_live",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "products-page-56.png",
+      "actualSha256": "439289016d7c053d01743004a5901eed62cf7f46abbb3a47d1e59e40354d91c6",
+      "route": "/app-gallery",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "products",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "products-page-57.png",
+      "actualSha256": "ab9036e43809bc07e40e39fec754e5c1526b7a6005d535811eea80fb8c8b8893",
+      "route": "/app-gallery",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "products",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "community-page-59.png",
+      "actualSha256": "218fb03ad9722eaf331f04bbcd3a582516ae0b0e4f2005d34ccd9cdc2c190d09",
+      "route": "/community",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "community",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    },
+    {
+      "actual": "community-page-60.png",
+      "actualSha256": "f3cd2fc2f88ba08a841a45c27ac41bcb27ed409069c6756ba8f5e3bd6229bd79",
+      "route": "/community",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "fontScale": 1,
+      "state": "community",
+      "allowedDifferences": [
+        "真实任务状态、API fixture 内容、未开放说明及审核包中展示的视觉差异"
+      ]
+    }
+  ],
+  "scope": "mobile-product",
+  "approvedBy": "user",
+  "approvedAt": "2026-11-18T13:33:10.596532+00:00",
+  "approvalEvidence": "User explicitly approved concrete screenshot package SHA-256 09f331072020472cbdbf4a444478b347e6ffc487a0789335196ee2699a04e462 in this session"
+}

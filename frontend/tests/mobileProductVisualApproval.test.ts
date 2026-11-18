@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {pairs} from '../scripts/mobile-visual-contract.cjs';
-import {assertProductApproval,productBaselineName} from '../scripts/mobile-product-visual-contract.cjs';
+import {assertProductApproval,assertSupplementalApproval,productBaselineName} from '../scripts/mobile-product-visual-contract.cjs';
 const candidate=()=>({schema:1,sourceSha256:'a'.repeat(64),fixtureVersion:'b'.repeat(64),browserVersion:'154.0.0',platform:'darwin',
  rows:pairs.map(([actual])=>({actual,actualSha256:'c'.repeat(64),route:actual.startsWith('login')?'/login':'/community',viewport:{width:375,height:812},fontScale:1,state:'fixture'}))});
 const approved=(c:ReturnType<typeof candidate>)=>({...structuredClone(c),scope:'mobile-product',approvedBy:'user',
@@ -31,4 +31,16 @@ test('all formal states must be unique and valid without an expanded mask',()=>{
 test('product names cannot overwrite original or traverse snapshot directories',()=>{
  expect(productBaselineName('login-page-01.png')).toBe('product-login-page-01.png');
  for(const name of ['../login.png','login.png','login-page-99.png'])expect(()=>productBaselineName(name)).toThrow();
+});
+test('auxiliary approval binds every safe baseline, provenance and hash',()=>{
+ const routes=['settings','privacy','password-recovery','notifications','billing','community-notes','library-favorites','library-recent','app-detail-app'];
+ const rows=routes.flatMap(route=>[320,360,375,390,430].map(width=>({file:`supplemental/${route}-${width}.png`,baseline:`supplemental-${route}-${width}.png`,sha256:'a'.repeat(64),provenance:{route:route==='settings'?'/settings':'/fixture',viewport:{width,height:568},sourceMode:'fixture',platform:'mobile browser',nativeSystemFontScale:'NOT_RUN'}})));
+ const a={schema:1,scope:'mobile-product-supplemental',approvedBy:'user',approvedAt:'2026-11-18T00:00:00Z',approvalEvidence:'b'.repeat(64),rows};
+ const input={name:'settings-320.png',provenance:rows[0].provenance,baselineHash:'a'.repeat(64)};
+ expect(()=>assertSupplementalApproval(a,input)).not.toThrow();
+ expect(()=>assertSupplementalApproval({...a,approvedBy:'agent'},input)).toThrow();
+ expect(()=>assertSupplementalApproval({...a,rows:rows.slice(1)},input)).toThrow();
+ expect(()=>assertSupplementalApproval(a,{...input,baselineHash:'c'.repeat(64)})).toThrow();
+ expect(()=>assertSupplementalApproval(a,{...input,provenance:{...input.provenance,viewport:{width:320,height:812}}})).toThrow();
+ expect(()=>assertSupplementalApproval({...a,rows:[{...rows[0],baseline:'../outside.png'},...rows.slice(1)]},input)).toThrow();
 });

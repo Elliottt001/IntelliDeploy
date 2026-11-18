@@ -1,4 +1,9 @@
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {assertSupplementalApproval} from '../scripts/mobile-product-visual-contract.cjs';
+import {comparePixels,imageHash} from '../scripts/mobile-visual-contract.cjs';
+const {PNG}=createRequire(join(process.cwd(),'package.json'))('pngjs');
 import {expect,test,type Page} from '@playwright/test';
 import {installMobileSourceFixtures,expectNoHorizontalOverflow,expectTouchTarget} from './sourceAssertions';
 import {makeVisualApp,visualStorePublications,visualUser} from './mobileVisualFixtures';
@@ -33,16 +38,28 @@ for(const width of [320,360,375,390,430])test('support routes remain reachable a
   if(path==='/privacy'){await page.getByText('阅读与同意',{exact:true}).scrollIntoViewIfNeeded();await expect(page.getByText('阅读与同意',{exact:true})).toBeInViewport();}
   if(path==='/notifications')await expect(page.getByTestId('notification-job-product-1')).toBeVisible();
   if(path==='/settings')await expect(page.getByText('当前账号：Oasis')).toBeVisible();
+  if(path==='/settings')await expect(page.getByText('可用额度：900')).toBeVisible();
   if(path==='/billing')await expect(page.getByText('可用额度：900',{exact:true})).toBeVisible();
   if(path==='/app-detail/app')await expect(page.getByTestId('job-status')).toBeVisible();
+  if(path==='/community/notes')await expect(page.getByRole('button',{name:'直接使用',exact:true})).toBeVisible();
+  if(path.startsWith('/library/'))await expect(page.getByText('1 个应用 · 点击展开',{exact:true})).toBeVisible();
   await expectNoHorizontalOverflow(page);
   for(const target of await page.getByRole('button').all()){
    if(await target.isVisible())await expectTouchTarget(target);
   }
   const name=path.replaceAll('/','-').slice(1)+'-'+width+'.png';
   await mkdir('artifacts/figma/mobile/supplemental',{recursive:true});
-  await page.screenshot({path:'artifacts/figma/mobile/supplemental/'+name});
-  await writeFile('artifacts/figma/mobile/supplemental/'+name+'.json',JSON.stringify({route:path,viewport:{width,height:568},sourceMode:'fixture',platform:'mobile browser',nativeSystemFontScale:'NOT_RUN'},null,2));
+  const actual=await page.screenshot({path:'artifacts/figma/mobile/supplemental/'+name});
+  const provenance={route:path,viewport:{width,height:568},sourceMode:'fixture',platform:'mobile browser',nativeSystemFontScale:'NOT_RUN'};
+  await writeFile('artifacts/figma/mobile/supplemental/'+name+'.json',JSON.stringify(provenance,null,2));
+  if((process.env.MOBILE_VISUAL_MODE??'regression')==='regression'){
+   const approval=JSON.parse(await readFile('artifacts/figma/mobile/supplemental-approval.json','utf8'));
+   const baseline=await readFile('e2e/mobile-support-responsive.spec.ts-snapshots/supplemental-'+name);
+   assertSupplementalApproval(approval,{name,provenance,baselineHash:imageHash(baseline)});
+   const actualPNG=PNG.sync.read(actual),baselinePNG=PNG.sync.read(baseline);
+   expect({width:baselinePNG.width,height:baselinePNG.height}).toEqual({width,height:568});
+   expect(comparePixels(actualPNG.data,baselinePNG.data,width,568).status).toBe('PASS');
+  }
  }
  await info.attach('supplemental-route-coverage',{body:JSON.stringify(paths),contentType:'application/json'});
 });
