@@ -58,7 +58,7 @@ function candidate(rows:ProductRow[],browserVersion:string){
 }
 async function readApproval(){
  try{return JSON.parse(await readFile(join(output,'product-approval.json'),'utf8'));}
- catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;return null;}
+ catch(error){if(error instanceof SyntaxError)throw Error('Invalid product approval JSON');if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;return null;}
 }
 async function capture(page:Page,family:string,number:number,info:TestInfo){
  const name=`${family}-page-${String(number).padStart(2,'0')}.png`;

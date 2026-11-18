@@ -4,6 +4,8 @@ test('login preferences stay readable without overlapping independent consent co
  for(const width of [375,320,360,390,430]){
   await page.setViewportSize({width,height:568});await page.goto('/login');
   const remember=page.getByText('记住我',{exact:true});
+  await expect(page.getByRole('checkbox',{name:'同意隐私协议',exact:true})).toHaveCount(1);
+  await expect(page.getByRole('checkbox',{name:'记住我',exact:true})).toHaveCount(1);
   await remember.scrollIntoViewIfNeeded();
   expect((await remember.boundingBox())!.height,'remember label must not wrap into the submit area').toBeLessThanOrEqual(18);
   for(const id of ['login-privacy','login-privacy-link','login-remember'])await expectTouchTarget(page.getByTestId(id));

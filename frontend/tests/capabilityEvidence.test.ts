@@ -36,3 +36,8 @@ test('invalid JSON and mixed design versions never become collected evidence',as
  await expect(readCapabilityEvidence(path)).rejects.toThrow();
  await expect(readCapabilityEvidence(await file(valid()),'c'.repeat(64))).rejects.toThrow(/source/i);
 });
+test('malformed capability errors do not echo file contents into diagnostics',async()=>{
+ const path=await file(valid());await writeFile(path,'DO_NOT_LOG_PRIVATE_PAYLOAD');
+ const error=await readCapabilityEvidence(path).then(()=>null,error=>error as Error);
+ expect(error).toBeInstanceOf(Error);expect(error!.message).not.toContain('DO_NOT_LOG');
+});

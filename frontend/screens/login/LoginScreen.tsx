@@ -152,13 +152,15 @@ interface CheckboxProps {
   checked: boolean;
   onPress: () => void;
   testID?: string;
+  accessibilityLabel: string;
   style?: PressableProps['style'];
 }
 
-function Checkbox({ checked, onPress, testID, style }: CheckboxProps) {
+function Checkbox({ checked, onPress, testID, style, accessibilityLabel }: CheckboxProps) {
   return (
     <TPressable
       accessibilityRole="checkbox"
+      accessibilityLabel={accessibilityLabel}
       testID={testID}
       accessibilityState={{ checked }}
       aria-checked={checked}
@@ -543,27 +545,27 @@ export default function LoginScreen() {
             <View testID="login-preferences" onLayout={event=>setPreferenceHeight(event.nativeEvent.layout.height)}
               style={{position:'absolute',left:(screenWidth-Math.min(278,screenWidth-32))/2,top:-14,width:Math.min(278,screenWidth-32)}}>
               <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',minHeight:44,columnGap:4}}>
-                <Checkbox testID="login-privacy" checked={agreePrivacy} onPress={()=>setAgreePrivacy(v=>!v)} style={{flexShrink:0}}/>
+                <Checkbox accessibilityLabel="同意隐私协议" testID="login-privacy" checked={agreePrivacy} onPress={()=>setAgreePrivacy(v=>!v)} style={{flexShrink:0}}/>
                 <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegularL3,{flexShrink:1}]}>点击即表示同意</TText>
                 <TPressable accessibilityRole="link" testID="login-privacy-link" onPress={()=>router.push('/privacy')} style={{minWidth:70,minHeight:44,justifyContent:'center'}}>
                   <TText className="text-[10px] text-[#94ACF6] underline" style={styles.alibabaRegularL3}>《隐私协议》</TText>
                 </TPressable>
               </View>
               <View style={{flexDirection:'row',alignItems:'center',minHeight:44,columnGap:4}}>
-                <Checkbox testID="login-remember" checked={rememberMe} onPress={()=>setRememberMe(v=>!v)} style={{flexShrink:0}}/>
+                <Checkbox accessibilityLabel="记住我" testID="login-remember" checked={rememberMe} onPress={()=>setRememberMe(v=>!v)} style={{flexShrink:0}}/>
                 <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegularL3,{flexShrink:1}]}>记住我</TText>
               </View>
             </View>
             ) : (
             <View testID="login-preferences" style={{ position: "absolute", left: (screenWidth - 278) / 2, top: 0, width: 278, height: 15 }}>
-              <Checkbox testID="login-privacy" checked={agreePrivacy}
+              <Checkbox accessibilityLabel="同意隐私协议" testID="login-privacy" checked={agreePrivacy}
                 onPress={() => setAgreePrivacy((value) => !value)}
                 style={{ position: "absolute", left: -16.5, top: -14.5 }} />
               <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegular,styles.alibabaRegularL3,{position:'absolute',left:14,top:0.5}]}>点击即表示同意</TText>
               <TPressable accessibilityRole="link" testID="login-privacy-link" onPress={()=>router.push('/privacy')} style={{position:'absolute',left:84,top:-14,minWidth:70,height:44,justifyContent:'center'}}>
                 <TText className="text-[10px] text-[#94ACF6] underline" style={[styles.alibabaRegular,styles.alibabaRegularL3]}>《隐私协议》</TText>
               </TPressable>
-              <Checkbox testID="login-remember" checked={rememberMe}
+              <Checkbox accessibilityLabel="记住我" testID="login-remember" checked={rememberMe}
                 onPress={() => setRememberMe((value) => !value)}
                 style={{ position: "absolute", left: 231 - 16.5, top: -15 }} />
               <TText numberOfLines={1} className="text-[10px] text-[#545454]"

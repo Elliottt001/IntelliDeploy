@@ -24,7 +24,9 @@ export async function readCapabilityEvidence(path,expectedSourceHash){
   if(error.code!=='ENOENT')throw error;
   return {status:'NOT_RUN',path,sha256:null,historical:false,snapshot:null,reason:'missing snapshot'};
  }
- const snapshot=JSON.parse(bytes.toString('utf8'));validateCapabilitySnapshot(snapshot);
+ let snapshot;
+ try{snapshot=JSON.parse(bytes.toString('utf8'));}catch{throw Error('Invalid capability snapshot JSON');}
+ validateCapabilitySnapshot(snapshot);
  if(expectedSourceHash&&snapshot.sourceSha256!==expectedSourceHash)throw Error('Capability source version mismatch');
  return {status:'COLLECTED',path,sha256:createHash('sha256').update(bytes).digest('hex'),
   historical:snapshot.environment==='historical',snapshot};
