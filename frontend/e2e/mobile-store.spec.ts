@@ -75,7 +75,10 @@ test('anonymous store selects real cards, searches loaded pages, deduplicates pa
   await page.goto('/store');
 
   await expect(page.getByTestId('mobile-store')).toBeVisible();
-  await expect(page.getByRole('button', { name: '设置暂未开放' })).toBeDisabled();
+  await expect(page.getByRole('button', {name:'设置',exact:true})).toBeEnabled();
+  await page.getByRole('button',{name:'设置',exact:true}).click();await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByText('登录后查看账号与额度')).toBeVisible();
+  await page.getByRole('button',{name:'返回',exact:true}).click();await expect(page).toHaveURL(/\/store$/);
   await expect(page.getByTestId('store-bottom-nav')).toBeVisible();
   await expect(
     page.getByTestId('store-bottom-nav').getByRole('tab', { name: '应用', exact: true }),
@@ -101,8 +104,8 @@ test('anonymous store selects real cards, searches loaded pages, deduplicates pa
 
 test('broken previews keep a stable neutral frame and a 401 favorite returns through login without false state', async ({ page }) => {
   await mockPublications(page);
-  await page.route('**/auth/login', (route) =>
-    route.fulfill({ json: { access_token: 'fixture-token' } }),
+  await page.route('**/auth/exchange', (route) =>
+    route.fulfill({ json: { access_token: 'fixture-token',token_type:'bearer',created:false } }),
   );
   await page.route('**/api/library/favorites**', (route) =>
     route.fulfill({ json: { items: [], next_cursor: null } }),
@@ -438,7 +441,7 @@ test('ranking is public and explains its honest recent-update order', async ({ p
   const rows = page.getByTestId(/^store-ranking-row-/);
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('首页应用');
-  await expect(page.getByRole('button', { name: '分享暂未开放' })).toBeDisabled();
+  await expect(page.getByRole('button', {name:'分享公开应用更新列表',exact:true})).toBeEnabled();
   await expect(page.getByTestId('store-ranking-bottom-nav')).toBeVisible();
 
   await page.getByRole('button', { name: '返回应用商店' }).click();
@@ -510,7 +513,7 @@ test('ranking controls stay reachable and at least 44px at supported widths', as
     await page.goto('/store/ranking');
     for (const target of [
       page.getByRole('button', { name: '返回应用商店' }),
-      page.getByRole('button', { name: '分享暂未开放' }),
+      page.getByRole('button', { name: '分享公开应用更新列表' }),
       page.getByTestId('store-ranking-row-first'),
       page.getByTestId('store-ranking-bottom-nav'),
     ]) {

@@ -1,3 +1,4 @@
+export const recoveryAccountKey=(value:string)=>value.includes('@')?value.trim().toLowerCase():value.trim();
 export const remainingCooldown=(retryAt:number,now:number)=>Math.max(0,Math.ceil((retryAt-now)/1000));
 export function validateRecoveryInput(code:string,password:string):string|null{
  if(!/^[0-9]{8}$/.test(code))return '请输入 8 位数字验证码';

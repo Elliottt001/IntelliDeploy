@@ -4,7 +4,7 @@ import {AppState,Text,TextInput} from 'react-native';
 import {ApiError} from '@intellideploy/api-client';
 import {Action} from '../../components/WorkspacePage';
 import AuthSupportPage,{supportStyles as styles} from '../../features/auth/AuthSupportPage';
-import {remainingCooldown,validateRecoveryInput} from '../../features/auth/recoveryState';
+import {remainingCooldown,validateRecoveryInput,recoveryAccountKey} from '../../features/auth/recoveryState';
 import {authAPI} from '../../services/api';
 
 export default function PasswordRecoveryScreen(){
@@ -13,7 +13,7 @@ export default function PasswordRecoveryScreen(){
  const [requested,setRequested]=useState(false),[complete,setComplete]=useState(false),[loading,setLoading]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState('');
  const [retryAt,setRetryAt]=useState(0),[cooldownAccount,setCooldownAccount]=useState(''),[now,setNow]=useState(Date.now());
- const normalizedAccount=account.trim().toLowerCase();
+ const normalizedAccount=recoveryAccountKey(account);
  const wait=normalizedAccount===cooldownAccount?remainingCooldown(retryAt,now):0;
  const validation=validateRecoveryInput(code,password);
  useFocusEffect(useCallback(()=>{
@@ -58,13 +58,17 @@ export default function PasswordRecoveryScreen(){
   if(validation){setError(validation);return;}
   const ticket=++epoch.current;busy.current=true;setLoading(true);setError('');
   try{
-   const previousToken=await authAPI.getToken();
+   const previousToken=await authAPI.getToken();let ownsSession=false;
+   if(previousToken){
+    try{const user=(await authAPI.getMe()).data;ownsSession=user.username===account.trim()||Boolean(user.email&&recoveryAccountKey(user.email)===normalizedAccount);}
+    catch{/* Recovery remains usable when the existing session is unavailable. */}
+   }
+   if(!alive(ticket))return;
    await authAPI.confirmPasswordRecovery(account.trim(),code,password);
    if(!alive(ticket))return;
    setCode('');setPassword('');setRequested(false);setComplete(true);setMessage('密码已重置，请使用新密码登录');
    try{
-    const currentToken=await authAPI.getToken();
-    if(alive(ticket)&&currentToken===previousToken)await authAPI.clearToken();
+    if(alive(ticket)&&ownsSession)await authAPI.clearTokenIfCurrent(previousToken);
    }catch{if(alive(ticket))setError('密码已重置，但本机凭证未能清除，请重试退出登录');}
   }catch(exc){if(alive(ticket))setError(exc instanceof Error?exc.message:'恢复未完成，请稍后重试');}
   finally{if(alive(ticket)){busy.current=false;setLoading(false);}}

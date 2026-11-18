@@ -72,3 +72,13 @@ test('persistent sessions survive reload and memory mode removes old credentials
   await reloaded.setToken('temporary','memory');
   expect(stores.secure.size).toBe(0);expect(stores.legacy.size).toBe(0);
 });
+test('conditional logout cannot clear a replacement token queued before it',async()=>{
+ const {authStorage}=await import('../services/authStorage');
+ await authStorage.setToken('account-a');
+ const replace=authStorage.setToken('account-b');
+ const clear=authStorage.clearTokenIfCurrent('account-a');
+ await replace;expect(await clear).toBe(false);
+ expect(await authStorage.getToken()).toBe('account-b');
+ expect(await authStorage.clearTokenIfCurrent('account-b')).toBe(true);
+ expect(await authStorage.getToken()).toBeNull();
+});

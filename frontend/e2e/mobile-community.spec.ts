@@ -22,7 +22,7 @@ test('community formal 59 source geometry includes controls featured and scroll 
  expect((await page.getByTestId('community-source-title').boundingBox())!.y).toBeCloseTo(105,2);
  expect((await first.boundingBox())!.width).toBeCloseTo(145.5,1);
  expect((await first.boundingBox())!.height).toBeCloseTo(345.5,1);
- for(const id of ['top','search','bell']) await expect(page.getByTestId(`community-control-${id}`)).toBeDisabled();
+ for(const id of ['top','search','bell']) await expect(page.getByTestId(`community-control-${id}`)).toBeEnabled();
  expect((await page.getByTestId('community-indicator').boundingBox())!.y).toBeCloseTo(776,2);
  expect((await page.getByTestId('community-featured-unavailable').boundingBox())!.y).toBeCloseTo(549.5,2);
 });
@@ -70,7 +70,7 @@ test('320/360/375/390/430 widths keep source shell inside the viewport and 44pt 
  await installMobileSourceFixtures(page);
  for(const width of [320,360,375,390,430]){
   await page.setViewportSize({width,height:812});await page.goto('/community');
-  for(const target of [page.getByRole('button',{name:'返回首页'}),page.getByRole('button',{name:'分享暂未开放'}),page.getByTestId('community-source-card-primary')]){
+  for(const target of [page.getByRole('button',{name:'返回首页'}),page.getByRole('button',{name:'分享广场公开入口'}),page.getByTestId('community-source-card-primary')]){
    const box=await target.boundingBox();expect(box).not.toBeNull();expect(box!.width).toBeGreaterThanOrEqual(44);expect(box!.height).toBeGreaterThanOrEqual(44);expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+Math.min(box!.width,width)).toBeLessThanOrEqual(width+1);
   }
   await expect(page.getByTestId('mobile-community')).toHaveCSS('transform','none');

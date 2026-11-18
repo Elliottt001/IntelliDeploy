@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { createApiClient } from '@intellideploy/api-client';
+import { createApiClient, type components } from '@intellideploy/api-client';
 import { authStorage, type SessionMode } from './authStorage';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:9000';
@@ -14,8 +14,7 @@ api.interceptors.request.use(async config => {
 });
 api.interceptors.response.use(response => response, async error => {
   const rejectedHeader = String(error.config?.headers?.Authorization ?? '');
-  const current = await authStorage.getToken();
-  if (error.response?.status === 401 && rejectedHeader === `Bearer ${current}`) await authAPI.clearToken();
+  if (error.response?.status === 401 && rejectedHeader.startsWith('Bearer ')) await authAPI.clearTokenIfCurrent(rejectedHeader.slice(7));
   return Promise.reject(error);
 });
 
@@ -25,10 +24,11 @@ export const authAPI = {
   exchange: (account: string, password: string) => phase1Api.exchangeAuth(account,password),
   requestPasswordRecovery: (account: string) => phase1Api.requestPasswordRecovery(account),
   confirmPasswordRecovery: (account: string, code: string, password: string) => phase1Api.confirmPasswordRecovery(account,code,password),
-  getMe: () => api.get<{ id: number; username: string }>('/auth/me'),
+  getMe: () => api.get<components['schemas']['UserResponse']>('/auth/me'),
   getToken: authStorage.getToken,
   setToken: async (token: string, mode: SessionMode = 'persistent') => { await authStorage.setToken(token, mode); notify(token); },
   clearToken: async () => { await authStorage.clearToken(); notify(null); },
+  clearTokenIfCurrent: async(expected:string|null)=>{const cleared=await authStorage.clearTokenIfCurrent(expected);if(cleared)notify(null);return cleared;},
   subscribe: (listener: AuthListener) => { authListeners.add(listener); return () => { authListeners.delete(listener); }; },
 };
 
@@ -42,8 +42,7 @@ const mobileFetch: typeof fetch = async (input, init) => {
   try {
     const response = await fetch(input, { ...init, signal: controller.signal });
     const rejectedHeader = new Headers(init?.headers).get('Authorization');
-    const current = await authStorage.getToken();
-    if (response.status === 401 && rejectedHeader === `Bearer ${current}`) await authAPI.clearToken();
+    if (response.status === 401 && rejectedHeader?.startsWith('Bearer ')) await authAPI.clearTokenIfCurrent(rejectedHeader.slice(7));
     return response;
   } finally {
     clearTimeout(deadline);

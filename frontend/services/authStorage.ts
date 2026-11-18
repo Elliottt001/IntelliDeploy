@@ -13,8 +13,7 @@ function serialize<T>(operation: () => Promise<T>): Promise<T> {
   return result;
 }
 
-export const authStorage = {
-  getToken: () => serialize(async () => {
+async function readToken(){
     if (memoryMode) return memoryToken;
     if (Platform.OS === 'web') return AsyncStorage.getItem(KEY);
     const current = await SecureStore.getItemAsync(KEY);
@@ -25,7 +24,16 @@ export const authStorage = {
       await AsyncStorage.removeItem(KEY);
     }
     return legacy;
-  }),
+}
+async function clearStoredToken(){
+    memoryToken = null; memoryMode = false;
+    const cleanup = [AsyncStorage.removeItem(KEY)];
+    if (Platform.OS !== 'web') cleanup.push(SecureStore.deleteItemAsync(KEY));
+    await Promise.all(cleanup);
+}
+
+export const authStorage = {
+  getToken: () => serialize(readToken),
   setToken: (token: string, mode: SessionMode = 'persistent') => serialize(async () => {
     if (mode === 'memory') {
       await AsyncStorage.removeItem(KEY);
@@ -40,10 +48,9 @@ export const authStorage = {
     }
     memoryToken = null; memoryMode = false;
   }),
-  clearToken: () => serialize(async () => {
-    memoryToken = null; memoryMode = false;
-    const cleanup = [AsyncStorage.removeItem(KEY)];
-    if (Platform.OS !== 'web') cleanup.push(SecureStore.deleteItemAsync(KEY));
-    await Promise.all(cleanup);
+  clearToken: () => serialize(clearStoredToken),
+  clearTokenIfCurrent: (expected:string|null) => serialize(async()=>{
+    if(await readToken()!==expected)return false;
+    await clearStoredToken();return true;
   }),
 };

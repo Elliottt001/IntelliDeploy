@@ -35,6 +35,7 @@ test('invalid code or password bytes cannot be submitted and changing account cl
 });
 test('successful reset preserves password whitespace, clears secrets and returns to login',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('token','old-session'));
+ await page.route('**/auth/me',r=>r.fulfill({json:{id:1,username:'owner',email:'owner@example.com',is_active:true,created_at:'2026-11-18T00:00:00Z'}}));
  await page.route('**/auth/password-recovery/request',r=>r.fulfill({status:202,json:accepted}));
  await page.route('**/auth/password-recovery/confirm',r=>{
   expect(r.request().postDataJSON()).toEqual({account:'owner@example.com',code:'12345678',new_password:' valid-password '});
@@ -46,6 +47,15 @@ test('successful reset preserves password whitespace, clears secrets and returns
  await expect(page.getByTestId('recovery-password')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('token'))).toBeNull();
  await page.getByRole('button',{name:'返回登录',exact:true}).click();await expect(page).toHaveURL(/\/login$/);
+});
+test('resetting a different mailbox does not log out the currently authenticated owner',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('token','other-session'));
+ await page.route('**/auth/me',r=>r.fulfill({json:{id:2,username:'other',email:'other@example.com',is_active:true,created_at:'2026-11-18T00:00:00Z'}}));
+ await page.route('**/auth/password-recovery/request',r=>r.fulfill({status:202,json:accepted}));
+ await page.route('**/auth/password-recovery/confirm',r=>r.fulfill({status:204}));
+ await begin(page);await page.getByTestId('recovery-code').fill('12345678');await page.getByTestId('recovery-password').fill('replacement-password');
+ await page.getByTestId('recovery-confirm').click();await expect(page.getByText('密码已重置，请使用新密码登录')).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('token'))).toBe('other-session');
 });
 test('leaving a pending reset prevents it from clearing a later session',async({page})=>{
  await page.route('**/auth/password-recovery/request',r=>r.fulfill({status:202,json:accepted}));
