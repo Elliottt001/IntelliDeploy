@@ -4,9 +4,17 @@ import { join } from 'node:path';
 
 import { describe, expect, test } from 'vitest';
 
-import { patchIOS27SceneLifecycle } from '../scripts/ios-scene-lifecycle-patch.mjs';
+import { patchIOS27SceneLifecycle,patchSceneDelegate } from '../scripts/ios-scene-lifecycle-patch.mjs';
 
 describe('iOS scene lifecycle', () => {
+  test('cold links initialize Expo Linking before the React router reads its initial URL',()=>{
+    const patched=patchSceneDelegate('class SceneDelegate: UIResponder, UIWindowSceneDelegate {}\nclass ReactNativeDelegate: ExpoReactNativeFactoryDelegate {}');
+    const scene=patched.slice(patched.indexOf('func scene('),patched.indexOf('func scene(_ scene: UIScene, openURLContexts'));
+    expect(scene).toContain('forward(context, to: appDelegate)');
+    expect(scene).toContain('forward(activity, to: appDelegate)');
+    expect(scene.indexOf('forward(context, to: appDelegate)')).toBeLessThan(scene.indexOf('factory.startReactNative'));
+    expect(patchSceneDelegate(patched)).toBe(patched);
+  });
   test('patches a generated Expo shell idempotently for the iOS 27 scene lifecycle', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'intellideploy-scene-'));
     const infoPlistPath = join(directory, 'Info.plist');

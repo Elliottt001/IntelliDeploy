@@ -11,6 +11,7 @@ describe('native acceptance credentials',()=>{
   expect(result.env.MAESTRO_PASSWORD).toBe(credentials.password);
   expect(result.env.MAESTRO_APP_ID).toBe(credentials.appId);
   expect(redact('failed '+credentials.password+' '+credentials.username,credentials)).toBe('failed [REDACTED] [REDACTED]');
+  expect(redact("    t=1 Type 'private-pass...' into SecureTextField",credentials)).toBe('    t=1 Type [REDACTED]');
  });
  test.each(['','--help','a\n'])('rejects invalid device %j',device=>expect(()=>buildInvocation({device,flow:'/tmp/a.yaml',output:'/tmp/out',credentials})).toThrow());
  test('rejects invalid flows and missing credentials',()=>{

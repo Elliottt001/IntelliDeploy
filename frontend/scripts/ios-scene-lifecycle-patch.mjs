@@ -53,6 +53,14 @@ const sceneDelegate = `class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     if let activity = connectionOptions.userActivities.first {
       launchOptions[.userActivityDictionary] = ["UIApplicationLaunchOptionsUserActivityKey": activity]
     }
+    // Expo Router reads Expo Linking's registry on iOS, including bridgeless builds.
+    // Populate it before JS initializes; launchOptions alone only serves RN Linking.
+    if let context = connectionOptions.urlContexts.first {
+      forward(context, to: appDelegate)
+    }
+    if let activity = connectionOptions.userActivities.first {
+      forward(activity, to: appDelegate)
+    }
     factory.startReactNative(withModuleName: "main", in: window, launchOptions: launchOptions.isEmpty ? nil : launchOptions)
   }
 

@@ -5,6 +5,7 @@ import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 export function redact(text,credentials){
+ text=text.split('\n').map(line=>/\bType ['"`]/.test(line)?line.replace(/\bType .*/,'Type [REDACTED]'):line).join('\n');
  for(const value of Object.values(credentials).filter(value=>typeof value==='string'&&value.length)) text=text.split(value).join('[REDACTED]');
  return text;
 }
