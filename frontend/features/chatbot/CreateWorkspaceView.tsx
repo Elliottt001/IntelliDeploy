@@ -27,7 +27,7 @@ import {
 } from "../../components/mobile/ChatComposer";
 import { mobileColors } from "../../theme/tokens";
 import { mobileFontFamilies } from "../../theme/typography";
-import { getJobVisualState, type JobVisualState } from "./jobVisualState";
+import { getJobVisualState, getSubmittingVisualState } from "./jobVisualState";
 import {
   composerViewportLayout,
   resolveKeyboardViewport,
@@ -304,11 +304,7 @@ export function CreateWorkspaceView({
 }: CreateWorkspaceViewProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const initialState = getJobVisualState(null);
-  const pendingState: JobVisualState = {
-    ...initialState,
-    kind: "thinking",
-    title: "Mibo 正在思考中",
-  };
+  const pendingState = getSubmittingVisualState();
   return (
     <View style={{ flexGrow: 1 }}>
       <MiboStage

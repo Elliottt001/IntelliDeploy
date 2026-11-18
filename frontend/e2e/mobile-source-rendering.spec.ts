@@ -1,3 +1,4 @@
+import {formalJobStates} from '../features/chatbot/jobSourceFrames';
 import {makeVisualApp,visualRankingPublications} from './mobileVisualFixtures';
 import {expect,test} from '@playwright/test';
 import {catXml} from '../screens/login/generated/loginSvgAssets';
@@ -323,11 +324,7 @@ test('Mibo composer keeps source text paint and microphone origin inside the pre
 test('Mibo renders all eleven formal source frames from actual UI and Job states',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('token','fixture-token'));await page.route('**/auth/me',r=>r.fulfill({json:{id:1,username:'owner',email:'fixture@test'}}));await page.route('**/api/quota/**',r=>r.fulfill({json:{available_units:10,failed_usage_rule:'按实际使用结算'}}));
  await page.route('**/api/apps',()=>new Promise(()=>{}));await page.goto('/chatbot');await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame','845:3479');await page.getByTestId('create-prompt').fill('真实需求');await page.getByTestId('create-app').click();await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame','846:3544');
- const states=[
-  [48,'QUEUED','clarifying','849:3608'],[49,'RUNNING','clarifying','849:3705'],[50,'RUNNING','retrieving','849:3794'],
-  [51,'RUNNING','implementing','849:3883'],[52,'RUNNING','building','849:3972'],[53,'RUNNING','validating','852:4061'],
-  [54,'RUNNING','deploying','852:4150'],[55,'RUNNING','building','852:4242'],[58,'SUCCEEDED','verifying_live','852:4391'],
- ] as const;
+ const states=formalJobStates;
  for(const [number,status,phase,frame] of states){const app=makeVisualApp(number,status,phase);await page.unroute('**/api/apps/app');await page.unroute('**/api/jobs/job');await page.route('**/api/apps/app',r=>r.fulfill({json:app}));await page.route('**/api/jobs/job',r=>r.fulfill({json:app.latest_job}));await page.goto('/app-detail/app');await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame',frame);}
 });
 

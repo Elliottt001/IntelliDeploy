@@ -19,7 +19,7 @@ test('Expo community copy survives login and navigates to its independent job',a
  await expect(page.getByText('访问者使用自己的额度，使用前登录。')).toBeVisible();
  await page.getByTestId('copy-publication').click();
  await expect(page).toHaveURL(/\/app-detail\/copied/);
- await expect(page.getByTestId('job-status')).toHaveText('任务已提交');
+ await expect(page.getByTestId('job-status')).toHaveText('任务已提交，等待处理');
  await expect.poll(()=>jobReads.some(url=>url.endsWith('/api/jobs/copy-job'))).toBe(true);
  expect(copyJob.app_id).not.toBe(publication.app_id);expect(copyJob.id).not.toBe(publication.instance_id);
 });

@@ -191,7 +191,7 @@ async function enterState(page: Page, family: string, number: number) {
         await page.getByTestId('create-prompt').fill(visualPrompt);
         await page.getByTestId('create-app').click();
         await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame', '846:3544');
-        await expect(page.getByRole('heading').filter({ hasText: 'Mibo 正在思考中' })).toBeVisible();
+        await expect(page.getByRole('heading').filter({ hasText: '正在提交需求' })).toBeVisible();
         await expect(page.getByTestId('create-prompt')).not.toBeEditable();
         await expect(page.getByTestId('create-app')).toBeDisabled();
       }

@@ -4,6 +4,8 @@ type Job = components["schemas"]["JobSnapshot"];
 
 export type JobVisualKind =
   | "greeting"
+  | "submitting"
+  | "queued"
   | "thinking"
   | "clarifying"
   | "retrieving"
@@ -50,8 +52,8 @@ const statusStates: Record<
   Omit<JobVisualState, "detailItems">
 > = {
   QUEUED: {
-    kind: "thinking",
-    title: "任务已提交",
+    kind: "queued",
+    title: "任务已提交，等待处理",
     percentage: null,
     canCompose: false,
     canCancel: true,
@@ -98,6 +100,10 @@ const statusStates: Record<
     canResume: false,
   },
 };
+
+export function getSubmittingVisualState():JobVisualState {
+ return {kind:'submitting',title:'正在提交需求',percentage:null,detailItems:[],canCompose:false,canCancel:false,canResume:false};
+}
 
 export function getJobVisualState(job: Job | null): JobVisualState {
   if (!job) {

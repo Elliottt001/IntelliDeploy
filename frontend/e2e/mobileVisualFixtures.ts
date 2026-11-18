@@ -1,3 +1,4 @@
+import {formalJobStates} from '../features/chatbot/jobSourceFrames';
 import type {components} from '@intellideploy/api-client';
 
 type Schema = components['schemas'];
@@ -14,11 +15,7 @@ export const visualPublicPosts: Schema['CommunityPostResponse'][] = [
 export const visualProductApps: Schema['AppSummary'][] = ['笔记工具', '待办清单', '日程助手', '资料归档', '费用记录'].map((name, index) => ({
  id: `product-${index + 1}`, name, updated_at: visualStamp, active_job_id: null, instance_status: null, source_version_id: null,
 }));
-export const visualJobStates = [
- [48, 'QUEUED', 'clarifying'], [49, 'RUNNING', 'clarifying'], [50, 'RUNNING', 'retrieving'],
- [51, 'RUNNING', 'implementing'], [52, 'RUNNING', 'building'], [53, 'RUNNING', 'validating'],
- [54, 'RUNNING', 'deploying'], [55, 'RUNNING', 'building'], [58, 'SUCCEEDED', 'verifying_live'],
-] as const satisfies readonly (readonly [number, Schema['JobStatus'], string])[];
+export const visualJobStates = formalJobStates;
 
 export const visualPublication = (id: string): Schema['PublicationResponse'] => ({
  id, app_id: `app-${id}`, instance_id: `instance-${id}`, version_id: 'fixture-v1',

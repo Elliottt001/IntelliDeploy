@@ -1,3 +1,4 @@
+import {jobSourceFrame} from '../../features/chatbot/jobSourceFrames';
 import {SourceRouteNode} from './sourceRouteShared';
 import {
   Animated,
@@ -179,27 +180,7 @@ export function getMiboStageLayout(
   viewportWidth: number,
   sourceFrameHint?: keyof typeof miboRenderEvidence.frames,
 ) {
-  const stateFrames = {
-    greeting: "845:3479",
-    thinking: "849:3608",
-    clarifying: "849:3705",
-    retrieving: "849:3794",
-    implementing: "849:3883",
-    building: hasDetails ? "852:4242" : "849:3972",
-    validating: "852:4061",
-    deploying: "852:4150",
-    verifying_live: "852:4150",
-    succeeded: "852:4391",
-    waiting_user: "849:3608",
-    paused_quota: "849:3608",
-    failed: "849:3608",
-    cancelled: "849:3608",
-    working: "849:3608",
-  } as const satisfies Record<
-    typeof state.kind,
-    keyof typeof miboRenderEvidence.frames
-  >;
-  const sourceFrame = sourceFrameHint ?? stateFrames[state.kind],
+  const sourceFrame = sourceFrameHint ?? jobSourceFrame(state.kind,hasDetails),
     frame = miboRenderEvidence.frames[sourceFrame];
   const imageNodes = frame.imageNodeIds.map(
     (id) => miboRenderEvidence.images[id],

@@ -42,7 +42,8 @@ import {
   getMiboStageLayout,
   miboStageFigmaEvidence,
 } from "../components/mobile/MiboStage";
-import { getJobVisualState } from "../features/chatbot/jobVisualState";
+import { getJobVisualState, getSubmittingVisualState } from "../features/chatbot/jobVisualState";
+import { jobSourceFrame, formalJobStates } from "../features/chatbot/jobSourceFrames";
 import { miboRenderEvidence } from "../design/miboRenderEvidence";
 
 type Job = components["schemas"]["JobSnapshot"];
@@ -116,9 +117,20 @@ function findByTestId(tree: ReactNode, testID: string) {
 
 beforeEach(() => vi.clearAllMocks());
 
+test('submission cannot claim a cancellable server task and queued snapshots stay queued', () => {
+ expect(getSubmittingVisualState()).toMatchObject({kind:'submitting',canCompose:false,canCancel:false,canResume:false});
+ expect(getJobVisualState(job('QUEUED'))).toMatchObject({kind:'queued',canCompose:false,canCancel:true});
+ expect(jobSourceFrame('submitting',false)).toBe('846:3544');
+ expect(jobSourceFrame('queued',false)).toBe('849:3608');
+ expect(jobSourceFrame('building',true)).toBe('852:4242');
+ expect(jobSourceFrame('building',false)).toBe('849:3972');
+ expect(jobSourceFrame('verifying_live',false)).toBe('852:4150');
+ expect(formalJobStates.find(row=>row[0]===48)).toEqual([48,'QUEUED','clarifying','849:3608']);
+});
+
 test.each([
   [null, "greeting", "告诉 Mibo 你想做什么", true, false, false],
-  [job("QUEUED"), "thinking", "任务已提交", false, true, false],
+  [job("QUEUED"), "queued", "任务已提交，等待处理", false, true, false],
   [
     job("RUNNING", "clarifying"),
     "clarifying",
