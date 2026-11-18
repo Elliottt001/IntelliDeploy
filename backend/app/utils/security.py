@@ -16,7 +16,10 @@ bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        return pwd_context.verify(plain_password, hashed_password)
+    except (ValueError, TypeError):
+        return False
 
 
 def get_password_hash(password: str) -> str:
@@ -52,6 +55,6 @@ def get_current_user(
         raise credentials_exception
 
     user = db.query(User).filter(User.username == username).first()
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or payload.get('ver', 0) != user.auth_version:
         raise credentials_exception
     return user

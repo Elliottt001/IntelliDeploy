@@ -5,6 +5,13 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    UNIFIED_AUTH_ENABLED: bool = True
+    RECOVERY_SMTP_HOST: str = ''
+    RECOVERY_SMTP_PORT: int = 465
+    RECOVERY_SMTP_SENDER: str = ''
+    RECOVERY_SMTP_TLS: Literal['ssl','starttls'] = 'ssl'
+    RECOVERY_SMTP_USERNAME: str = ''
+    RECOVERY_SMTP_PASSWORD: str = ''
     ENVIRONMENT: Literal['development','test','production'] = 'development'
     LOG_DIRECTORY: str = ''
     DEPLOYMENT_SECRET_FILES: dict[str,str] = {}
