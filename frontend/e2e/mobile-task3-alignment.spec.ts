@@ -23,7 +23,7 @@ test('Task3 Mibo greeting keeps the same source-relative anchor at compact width
  const raw=sourceNode('845:3521');for(const width of widths){await page.setViewportSize({width,height:812});await page.goto('/chatbot');const greeting=page.getByTestId('mibo-source-greeting');await expect(greeting).toBeVisible();const canvas=await rect(page.getByTestId('mibo-art-viewport'));expect((await rect(greeting)).y-canvas.y).toBeCloseTo((raw.transform.m12-137)*Math.min(1,width/375),1);}
 });
 test('Task3 submitting uses original Alibaba Medium and later Job titles keep PingFang',async({page})=>{
- expect(sourceNode('846:3586').fontName.style).toBe('65 Medium');await page.route('**/api/apps',r=>r.request().method()==='POST'?new Promise<void>(()=>{}):r.fallback());await page.goto('/chatbot');await page.getByTestId('create-prompt').fill('创建测试');await page.getByTestId('create-app').click();const title=page.getByRole('heading').filter({hasText:'Mibo'});await expect(title).toBeVisible();await expect(title).toHaveCSS('font-family','AlibabaPuHuiTiMedium');await page.goto('/app-detail/app');await expect(page.getByTestId('job-status')).toHaveCSS('font-family','"PingFang SC"');
+  expect(sourceNode('846:3586').fontName.style).toBe('65 Medium');await page.route('**/api/apps',r=>r.request().method()==='POST'?new Promise<void>(()=>{}):r.fallback());await page.goto('/chatbot');await page.getByTestId('create-prompt').fill('创建测试');await page.getByTestId('create-app').click();const title=page.getByRole('heading',{name:'正在提交需求',exact:true});await expect(title).toBeVisible();await expect(title).toHaveCSS('font-family','AlibabaPuHuiTiMedium');await page.goto('/app-detail/app');await expect(page.getByTestId('job-status')).toHaveCSS('font-family','"PingFang SC"');
 });
 test('Task3 products footer uses source Light in closed and open frames',async({page})=>{
  for(const id of ['361:137','380:198'])expect(sourceNode(id).fontName.style).toBe('Light');await page.goto('/app-gallery');const footer=page.getByText('世界在你掌心…',{exact:true});await expect(footer).toHaveCSS('font-weight','300');await page.getByTestId('product-folder-created').click();await expect(footer).toHaveCSS('font-weight','300');
@@ -36,7 +36,7 @@ test('Task3 ranking preserves complete accessible copy and navigation with enlar
  const link=page.getByTestId('store-ranking-open'),label=page.getByTestId('store-ranking-label'),hint=page.getByText('按最近更新时间排序',{exact:true});
  await expect(label).toHaveText(sourceNode('270:26631').textData.characters);await expect(hint).toBeVisible();
  for(const text of [label,hint]){await text.evaluate(node=>{(node as HTMLElement).style.fontSize='28px';});await expect(text).toHaveCSS('font-size','28px');}
- await expect(link).toHaveAccessibleName('热门榜单，按最近更新时间排序');await expectTouchTarget(link);
+  await expect(link).toHaveAccessibleName('公开应用近期更新');await expectTouchTarget(link);
  await link.click();await expect(page).toHaveURL(/\/store\/ranking$/);
 });
 test('Task3 investigate multiline large-font composer contains editable text and 44pt send',async({page})=>{

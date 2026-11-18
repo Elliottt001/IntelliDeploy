@@ -374,7 +374,7 @@ export function MobileHome() {
             {({pressed})=><HomeAvatar pressed={pressed} hovered={avatarHovered} presentationRef={avatarPresentation}/>}
           </Pressable></View>
           <View style={styles.heroCopy}><SourceRouteNode sourceNodeId="270:26287" style={StyleSheet.absoluteFill}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={`完整用户名：${username}`} testID="home-greeting-scroll" style={{width:146,height:49,marginLeft:2,flexShrink:0}}><Text style={styles.greeting}>Hi！{username}✨</Text></ScrollView>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={`完整用户名：${username}`} testID="home-greeting-scroll" style={{width:146,height:49,marginLeft:2,flexShrink:0,flexGrow:0}}><Text style={styles.greeting}>Hi！{username}✨</Text></ScrollView>
             <View style={{position:"absolute",top:source.question.transform.m12,left:source.question.transform.m02}}><FigmaText testID="home-question" evidence={source.question}/></View>
             </SourceRouteNode><SourceRouteNode sourceNodeId="270:26290" style={[styles.miboLink,{left:Math.min(76.2495,viewport.width-insets.right-layout.gutter-(layout.gutter+12+82)-147.501)}]}><Pressable
               accessibilityRole="button"

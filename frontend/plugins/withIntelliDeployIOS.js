@@ -1,6 +1,15 @@
-const {withInfoPlist,withAppDelegate,withPodfileProperties,withPodfile}=require('@expo/config-plugins');
+const {withInfoPlist,withAppDelegate,withPodfileProperties,withPodfile,withXcodeProject}=require('@expo/config-plugins');
 const {patchSceneDelegate}=require('../scripts/ios-scene-lifecycle-patch.mjs');
 module.exports=function withIntelliDeployIOS(config){
+ config=withXcodeProject(config,value=>{
+  const configurations=value.modResults.pbxXCBuildConfigurationSection();
+  for(const item of Object.values(configurations)){
+   if(!item?.buildSettings)continue;
+   const current=Number.parseFloat(String(item.buildSettings.IPHONEOS_DEPLOYMENT_TARGET??'0').replace(/["']/g,''));
+   if(!Number.isFinite(current)||current<16)item.buildSettings.IPHONEOS_DEPLOYMENT_TARGET='16.0';
+  }
+  return value;
+ });
  config=withPodfileProperties(config,value=>{
   value.modResults['ios.buildReactNativeFromSource']='true';
   value.modResults['ios.deploymentTarget']='16.0';return value;
@@ -11,6 +20,18 @@ module.exports=function withIntelliDeployIOS(config){
   return value;
  });
  config=withPodfile(config,value=>{
+  const minimumMarker='# IntelliDeploy release iOS minimum';
+  if(!value.modResults.contents.includes(minimumMarker))value.modResults.contents=value.modResults.contents.replace('    react_native_post_install(',`    ${minimumMarker}
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |configuration|
+        current = configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || Gem::Version.new(current) < Gem::Version.new('16.0')
+          configuration.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+        end
+      end
+    end
+    # End IntelliDeploy release iOS minimum
+    react_native_post_install(`);
   const marker='# IntelliDeploy Fabric screenshot lookup';
   if(!value.modResults.contents.includes(marker))value.modResults.contents=value.modResults.contents.replace('post_install do |installer|', `post_install do |installer|
     ${marker}

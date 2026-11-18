@@ -82,7 +82,7 @@ test('expired login returns to the same app after logging in again', async ({ pa
   let expired = true;
   await page.route('**/api/apps/app', route => expired ? route.fulfill({ status: 401, json: { error: { code: 'UNAUTHORIZED', message: '请先登录', retryable: false } } }) : route.fulfill({ json: app }));
   await page.route('**/api/jobs/job', route => route.fulfill({ json: app.latest_job }));
-  await page.route('**/auth/login', async route => { expired = false; await route.fulfill({ json: { access_token: 'new-token', token_type: 'bearer' } }); });
+  await page.route('**/auth/exchange', async route => { expired = false; await route.fulfill({ json: { access_token: 'new-token', token_type: 'bearer',created:false } }); });
   await page.goto('/app-detail/app');
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByTestId('login-account').fill('owner');

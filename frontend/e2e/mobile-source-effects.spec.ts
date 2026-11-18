@@ -4,8 +4,8 @@ import { effectSupport } from '../design/sourceEffectSupport';
 import { sourceNode } from '../tests/figmaSource';
 
 test('GlassCard runtime consumes source padding and supported background blur', async ({ page }) => {
-  await page.goto('/register');
-  const card = page.getByText('在这里，实现你的奇思妙想').locator('xpath=ancestor::*[contains(@style, "border-radius")][1]');
+  await page.goto('/privacy');
+  const card = page.getByText('IntelliDeploy 隐私说明 · 2026-11-18').locator('xpath=ancestor::*[contains(@style, "border-radius")][1]');
 
   await expect(card).toBeVisible();
   const style = await card.evaluate((element) => {
@@ -25,10 +25,10 @@ test('GlassCard runtime consumes source padding and supported background blur', 
   expect(style).toMatchObject({
     backdropFilter: 'blur(16px)',
     overflow: 'hidden',
-    paddingBottom: '24px',
-    paddingLeft: '24px',
-    paddingRight: '24px',
-    paddingTop: '24px',
+    paddingBottom: '20px',
+    paddingLeft: '20px',
+    paddingRight: '20px',
+    paddingTop: '20px',
   });
   expect(style.shadowColor).toContain('rgba(31, 38, 135');
 });

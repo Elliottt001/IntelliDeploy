@@ -68,15 +68,15 @@ test('login static controls preserve source coordinates independently of touch t
   // Formal Kiwi 119:76691, 76693, 76696, 76718 and 76728: visual
   // rectangles retain their source positions while controls remain >=44pt.
   for (const [id, x, y, width, height] of [
-    ['login-privacy-artwork', 48.5, 491, 11, 11],
-    ['login-remember-artwork', 279.5, 490.5, 11, 11],
-    ['login-google-artwork', 97, 649, 40, 40],
-    ['login-github-artwork', 167, 649, 40, 40],
-    ['login-apple-artwork', 237, 649, 40, 40],
-    ['login-footer', 0, 730, 375, 113],
+    ['login-privacy-artwork', 48.5, 515, 11, 11],
+    ['login-remember-artwork', 279.5, 514.5, 11, 11],
+    ['login-google-artwork', 97, 673, 40, 40],
+    ['login-github-artwork', 167, 673, 40, 40],
+    ['login-apple-artwork', 237, 673, 40, 40],
+    ['login-footer', 0, 754, 375, 113],
   ] as const) {
     const artwork = id === 'login-footer'
-      ? page.getByText('还没有账号？', { exact: true }).locator('../..')
+      ? page.getByText('首次使用自动创建账号', { exact: true }).locator('../..')
       : id.includes('privacy') || id.includes('remember')
         ? page.getByTestId(id.replace('-artwork', '')).locator(':scope > div').first()
         : page.getByTestId(id.replace('-artwork', '')).locator('img').locator('../../..');

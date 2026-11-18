@@ -566,7 +566,8 @@ test("Mibo SMART animates only matching raw character and status properties", as
     }
     return r.fulfill({ json: app.latest_job });
   });
-  await page.clock.install();
+  await page.clock.install({time:new Date(0)});
+  await page.clock.pauseAt(new Date(10000));
   await page.goto("/app-detail/app");
   await page.getByTestId("chatbot-settings").click();
   await page.getByTestId("delivery-management-toggle").click();
