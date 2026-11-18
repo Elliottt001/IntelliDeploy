@@ -10,6 +10,7 @@ const nodeRequire = createRequire(path.resolve('tests/mobileFonts.test.ts'));
 const previousTtfLoader = nodeRequire.extensions['.ttf'];
 
 vi.mock('expo-font', () => ({ useFonts: useFontsMock }));
+vi.mock('expo-linking',()=>({useLinkingURL:()=>null}));
 vi.mock('expo-router', () => {
   const Stack = Object.assign(() => null, { Screen: () => null });
   return {
@@ -22,6 +23,7 @@ vi.mock('react', async () => ({
   ...await vi.importActual<typeof import('react')>('react'),
   useEffect: () => undefined,
   useState: <T,>(initial: T) => [initial, vi.fn()],
+  useRef: <T,>(initial:T)=>({current:initial}),
 }));
 vi.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator',

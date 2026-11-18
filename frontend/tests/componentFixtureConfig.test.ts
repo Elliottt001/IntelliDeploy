@@ -7,9 +7,9 @@ afterEach(() => {
   delete process.env.INTELLIDEPLOY_COMPONENT_FIXTURE;
 });
 
-test('default Expo config remains identical to app.json', () => {
+test('default Expo config retains product settings and the tracked native support plugin', () => {
   delete process.env.INTELLIDEPLOY_COMPONENT_FIXTURE;
-  expect(appConfig()).toEqual(appJson.expo);
+  expect(appConfig()).toEqual({...appJson.expo,plugins:[...appJson.expo.plugins,'./plugins/withIntelliDeployIOS']});
 });
 
 test('component fixture root is enabled only by explicit env', () => {
@@ -27,5 +27,5 @@ test('production mobile config excludes the dedicated fixture motion suite',asyn
  expect(ignored.some(pattern=>pattern instanceof RegExp&&pattern.test(file))).toBe(true);
  expect(fixture.testMatch).toBe(file);
  expect((fixture.webServer as {env?:Record<string,string>}).env?.INTELLIDEPLOY_COMPONENT_FIXTURE).toBe('1');
- delete process.env.INTELLIDEPLOY_COMPONENT_FIXTURE;expect(appConfig()).toEqual(appJson.expo);
+ delete process.env.INTELLIDEPLOY_COMPONENT_FIXTURE;expect(appConfig()).toEqual({...appJson.expo,plugins:[...appJson.expo.plugins,'./plugins/withIntelliDeployIOS']});
 });

@@ -5,7 +5,7 @@ import {it,expect,vi} from 'vitest';
 const state=vi.hoisted(()=>({frames:[] as FrameRequestCallback[],captures:[] as string[],disposed:0}));
 async function flushScheduledFrames(start=40){for(let index=0;index<20;index++){const frame=state.frames.shift();if(!frame)break;await act(async()=>{frame(start+index*40);for(let tick=0;tick<20;tick++)await Promise.resolve();});}}
 vi.mock('react-native',()=>({
- View:forwardRef<any,any>((props,ref)=>{React.useEffect(()=>props.onLayout?.({nativeEvent:{layout:{width:375,height:812}}}),[]);return <div ref={ref} data-root="capture">{props.children}</div>;}),
+ View:forwardRef<any,any>((props,ref)=>{React.useEffect(()=>props.onLayout?.({nativeEvent:{layout:{width:375,height:812}}}),[]);return <div ref={node=>{if(node)(node as any).measureInWindow=(done:Function)=>done(0,0,375,812);if(typeof ref==='function')ref(node);else if(ref)ref.current=node;}} data-root="capture">{props.children}</div>;}),
  AppState:{currentState:'active',addEventListener:()=>({remove(){}})},PixelRatio:{get:()=>2},StyleSheet:{absoluteFill:{}},useWindowDimensions:()=>({width:375,height:812}),
 }));
 vi.mock('@shopify/react-native-skia',()=>({makeImageFromView:async(ref:any)=>{state.captures.push(ref.current.innerHTML);return {width:()=>750,height:()=>1624,dispose(){state.disposed++;}};}}));
