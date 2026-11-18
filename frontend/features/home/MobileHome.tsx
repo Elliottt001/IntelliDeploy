@@ -2,7 +2,7 @@ import {useCommunityPosts} from '../community/useCommunityPosts';
 import {getHomeMiboMotion} from './homeMotionPolicy';
 import {SourceRouteNode} from '../../components/mobile/sourceRouteShared';
 import {useSourceTreeMotion} from '../../components/mobile/useSourceTreeMotion';
-import {sourceControlStates} from '../../design/sourceControlMotionEvidence';
+import {sourceControlStates,sourceRouteNodes} from '../../design/sourceControlMotionEvidence';
 import {FigmaTree} from '../../components/mobile/FigmaTree';
 import {HomeFooterBackdrop,HomeControlBackdrop} from './HomeMotionBackdrop';
 import { useSourceRouteTransition } from '../../components/mobile/SourceRouteTransition';
@@ -497,7 +497,8 @@ const styles = StyleSheet.create({
   },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   avatarPressed: { borderColor: "#7C62FF", borderWidth: 3 },
-  heroCopy: { position: "absolute", left: 82, top: 0, width:148 },
+  heroCopy: {
+    height: sourceRouteNodes["270:26287"].size.y, position: "absolute", left: 82, top: 0, width:148 },
   greeting: {
     fontFamily: mobileFontFamilies.pingFang,
     fontSize: 20,
