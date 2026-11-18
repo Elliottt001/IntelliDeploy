@@ -104,6 +104,8 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
   const { coordinator } = useBackdropCaptureContext();
   const viewport = useWindowDimensions();
   const firstCapture = useRef(live.captureRevision);
+  const rafRequested = useRef(0);
+  useEffect(() => coordinator.subscribe(event => { if(event.type === 'raf-requested') rafRequested.current += 1; }), [coordinator]);
   const latest = useRef({ captureRevision: live.captureRevision, compositions: compositions.current });
   latest.current = { captureRevision: live.captureRevision, compositions: compositions.current };
   const [report, setReport] = useState('waiting');
@@ -120,7 +122,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
       viewport: { width: viewport.width, height: viewport.height },
       captures: live.captureRevision - firstCapture.current,
       compositions: compositions.current,
-      rafCallbacks: live.captureRevision - firstCapture.current,
+      rafCallbacks: rafRequested.current,
     };
     setReport(JSON.stringify(payload));
     console.log('NATIVE_RENDER_BASELINE', JSON.stringify(payload));
@@ -136,6 +138,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
       if (cancelled) return;
       settleTimer = setTimeout(() => {
         const startedCaptures = latest.current.captureRevision;
+        const startedRAF = rafRequested.current;
         const startedCompositions = latest.current.compositions;
         profileTimer = setTimeout(() => {
           const captures = latest.current.captureRevision - startedCaptures;
@@ -144,7 +147,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
             idleSeconds: 10,
             captures,
             compositions: latest.current.compositions - startedCompositions,
-            rafCallbacks: captures,
+            rafCallbacks: rafRequested.current - startedRAF,
           };
           console.log('NATIVE_RENDER_PROFILE', JSON.stringify(payload));
         }, 10_000);
@@ -173,7 +176,8 @@ function ActiveCadenceProfiler({ enabled }: { enabled: boolean }) {
       release();
       unsubscribe();
       const durationMs = timestamps.at(-1)! - timestamps[0];
-      const payload = { fps: ((timestamps.length - 1) * 1000) / durationMs, samples: timestamps.length, durationMs };
+      const capturesPerSecond = ((timestamps.length - 1) * 1000) / durationMs;
+      const payload = { fps: capturesPerSecond, capturesPerSecond, metric: 'capture-throughput-only', samples: timestamps.length, durationMs };
       console.log('NATIVE_RENDER_ACTIVE_PROFILE', JSON.stringify(payload));
     });
     release = coordinator.acquireContinuous('baseline-glass-root', 'motion');

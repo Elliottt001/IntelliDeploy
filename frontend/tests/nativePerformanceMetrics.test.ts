@@ -1,0 +1,20 @@
+import {expect,test} from 'vitest';
+import {summarizeDisplayedFrames,summarizeCaptureEvents} from '../scripts/native-performance-metrics.mjs';
+const identity={device:'synthetic-device',build:'synthetic-build',refreshHz:60,source:'android-frame-timeline',tool:'synthetic-unit-test',traceHash:'a'.repeat(64)};
+const frames=()=>Array.from({length:721},(_,i)=>({presentedAtMs:i*1000/60}));
+test('a full synthetic 60Hz trace passes arithmetic only',()=>expect(summarizeDisplayedFrames(frames(),identity)).toMatchObject({status:'PASS',fps:60,samples:721}));
+test('capture cadence cannot become display FPS',()=>expect(summarizeDisplayedFrames(frames(),{...identity,source:'capture-callback'})).toMatchObject({status:'NOT_RUN',fps:null}));
+test('missing events remain not run',()=>expect(summarizeDisplayedFrames([],identity).status).toBe('NOT_RUN'));
+test('a displayed hitch fails unchanged limits',()=>{
+ const events=frames().map((event,i)=>({presentedAtMs:event.presentedAtMs+(i>=360?120:0)}));
+ expect(summarizeDisplayedFrames(events,identity)).toMatchObject({status:'FAIL'});
+ expect(summarizeDisplayedFrames(events,identity).maxIntervalMs).toBeGreaterThanOrEqual(100);
+});
+test('short traces cannot claim acceptance',()=>expect(summarizeDisplayedFrames(frames().slice(0,100),identity).status).toBe('NOT_RUN'));
+test.each([NaN,Infinity,-1])('invalid timestamp %s rejects calculation',value=>expect(()=>summarizeDisplayedFrames([{presentedAtMs:0},{presentedAtMs:value}],identity)).toThrow());
+test('unordered or duplicate events reject calculation',()=>expect(()=>summarizeDisplayedFrames([{presentedAtMs:10},{presentedAtMs:10}],identity)).toThrow());
+test('missing provenance cannot claim display PASS',()=>expect(summarizeDisplayedFrames(frames(),{source:'android-frame-timeline'}).status).toBe('NOT_RUN'));
+test('capture counts distinguish RAF and lifetime metrics',()=>{
+ expect(summarizeCaptureEvents([{type:'raf-requested',liveResources:0}])).toMatchObject({rafRequested:1,captures:0,published:0});
+ expect(summarizeCaptureEvents([{type:'capture-started'},{type:'capture-discarded',durationMs:20,liveResources:2},{type:'capture-published',durationMs:10,liveResources:1}])).toMatchObject({captures:1,discarded:1,published:1,p95DurationMs:20,liveResources:1,peakLiveResources:2});
+});

@@ -16,7 +16,8 @@ import { patchIOS27SceneLifecycle } from './ios-scene-lifecycle-patch.mjs';
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const frontendDirectory = resolve(scriptDirectory, '..');
 const repositoryDirectory = resolve(frontendDirectory, '..');
-const udid = '5B9D3B60-8D3A-4A29-810A-445B00CBF19F';
+const udid = argument('--udid', process.env.MOBILE_IOS_DEVICE);
+if (!udid) throw Error('Explicit --udid is required');
 const bundleId = 'cn.elliotttzhang.intellideploy';
 const defaultSource = '/Users/bytedance/Downloads/IntelliDeploy-design-2026-11-10-2221';
 
@@ -27,7 +28,7 @@ function argument(name, fallback) {
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
-    cwd: repositoryDirectory,
+    cwd: options.cwd ?? repositoryDirectory,
     encoding: 'utf8',
     stdio: options.capture ? 'pipe' : 'inherit',
     env: options.env ?? process.env,
@@ -158,13 +159,17 @@ async function main() {
 
   run('xcrun', ['simctl', 'boot', udid], { allowFailure: true });
   run('xcrun', ['simctl', 'bootstatus', udid, '-b']);
-  const derivedData = join(frontendDirectory, '.native-baseline-derived');
+  const derivedData = resolve(argument('--derived-data', 'frontend/.mobile-remaining-fixture-derived'));
+const deviceList = JSON.parse(run('xcrun', ['simctl', 'list', 'devices', '-j'], {capture:true}).stdout);
+const deviceEntry = Object.entries(deviceList.devices).flatMap(([runtime,devices]) => devices.map(device=>({...device,runtime}))).find(device=>device.udid===udid);
+if (!deviceEntry?.isAvailable) throw Error('Selected simulator is unavailable');
   const buildEnvironment = {
     ...process.env,
     INTELLIDEPLOY_COMPONENT_FIXTURE: '1',
     INTELLIDEPLOY_BUILD_PROFILE: 'internal',
     EXPO_PUBLIC_API_BASE_URL: 'http://127.0.0.1:9199',
   };
+  run('node', [resolve(frontendDirectory, '../node_modules/expo/bin/cli'), 'prebuild', '--platform', 'ios', '--no-install'], {env:buildEnvironment, cwd:frontendDirectory});
   await patchIOS27SceneLifecycle({
     infoPlistPath: join(frontendDirectory, 'ios/IntelliDeploy/Info.plist'),
     appDelegatePath: join(frontendDirectory, 'ios/IntelliDeploy/AppDelegate.swift'),
@@ -175,7 +180,7 @@ async function main() {
     '-configuration', 'Release',
     '-sdk', 'iphonesimulator',
     '-destination', `id=${udid}`,
-    '-derivedDataPath', 'frontend/.native-baseline-derived',
+    '-derivedDataPath', derivedData,
     'build',
   ], { env: buildEnvironment });
   const appPath = join(derivedData, 'Build/Products/Release-iphonesimulator/IntelliDeploy.app');
@@ -193,8 +198,8 @@ async function main() {
     gitCommit: commit,
     simulator: {
       udid,
-      runtime: 'iOS 27.0',
-      model: 'iPhone 18 Pro',
+      runtime: deviceEntry.runtime,
+      model: deviceEntry.name,
       viewport: first.viewport,
       dpr: first.dpr,
     },
@@ -212,6 +217,7 @@ async function main() {
     activeCadence,
     androidNative: { status: 'NOT_RUN', device: null },
   });
+  await writeFile(join(outputDirectory, 'capture-profile.json'), JSON.stringify({schema:1,dataMode:'internal-optical-fixture', capturesPerSecond:activeCadence.capturesPerSecond,metrics},null,2)+'\n');
   await writeFile(join(outputDirectory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(JSON.stringify({ outputDirectory, frames: frames.length, metrics: manifest.metrics }, null, 2));
 }
