@@ -4,6 +4,7 @@ from sqlalchemy import engine_from_config, pool
 from app.config import settings
 from app.database import Base
 from app.models.user import User
+from app.auth import models as auth_models
 from app.apps import models as apps_models
 from app.jobs import models as jobs_models
 from app.runtime import models as runtime_models
@@ -19,7 +20,7 @@ TABLES |= {'admin_audits', 'platform_controls'}
 TABLES |= {'cleanup_actions'}
 TABLES |= {'app_login_codes', 'instance_credentials', 'instance_data_spaces', 'file_records'}
 TABLES |= {'publications', 'publication_favorites', 'publication_recent_uses', 'sponsor_reservations', 'instance_operations', 'resource_observations', 'resource_meter_windows', 'maintenance_leases'}
-TABLES |= {'community_posts'}
+TABLES |= {'community_posts', 'password_recovery_challenges'}
 
 
 def include_object(obj, name, type_, reflected, compare_to):
