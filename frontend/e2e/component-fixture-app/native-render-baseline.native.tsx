@@ -113,7 +113,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
   const reported = useRef(false);
 
   useEffect(() => {
-    if (!rgbaSha256 || reported.current) return;
+    if (!rgbaSha256 || live.status !== 'live' || reported.current) return;
     reported.current = true;
     const payload = {
       scenario,
@@ -128,7 +128,7 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
     setReport(JSON.stringify(payload));
     console.log('NATIVE_RENDER_BASELINE', JSON.stringify(payload));
     onReady(payload);
-  }, [compositions, live.captureRevision, onReady, progress, rgbaSha256, scenario, viewport.height, viewport.width]);
+  }, [compositions, live.captureRevision, live.status, onReady, progress, rgbaSha256, scenario, viewport.height, viewport.width]);
 
   useEffect(() => {
     if (!rgbaSha256) return undefined;
@@ -167,9 +167,9 @@ function Reporter({ scenario, progress, rgbaSha256, compositions, onReady }: {
 }
 
 function ActiveCadenceProfiler({ enabled }: { enabled: boolean }) {
-  const { coordinator } = useBackdropCaptureContext();
+  const { coordinator, appState } = useBackdropCaptureContext();
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || appState !== 'active') return undefined;
     const timestamps: number[] = [];
     let release = () => {};
     const unsubscribe = coordinator.subscribe(event => {
@@ -188,7 +188,7 @@ function ActiveCadenceProfiler({ enabled }: { enabled: boolean }) {
       release();
       unsubscribe();
     };
-  }, [coordinator, enabled]);
+  }, [appState, coordinator, enabled]);
   return null;
 }
 

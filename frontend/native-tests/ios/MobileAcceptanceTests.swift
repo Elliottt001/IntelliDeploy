@@ -10,6 +10,13 @@ final class MobileAcceptanceTests: XCTestCase {
         XCTAssertTrue(found, "Missing native element: " + id)
     }
     func tap(_ id: String) { wait(id); element(id).tap() }
+    func replaceText(_ id: String, with value: String) {
+        let field = element(id); field.tap()
+        if let current = field.value as? String, current != field.placeholderValue, !current.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        field.typeText(value)
+    }
     func secret(_ key: String) throws -> String {
         guard let value = ProcessInfo.processInfo.environment[key], !value.isEmpty else { throw NSError(domain: "Private test environment missing", code: 1) }
         return value
@@ -20,17 +27,17 @@ final class MobileAcceptanceTests: XCTestCase {
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for label in ["打开", "Open"] where system.buttons[label].exists { system.buttons[label].tap() }
     }
-    func login(persistent: Bool = true, destination: String = "home-bottom-nav") throws {
+    func login(persistent: Bool = true, destination: String = "home-bottom-nav", accountKey: String = "MAESTRO_USERNAME", passwordKey: String = "MAESTRO_PASSWORD") throws {
         if !element("login-account").exists {
             open("settings")
             if app.buttons["退出登录"].waitForExistence(timeout: 10) { app.buttons["退出登录"].tap() }
             else if app.buttons["登录"].exists { app.buttons["登录"].tap() }
         }
         wait("login-account")
-        let username = try secret("MAESTRO_USERNAME"), password = try secret("MAESTRO_PASSWORD")
-        element("login-account").tap(); element("login-account").typeText(username)
+        let username = try secret(accountKey), password = try secret(passwordKey)
+        replaceText("login-account", with: username)
         XCTAssertTrue(element("login-account").value as? String == username, "Account input must complete")
-        element("login-password").tap(); element("login-password").typeText(password)
+        replaceText("login-password", with: password)
         for key in ["return", "Return", "done", "Done", "完成", "换行"] where app.keyboards.buttons[key].exists {
             app.keyboards.buttons[key].tap(); break
         }
@@ -69,6 +76,37 @@ final class MobileAcceptanceTests: XCTestCase {
         open("chatbot"); wait("create-prompt")
         for _ in 0..<8 where !element("last-app").isHittable { app.scrollViews.firstMatch.swipeUp() }
         tap("last-app"); wait("job-status")
+    }
+    func testAccountIsolationAndMemoryRestart() throws {
+        app.terminate(); app.launch(); open("")
+        try login(accountKey: "MAESTRO_OTHER_USERNAME", passwordKey: "MAESTRO_OTHER_PASSWORD")
+        open("app-gallery")
+        wait("product-folder-created")
+        let emptyFolder = element("product-folder-created")
+        XCTAssertEqual(emptyFolder.label, "我创建的文件夹")
+        tap("products-actions-open"); tap("products-app-list-toggle")
+        XCTAssertTrue(app.staticTexts["这个文件夹还没有应用"].waitForExistence(timeout: 30)); screenshot("account-b-empty-library")
+        open("app-detail/" + (try secret("MAESTRO_APP_ID"))); wait("workspace-error")
+        XCTAssertFalse(element("job-status").exists); screenshot("account-b-isolated")
+        try login(persistent: false, accountKey: "MAESTRO_OTHER_USERNAME", passwordKey: "MAESTRO_OTHER_PASSWORD")
+        app.terminate(); app.launch(); open(""); wait("login-account")
+        try login(); screenshot("account-a-restored")
+    }
+    func testInternalStorageSeed() throws {
+        app.terminate(); app.launch(); open("storage-migration")
+        tap("migration-account"); element("migration-account").typeText(try secret("MAESTRO_USERNAME"))
+        tap("migration-password"); element("migration-password").typeText(try secret("MAESTRO_PASSWORD"))
+        for key in ["return", "Return", "done", "Done", "完成"] where app.keyboards.buttons[key].exists { app.keyboards.buttons[key].tap(); break }
+        tap("migration-seed")
+        XCTAssertTrue(app.staticTexts["旧凭证已写入，安全存储为空"].waitForExistence(timeout: 30)); screenshot("legacy-storage-seeded")
+    }
+    func testProductStorageBootstrap() throws {
+        app.terminate(); app.launch(); open(""); wait("home-bottom-nav")
+        screenshot("legacy-token-product-bootstrap")
+    }
+    func testInternalStorageInspect() throws {
+        app.terminate(); app.launch(); open("storage-migration"); tap("migration-inspect")
+        XCTAssertTrue(app.staticTexts["已迁移：安全凭证存在，旧记录已清理"].waitForExistence(timeout: 30)); screenshot("legacy-storage-migrated")
     }
     func testTwentyMinuteStability() throws {
         app.terminate(); app.launch(); open(""); try login()

@@ -14,11 +14,12 @@ import {
 import { patchIOS27SceneLifecycle } from './ios-scene-lifecycle-patch.mjs';
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
-const frontendDirectory = resolve(scriptDirectory, '..');
+const frontendDirectory = resolve(argument('--frontend-root', resolve(scriptDirectory, '..')));
 const repositoryDirectory = resolve(frontendDirectory, '..');
 const udid = argument('--udid', process.env.MOBILE_IOS_DEVICE);
 if (!udid) throw Error('Explicit --udid is required');
-const bundleId = 'cn.elliotttzhang.intellideploy';
+const bundleId = argument('--bundle-id', 'cn.elliotttzhang.intellideploy');
+const fixtureScheme = argument('--scheme', 'intellideploy');
 const defaultSource = '/Users/bytedance/Downloads/IntelliDeploy-design-2026-11-10-2221';
 
 function argument(name, fallback) {
@@ -107,6 +108,7 @@ async function captureBatch(outputDirectory) {
   stream.stderr.on('data', chunk => { log.value += String(chunk); });
   try {
     run('xcrun', ['simctl', 'launch', udid, bundleId]);
+    if (!process.argv.includes('--baseline-entry')) run('xcrun', ['simctl', 'openurl', udid, `${fixtureScheme}://native-render-baseline`]);
     const frames = [];
     let profile = null;
     let activeCadence = null;
@@ -130,7 +132,7 @@ async function captureBatch(outputDirectory) {
           dpr: visual.dpr,
         });
         if (!profile && scenario === 'glass-nested' && progress === 0) {
-          activeCadence = await waitForPayload(log, 'NATIVE_RENDER_ACTIVE_PROFILE', 15_000);
+          activeCadence = await waitForPayload(log, 'NATIVE_RENDER_ACTIVE_PROFILE', 120_000);
           profile = await waitForPayload(log, 'NATIVE_RENDER_PROFILE', 20_000);
         }
         log.value = '';
@@ -138,6 +140,7 @@ async function captureBatch(outputDirectory) {
     }
     return { frames, profile, activeCadence };
   } finally {
+    await writeFile(join(outputDirectory, 'fixture-log.txt'), log.value);
     stream.kill('SIGTERM');
     run('xcrun', ['simctl', 'terminate', udid, bundleId], { allowFailure: true });
   }
@@ -179,8 +182,10 @@ if (!deviceEntry?.isAvailable) throw Error('Selected simulator is unavailable');
     '-scheme', 'IntelliDeploy',
     '-configuration', 'Release',
     '-sdk', 'iphonesimulator',
-    '-destination', `id=${udid}`,
+    '-destination', `platform=iOS Simulator,id=${udid},arch=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`,
     '-derivedDataPath', derivedData,
+    'ONLY_ACTIVE_ARCH=YES',
+    `ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`,
     'build',
   ], { env: buildEnvironment });
   const appPath = join(derivedData, 'Build/Products/Release-iphonesimulator/IntelliDeploy.app');

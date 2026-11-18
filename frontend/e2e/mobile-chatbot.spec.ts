@@ -644,7 +644,8 @@ test("Mibo SMART replacement continues from the rendered character without a fra
     }
     return r.fulfill({ json: app.latest_job });
   });
-  await page.clock.install();
+  await page.clock.install({time:new Date(0)});
+  await page.clock.pauseAt(new Date(10000));
   await page.goto("/app-detail/app");
   await page.getByTestId("chatbot-settings").click();
   await page.getByTestId("delivery-management-toggle").click();
@@ -851,8 +852,11 @@ test("Mibo replaces an in-flight transition, pauses in background, and resumes w
     }
     return r.fulfill({ json: app.latest_job });
   });
-  await page.clock.install();
+  await page.clock.install({time:new Date(0)});
+  await page.clock.pauseAt(new Date(10000));
   await page.goto("/app-detail/app");
+  await expect(page.getByTestId("mibo-stage")).toHaveAttribute("data-source-frame", "852:4061");
+  await expect.poll(() => reads).toBe(1);
   await page.clock.runFor(2999);
   await page.clock.runFor(1);
   const current = page.getByTestId("mibo-composition-current");
@@ -945,7 +949,8 @@ test("Mibo replaces an in-flight transition, pauses in background, and resumes w
   const sourceBound=sourceCubicTravelBound(motion.easingFunction,motion.durationMs,page.viewportSize()!.height,interval);
   expect(Math.abs(continuity.after-continuity.before)).toBeLessThanOrEqual(sourceBound+.5);
   expect(continuity.after).toBeLessThanOrEqual(continuity.before+.5);
-  await page.clock.runFor(800);
+  // Animated.timing starts on its first RAF; include that frame after the source duration.
+  await page.clock.runFor(motion.durationMs + 1000 / 60);
   await expect(current.getByTestId("job-status")).toHaveText("应用已交付");
   await expect(page.getByTestId("mibo-composition-previous")).toHaveCount(0);
   await expect(page.getByTestId("latest-assistant-reply")).toHaveCount(1);

@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {summarizeDisplayedFrames,summarizeCaptureEvents} from '../scripts/native-performance-metrics.mjs';
+import {summarizeDisplayedFrames,summarizeCaptureEvents,parseSurfaceFlingerLatency} from '../scripts/native-performance-metrics.mjs';
 const identity={device:'synthetic-device',build:'synthetic-build',refreshHz:60,source:'android-frame-timeline',tool:'synthetic-unit-test',traceHash:'a'.repeat(64)};
 const frames=()=>Array.from({length:721},(_,i)=>({presentedAtMs:i*1000/60}));
 test('a full synthetic 60Hz trace passes arithmetic only',()=>expect(summarizeDisplayedFrames(frames(),identity)).toMatchObject({status:'PASS',fps:60,samples:721}));
@@ -17,4 +17,11 @@ test('missing provenance cannot claim display PASS',()=>expect(summarizeDisplaye
 test('capture counts distinguish RAF and lifetime metrics',()=>{
  expect(summarizeCaptureEvents([{type:'raf-requested',liveResources:0}])).toMatchObject({rafRequested:1,captures:0,published:0});
  expect(summarizeCaptureEvents([{type:'capture-started'},{type:'capture-discarded',durationMs:20,liveResources:2},{type:'capture-published',durationMs:10,liveResources:1}])).toMatchObject({captures:1,discarded:1,published:1,p95DurationMs:20,liveResources:1,peakLiveResources:2});
+});
+test('SurfaceFlinger uses actual presentation fences and rejects invalid rows',()=>{
+ const parsed=parseSurfaceFlingerLatency('16666666\n0 0 0\n1 9223372036854775807 1\n1000000 2000000 1500000\n3000000 4000000 3500000\n');
+ expect(parsed.refreshHz).toBeCloseTo(60,3);expect(parsed.events).toEqual([{presentedAtMs:2},{presentedAtMs:4}]);
+ expect(()=>parseSurfaceFlingerLatency('16666666\n1 nope 3')).toThrow();
+ expect(parseSurfaceFlingerLatency('16666666\n').events).toEqual([]);
+ expect(summarizeDisplayedFrames(frames(),{...identity,source:'android-surfaceflinger-presented'}).status).toBe('PASS');
 });

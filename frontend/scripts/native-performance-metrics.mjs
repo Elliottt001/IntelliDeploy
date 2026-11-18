@@ -1,4 +1,4 @@
-const sources=new Set(['android-frame-timeline','ios-core-animation-presented','ios-metal-presented']);
+const sources=new Set(['android-frame-timeline','android-surfaceflinger-presented','ios-core-animation-presented','ios-metal-presented']);
 const rank=(values,p)=>values.length?[...values].sort((a,b)=>a-b)[Math.ceil(p*values.length)-1]:null;
 export function summarizeDisplayedFrames(events,identity={}){
  const missing=reason=>({status:'NOT_RUN',fps:null,p95IntervalMs:null,maxIntervalMs:null,samples:events.length,reason,identity});
@@ -15,11 +15,27 @@ export function summarizeDisplayedFrames(events,identity={}){
  return {status:fps>=55&&p95IntervalMs<=33.4&&maxIntervalMs<100?'PASS':'FAIL',fps,p95IntervalMs,maxIntervalMs,samples:times.length,durationMs,identity};
 }
 export function summarizeCaptureEvents(events){
- const types=new Set(['raf-requested','capture-started','capture-published','capture-discarded','capture-failed','lease-acquired','lease-released']);
+ const types=new Set(['raf-requested','capture-started','capture-published','capture-discarded','capture-failed','capture-released','lease-acquired','lease-released']);
  if(events.some(event=>!types.has(event.type)||(event.durationMs!==undefined&&(!Number.isFinite(event.durationMs)||event.durationMs<0))||(event.liveResources!==undefined&&(!Number.isInteger(event.liveResources)||event.liveResources<0)))) throw Error('Invalid capture event');
  const count=type=>events.filter(event=>event.type===type).length;
  const durations=events.filter(event=>event.durationMs!==undefined).map(event=>event.durationMs);
  const resources=events.filter(event=>event.liveResources!==undefined).map(event=>event.liveResources);
  return {rafRequested:count('raf-requested'),captures:count('capture-started'),published:count('capture-published'),discarded:count('capture-discarded'),failed:count('capture-failed'),
  p50DurationMs:rank(durations,0.5),p95DurationMs:rank(durations,0.95),liveResources:resources.at(-1)??null,peakLiveResources:resources.length?Math.max(...resources):null};
+}
+export function parseSurfaceFlingerLatency(text){
+ const lines=text.trim().split(/\r?\n/),period=Number(lines.shift());
+ if(!Number.isFinite(period)||period<=0)throw Error('Invalid display refresh period');
+ const events=[];
+ for(const line of lines){
+  if(!line.trim())continue;
+  const fields=line.trim().split(/\s+/);
+  if(fields.length!==3||fields.some(value=>!/^\d{1,19}$/.test(value)))throw Error('Invalid presentation fence row');
+  // AOSP FrameTracker: desiredPresentTime, actualPresentTime, frameReadyTime.
+  const actual=BigInt(fields[1]);
+  if(actual===0n||actual===9223372036854775807n||BigInt(fields[2])===0n)continue;
+  if(actual>9223372036854775807n)throw Error('Invalid presentation fence timestamp');
+  events.push({presentedAtMs:Number(actual)/1e6});
+ }
+ return {refreshHz:1e9/period,events};
 }

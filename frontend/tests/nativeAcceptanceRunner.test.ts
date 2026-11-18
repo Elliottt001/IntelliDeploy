@@ -3,6 +3,7 @@ import {buildInvocation,redact,runAcceptance} from '../scripts/run-native-accept
 import {mkdtemp,writeFile,readFile,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
 describe('native acceptance credentials',()=>{
  const credentials={username:'private-account',password:'private-password',appId:'app-one',jobId:'job-one'};
  test('credentials are only passed in the child environment',()=>{
@@ -30,4 +31,17 @@ test('a failed child creates a failed result and redacts its output',async()=>{
  expect(await readFile(join(output,'runner.log'),'utf8')).toBe('[REDACTED]');
  expect(await readFile(join(output,'details.xml'),'utf8')).toBe('[REDACTED]');
  expect(JSON.parse(await readFile(join(output,'runner-result.json'),'utf8'))).toMatchObject({result:'FAIL',exitCode:7});
+});
+
+test('iOS runner refuses an unknown build configuration before starting Xcode', async () => {
+ const root=await mkdtemp(join(tmpdir(),'ios-runner-'));
+ await writeFile(join(root,'credentials.json'),JSON.stringify({username:'private-user',password:'private-password'}),{mode:0o600});
+ const marker=join(root,'xcode-started');
+ await writeFile(join(root,'xcodebuild'),`#!/bin/sh\nprintf invoked > '${marker}'\n`,{mode:0o700});
+ const result=spawnSync(process.execPath,[join(import.meta.dirname,'../scripts/run-ios-acceptance.mjs'),
+  '--device','C472BFF1-AEBB-4463-942C-370C059A046F','--run-root',root,'--output',join(root,'output'),'--configuration','unknown'],
+  {env:{...process.env,PATH:root,MOBILE_RUN_ROOT:root},encoding:'utf8'});
+ expect(result.status).toBe(1);
+ await expect(readFile(marker)).rejects.toThrow();
+ expect(result.stdout+result.stderr).not.toContain('private-password');
 });

@@ -2,9 +2,18 @@ import { afterEach, expect, test } from 'vitest';
 
 import appConfig from '../app.config';
 import appJson from '../app.json';
+import { existsSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 afterEach(() => {
   delete process.env.INTELLIDEPLOY_COMPONENT_FIXTURE;
+});
+
+test('every platform-specific fixture route has the fallback required by Expo Router', () => {
+  const root = resolve(import.meta.dirname, '../e2e/component-fixture-app');
+  const missing = readdirSync(root).filter(name => /\.(native|ios|android|web)\.tsx$/.test(name))
+    .filter(name => !existsSync(resolve(root, name.replace(/\.(native|ios|android|web)\.tsx$/, '.tsx'))));
+  expect(missing).toEqual([]);
 });
 
 test('default Expo config retains product settings and the tracked native support plugin', () => {
