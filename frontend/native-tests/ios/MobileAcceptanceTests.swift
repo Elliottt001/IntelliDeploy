@@ -1,0 +1,100 @@
+import XCTest
+
+final class MobileAcceptanceTests: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "cn.elliotttzhang.intellideploy")
+    func element(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+    func wait(_ id: String, timeout: TimeInterval = 30) {
+        let target = id == "home-bottom-nav" ? "bottom-nav-store" : id
+        let found = element(target).waitForExistence(timeout: timeout)
+        if !found { screenshot("missing-" + id) }
+        XCTAssertTrue(found, "Missing native element: " + id)
+    }
+    func tap(_ id: String) { wait(id); element(id).tap() }
+    func secret(_ key: String) throws -> String {
+        guard let value = ProcessInfo.processInfo.environment[key], !value.isEmpty else { throw NSError(domain: "Private test environment missing", code: 1) }
+        return value
+    }
+    override func setUpWithError() throws { continueAfterFailure = false }
+    func open(_ path: String) {
+        app.open(URL(string: "intellideploy://" + path)!)
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["打开", "Open"] where system.buttons[label].exists { system.buttons[label].tap() }
+    }
+    func login(persistent: Bool = true, destination: String = "home-bottom-nav") throws {
+        if !element("login-account").exists {
+            open("settings")
+            if app.buttons["退出登录"].waitForExistence(timeout: 10) { app.buttons["退出登录"].tap() }
+            else if app.buttons["登录"].exists { app.buttons["登录"].tap() }
+        }
+        wait("login-account")
+        let username = try secret("MAESTRO_USERNAME"), password = try secret("MAESTRO_PASSWORD")
+        element("login-account").tap(); element("login-account").typeText(username)
+        XCTAssertTrue(element("login-account").value as? String == username, "Account input must complete")
+        element("login-password").tap(); element("login-password").typeText(password)
+        for key in ["return", "Return", "done", "Done", "完成", "换行"] where app.keyboards.buttons[key].exists {
+            app.keyboards.buttons[key].tap(); break
+        }
+        tap("login-privacy")
+        if persistent { tap("login-remember") }
+        XCTAssertTrue(element("login-submit").isEnabled, "Native consent and input validation must enable submit")
+        tap("login-submit"); wait(destination)
+        if persistent && destination == "home-bottom-nav" {
+            app.terminate(); app.launch(); open(""); wait(destination)
+        }
+    }
+    func screenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+    func testAuthAndNavigation() throws {
+        app.terminate(); app.launch()
+        open("")
+        try login()
+        tap("bottom-nav-store"); wait("store-search"); tap("store-category-open"); wait("store-filter-panel"); tap("store-category-open")
+        screenshot("store-native")
+        tap("bottom-nav-community"); wait("community-control-search"); tap("community-control-search"); wait("community-search-input")
+        element("community-search-input").tap(); element("community-search-input").typeText("controlled\n")
+        app.buttons["搜索公开帖子"].tap(); tap("community-control-top"); screenshot("community-native")
+        open("app-gallery"); wait("products-actions-open"); screenshot("products-native")
+        open("settings"); XCTAssertTrue(app.buttons["退出登录"].waitForExistence(timeout: 30))
+        app.buttons["隐私协议"].tap(); XCTAssertTrue(app.staticTexts["阅读与同意"].waitForExistence(timeout: 30)); screenshot("privacy-native")
+        app.buttons["返回"].tap(); XCTAssertTrue(app.staticTexts["账号与设置"].waitForExistence(timeout: 30))
+    }
+    func testMemorySessionAndProtectedRecovery() throws {
+        app.terminate(); app.launch(); try login(persistent: false)
+        app.terminate(); app.launch(); open(""); wait("login-account")
+        open("app-detail/" + (try secret("MAESTRO_APP_ID"))); wait("login-account")
+        try login(persistent: true, destination: "job-status")
+        XCTAssertTrue(app.staticTexts["任务已提交，等待处理"].exists); screenshot("protected-job-native")
+        app.terminate(); app.launch(); open(""); wait("home-bottom-nav")
+        open("chatbot"); wait("create-prompt")
+        for _ in 0..<8 where !element("last-app").isHittable { app.scrollViews.firstMatch.swipeUp() }
+        tap("last-app"); wait("job-status")
+    }
+    func testTwentyMinuteStability() throws {
+        app.terminate(); app.launch(); open(""); try login()
+        let started = Date(); var cycles = 0, backgrounds = 0; var restarted = false
+        while Date().timeIntervalSince(started) < 1200 {
+            let elapsed = Date().timeIntervalSince(started)
+            if backgrounds < 5 && elapsed >= Double((backgrounds + 1) * 190) {
+                XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 3); app.activate(); backgrounds += 1
+            }
+            if !restarted && elapsed >= 600 { app.terminate(); app.launch(); open(""); restarted = true }
+            tap("bottom-nav-store"); wait("store-search"); tap("store-category-open"); wait("store-filter-panel"); tap("store-category-open")
+            tap("bottom-nav-home"); wait("home-bottom-nav"); cycles += 1
+            print("NATIVE_STABILITY elapsed=\(Int(Date().timeIntervalSince(started))) cycles=\(cycles) backgrounds=\(backgrounds) restarted=\(restarted)")
+        }
+        XCTAssertEqual(backgrounds, 5); XCTAssertTrue(restarted); screenshot("stability-final")
+    }
+    func testLargeFontAuxiliaryKeyboardReachability() throws {
+        app.terminate(); app.launch(); open("settings")
+        XCTAssertTrue(app.buttons["隐私协议"].waitForExistence(timeout: 30)); app.buttons["隐私协议"].tap()
+        let scroll=element("support-scroll"),heading=app.staticTexts["阅读与同意"].firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 30))
+        for _ in 0..<8 where !scroll.frame.contains(heading.frame) { scroll.swipeUp() }
+        XCTAssertTrue(scroll.frame.contains(heading.frame)); screenshot("large-font-privacy")
+        open("password-recovery"); tap("recovery-account"); element("recovery-account").typeText("native-font-check")
+        for key in ["return", "Return", "done", "Done", "完成"] where app.keyboards.buttons[key].exists { app.keyboards.buttons[key].tap(); break }
+        for _ in 0..<8 where !element("recovery-request").isHittable { app.scrollViews.firstMatch.swipeUp() }
+        XCTAssertTrue(element("recovery-request").isHittable); screenshot("large-font-recovery")
+    }
+}

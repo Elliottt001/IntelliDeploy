@@ -1,0 +1,74 @@
+appId: cn.elliotttzhang.intellideploy
+name: Controlled native authentication
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: login-account|home-bottom-nav
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: home-bottom-nav
+    commands:
+      - openLink: intellideploy://settings
+      - assertVisible: 账号与设置
+      - runFlow:
+          when:
+            visible: 退出登录
+          commands:
+            - tapOn: 退出登录
+      - runFlow:
+          when:
+            visible: 登录
+          commands:
+            - tapOn: 登录
+      - assertVisible:
+          id: login-account
+- runFlow:
+    when:
+      visible:
+        id: login-account
+    commands:
+      - assertVisible:
+          id: login-submit-hint
+      - tapOn:
+          id: login-privacy-link
+      - assertVisible: 隐私协议
+      - tapOn: 返回
+      - assertVisible:
+          id: login-account
+      - tapOn:
+          id: login-account
+      - inputText: ${MAESTRO_USERNAME}
+      - scrollUntilVisible:
+          element:
+            id: login-password
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          id: login-password
+      - inputText: ${MAESTRO_PASSWORD}
+      - pressKey: Enter
+      - tapOn:
+          id: login-privacy
+      - tapOn:
+          id: login-remember
+      - scrollUntilVisible:
+          element:
+            id: login-submit
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          id: login-submit
+- assertVisible:
+    id: home-bottom-nav
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-bottom-nav
+    timeout: 30000

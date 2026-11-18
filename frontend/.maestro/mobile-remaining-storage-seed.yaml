@@ -1,0 +1,14 @@
+appId: cn.elliotttzhang.intellideploy
+name: Prepare actual legacy native storage using internal fixture
+---
+- openLink: intellideploy://storage-migration
+- tapOn:
+    id: migration-account
+- inputText: ${MAESTRO_USERNAME}
+- tapOn:
+    id: migration-password
+- inputText: ${MAESTRO_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: migration-seed
+- assertVisible: 旧凭证已写入，安全存储为空

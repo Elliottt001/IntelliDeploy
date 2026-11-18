@@ -1,0 +1,7 @@
+appId: cn.elliotttzhang.intellideploy
+name: Inspect migration after an ordinary native build performed auth bootstrap
+---
+- openLink: intellideploy://storage-migration
+- tapOn:
+    id: migration-inspect
+- assertVisible: 已迁移：安全凭证存在，旧记录已清理

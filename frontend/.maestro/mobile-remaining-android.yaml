@@ -1,0 +1,12 @@
+appId: cn.elliotttzhang.intellideploy
+name: Android controlled remaining issue acceptance
+---
+- runFlow: mobile-remaining-auth.yaml
+- runFlow: mobile-remaining-navigation.yaml
+- runFlow: mobile-remaining-session.yaml
+- back
+- assertVisible:
+    id: create-prompt
+- back
+- assertVisible:
+    id: home-bottom-nav

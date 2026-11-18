@@ -1,0 +1,35 @@
+appId: cn.elliotttzhang.intellideploy
+name: Native system font and auxiliary keyboard reachability
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-bottom-nav|login-account
+    timeout: 30000
+- openLink: intellideploy://settings
+- assertVisible: 账号与设置
+- tapOn: 隐私协议
+- scrollUntilVisible:
+    element:
+      text: 阅读与同意
+    direction: DOWN
+    timeout: 15000
+- assertVisible: 阅读与同意
+- openLink: intellideploy://password-recovery
+- tapOn:
+    id: recovery-account
+- inputText: native-font-check
+- pressKey: Enter
+- scrollUntilVisible:
+    element:
+      id: recovery-request
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: recovery-request
+- openLink: intellideploy://library/favorites
+- assertVisible: 我的收藏
+- openLink: intellideploy://notifications
+- assertVisible: 任务更新

@@ -1,0 +1,40 @@
+appId: cn.elliotttzhang.intellideploy
+name: Persistent session and protected deep link
+---
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: home-bottom-nav
+- openLink: intellideploy://settings
+- runFlow:
+    when:
+      visible: Open
+    commands:
+      - tapOn: Open
+- runFlow:
+    when:
+      visible: 打开
+    commands:
+      - tapOn: 打开
+- assertVisible: 账号与设置
+- assertVisible: 退出登录
+- openLink: intellideploy://app-detail/${MAESTRO_APP_ID}
+- assertVisible:
+    id: job-status
+- assertVisible: 任务已提交，等待处理
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    id: home-bottom-nav
+- openLink: intellideploy://chatbot
+- scrollUntilVisible:
+    element:
+      id: last-app
+    direction: DOWN
+    timeout: 15000
+- assertVisible: 继续上次的应用
+- tapOn: 继续上次的应用
+- assertVisible:
+    id: job-status

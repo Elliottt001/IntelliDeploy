@@ -1,0 +1,14 @@
+appId: cn.elliotttzhang.intellideploy
+name: Continuous source community drag display sample
+---
+- assertVisible:
+    id: community-source-drag-responder
+- swipe:
+    from:
+      id: community-source-drag-responder
+      point: "40%, 50%"
+    direction: LEFT
+    duration: 14000
+    waitToSettleTimeoutMs: 0
+- assertVisible:
+    id: community-source-drag-responder

@@ -1,0 +1,6 @@
+appId: cn.elliotttzhang.intellideploy
+name: iOS controlled remaining issue acceptance
+---
+- runFlow: mobile-remaining-auth.yaml
+- runFlow: mobile-remaining-navigation.yaml
+- runFlow: mobile-remaining-session.yaml

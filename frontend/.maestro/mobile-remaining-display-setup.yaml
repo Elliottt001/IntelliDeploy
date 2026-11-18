@@ -1,0 +1,15 @@
+appId: cn.elliotttzhang.intellideploy
+name: Fresh source display scene
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-bottom-nav|login-account
+    timeout: 30000
+- openLink: intellideploy://community
+- extendedWaitUntil:
+    visible:
+      id: community-control-search
+    timeout: 30000

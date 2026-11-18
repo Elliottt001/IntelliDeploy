@@ -1,0 +1,64 @@
+appId: cn.elliotttzhang.intellideploy
+name: Controlled navigation and auxiliary routes
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: home-bottom-nav
+    timeout: 30000
+- tapOn:
+    id: bottom-nav-store
+- extendedWaitUntil:
+    visible:
+      id: store-search
+    timeout: 45000
+- assertVisible:
+    id: mobile-store
+- tapOn:
+    id: store-category-open
+- assertVisible:
+    id: store-filter-panel
+- tapOn:
+    id: store-category-open
+- tapOn:
+    id: bottom-nav-community
+- assertVisible:
+    id: mobile-community
+- tapOn:
+    id: community-control-search
+- assertVisible:
+    id: community-search-input
+- tapOn:
+    id: community-search-input
+- inputText: controlled
+- hideKeyboard
+- tapOn: 搜索公开帖子
+- tapOn:
+    id: community-control-top
+- openLink: intellideploy://app-gallery
+- assertVisible:
+    id: mobile-products
+- tapOn:
+    text: 返回首页
+- assertVisible:
+    id: home-bottom-nav
+- tapOn:
+    id: home-settings
+- assertVisible: 额度与用量
+- openLink: intellideploy://settings
+- assertVisible: 账号与设置
+- assertVisible: 退出登录
+- tapOn: 隐私协议
+- assertVisible: 隐私协议
+- scrollUntilVisible:
+    element:
+      text: 阅读与同意
+    direction: DOWN
+    timeout: 15000
+- tapOn: 返回
+- assertVisible: 账号与设置
+- openLink: intellideploy://
+- assertVisible:
+    id: home-bottom-nav

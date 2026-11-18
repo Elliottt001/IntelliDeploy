@@ -1,0 +1,36 @@
+appId: cn.elliotttzhang.intellideploy
+name: Native stability navigation scrolling and input cycle
+---
+- assertVisible:
+    id: home-bottom-nav
+- tapOn:
+    id: bottom-nav-store
+- assertVisible:
+    id: store-search
+- tapOn:
+    id: store-search
+- inputText: stable
+- eraseText: 6
+- pressKey: Enter
+- tapOn:
+    id: store-category-open
+- assertVisible:
+    id: store-filter-panel
+- tapOn:
+    id: store-category-open
+- swipe:
+    from:
+      id: store-main-scroll
+    direction: UP
+    duration: 400
+- tapOn:
+    id: bottom-nav-home
+- assertVisible:
+    id: home-bottom-nav
+- tapOn:
+    id: bottom-nav-products
+- assertVisible:
+    id: products-actions-open
+- tapOn: 返回首页
+- assertVisible:
+    id: home-bottom-nav

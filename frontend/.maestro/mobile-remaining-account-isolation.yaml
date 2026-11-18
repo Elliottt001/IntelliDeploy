@@ -1,0 +1,45 @@
+appId: cn.elliotttzhang.intellideploy
+name: Real native account isolation and memory-session logout
+---
+- runFlow: mobile-remaining-auth.yaml
+- openLink: intellideploy://settings
+- tapOn: 退出登录
+- assertVisible:
+    id: login-account
+- tapOn:
+    id: login-account
+- inputText: ${MAESTRO_OTHER_USERNAME}
+- scrollUntilVisible:
+    element:
+      id: login-password
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: login-password
+- inputText: ${MAESTRO_OTHER_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: login-privacy
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: DOWN
+- tapOn:
+    id: login-submit
+- assertVisible:
+    id: home-bottom-nav
+- openLink: intellideploy://app-gallery
+- assertVisible: 0 个应用 · 点击展开
+- openLink: intellideploy://app-detail/${MAESTRO_APP_ID}
+- assertVisible:
+    id: workspace-error
+- assertNotVisible:
+    id: job-status
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: login-account
+    timeout: 30000
+- runFlow: mobile-remaining-auth.yaml
