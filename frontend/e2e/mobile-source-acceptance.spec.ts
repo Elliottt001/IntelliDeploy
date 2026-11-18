@@ -1,3 +1,4 @@
+import { readCapabilityEvidence } from '../scripts/capability-evidence.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -405,13 +406,10 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       await boundedAction(`${frameId} close-context`, () => context.close());
     }
   }
-  const capabilityPath = '../.superpowers/sdd/2026-11-13-mobile-frontend-source-alignment/capability-final-readonly.json';
-  const capabilityBytes = await readFile(capabilityPath);
-  const capability = JSON.parse(capabilityBytes.toString());
-  const readonlyCapability = { path: capabilityPath, sha256: createHash('sha256').update(capabilityBytes).digest('hex'), snapshot: capability,
-    status: 'readonly-api-snapshot', historical: true,
-    caveat: 'Historical capability snapshot, not a current API check. Current six-post verification is documented in live-post-display-report.md; fixture state collection does not certify live data.',
-    detailChecks: capability.getResults.filter((r: { status: number }) => r.status === 500).map((r: {path: string; status: number}) => ({ ...r, check: 'BACKEND_BLOCKED' })), runtimeRealJob: 'NOT_RUN' };
+  const capability=await readCapabilityEvidence(process.env.INTELLIDEPLOY_CAPABILITY_SNAPSHOT,sourceSha256);
+  const readonlyCapability={...capability,runtimeRealJob:'NOT_RUN',
+    caveat:capability.historical?'Historical read-only snapshot, not a current API check':'An optional read-only capability input; fixture state collection does not certify live data',
+    detailChecks:capability.snapshot?.getResults.filter((r:{status:number})=>r.status>=400).map((r:{path:string;status:number})=>({...r,check:r.status===500?'BACKEND_BLOCKED':'API_UNAVAILABLE'}))??[]};
   const supplemental = [];
   for (const path of ['community-component.json', 'product-safe-area.json']) {
     const artifact = await readFile(`${output}/${path}`).catch(() => null);
