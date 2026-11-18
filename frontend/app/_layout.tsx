@@ -3,9 +3,10 @@ import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mob
 import '../global.css';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {useLinkingURL} from 'expo-linking';
 import { ActivityIndicator, LogBox, Platform, View } from 'react-native';
-import { isPublicPath } from '../features/navigation/routePolicy';
+import { isPublicPath,nativeProtectedLinkPath } from '../features/navigation/routePolicy';
 import { authAPI } from '../services/api';
 import { mobileFontAssets } from '../theme/fonts';
 
@@ -18,6 +19,13 @@ export default function RootLayout() {
   const pathname = usePathname();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const nativeURL=useLinkingURL();
+  const pendingNativeLink=useRef(Platform.OS==='web'?null:nativeProtectedLinkPath(nativeURL));
+  const lastAuthRedirect=useRef<string|null>(null);
+  useEffect(()=>{
+    if(Platform.OS==='web')return;
+    pendingNativeLink.current=nativeProtectedLinkPath(nativeURL);lastAuthRedirect.current=null;
+  },[nativeURL]);
 
   useEffect(() => {
     let isMounted = true;
@@ -58,6 +66,13 @@ export default function RootLayout() {
     if (isCheckingAuth) {
       return;
     }
+    if(isAuthenticated){pendingNativeLink.current=null;lastAuthRedirect.current=null;return;}
+    // Stack.Protected may already have fallen back to login before pathname updates.
+    const pending=pendingNativeLink.current;
+    if(pending){
+      if(lastAuthRedirect.current!==pending){lastAuthRedirect.current=pending;router.replace({pathname:'/login',params:{next:pending}});}
+      return;
+    }
 
     const isPublicRoute = isPublicPath(pathname);
 
@@ -68,7 +83,7 @@ export default function RootLayout() {
     if (!isAuthenticated) {
       router.replace({ pathname: '/login', params: { next: pathname } });
     }
-  }, [isAuthenticated, isCheckingAuth, pathname, router]);
+  }, [isAuthenticated, isCheckingAuth, pathname, router,nativeURL]);
 
   const isPublicRoute = isPublicPath(pathname);
   const shouldShowAuthOverlay = isCheckingAuth && !isPublicRoute;

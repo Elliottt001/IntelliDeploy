@@ -21,6 +21,7 @@ export type CaptureMetricEvent = {
     | 'capture-published'
     | 'capture-discarded'
     | 'capture-failed'
+    | 'capture-released'
     | 'lease-acquired'
     | 'lease-released';
   id?: string;
@@ -387,6 +388,12 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
         if (frameHandle !== null) options.cancelFrame(frameHandle);
         frameHandle = null;
         for (const token of [...leases.keys()]) releaseLease(token);
+        for (const [id,node] of nodes) {
+          if(!node.current)continue;
+          const image=node.current;node.current=null;
+          node.registration.publish(null,node.revision);image.dispose();
+          emit({type:'capture-released',id,revision:node.revision,liveResources:liveResources()});
+        }
       } else {
         for (const id of nodes.keys()) markDirty(id, 'app-state', revision);
         requestNextFrame();

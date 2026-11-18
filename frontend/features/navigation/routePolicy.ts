@@ -27,3 +27,13 @@ export function sanitizeNextPath(value: unknown): SafeNextPath | '/' {
     ? (value as SafeNextPath)
     : '/';
 }
+
+export function nativeProtectedLinkPath(value:unknown):SafeNextPath|'/'|null{
+ if(typeof value!=='string')return null;
+ try{
+  const url=new URL(value);
+  if(url.protocol!=='intellideploy:'||url.username||url.password)return null;
+  const path=('/'+url.hostname+url.pathname).replace(/\/{2,}/g,'/');
+  return !isPublicPath(path)&&sanitizeNextPath(path)===path?path as SafeNextPath:null;
+ }catch{return null;}
+}

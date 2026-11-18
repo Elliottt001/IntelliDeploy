@@ -55,6 +55,12 @@ function createHarness() {
 }
 
 describe('backdrop capture coordinator', () => {
+  test('inactive retained pages release their image ownership before the next foreground capture',async()=>{
+    const {coordinator,scheduler}=createHarness();const image={id:'owned',dispose:vi.fn()},publish=vi.fn();
+    coordinator.register({id:'root',dependencies:[],capture:async()=>image,publish});coordinator.invalidate('root','content');await scheduler.runNext();await coordinator.whenIdle();
+    coordinator.setActive(false);expect(image.dispose).toHaveBeenCalledTimes(1);expect(publish).toHaveBeenLastCalledWith(null,expect.any(Number));expect(scheduler.pending()).toBe(0);
+    coordinator.dispose();expect(image.dispose).toHaveBeenCalledTimes(1);
+  });
   test('inactive retained pages cancel frames, discard pending captures and resume with fresh work',async()=>{
     const {coordinator,scheduler}=createHarness();
     const capture=deferred<TestImage|null>();const image={id:'late',dispose:vi.fn()},publish=vi.fn();

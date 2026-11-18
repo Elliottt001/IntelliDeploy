@@ -2,8 +2,9 @@
 import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {expect,test,vi} from 'vitest';
-const state=vi.hoisted(()=>({stackMounts:0,replace:vi.fn(),token:null as string|null,header:undefined as boolean|undefined}));
-vi.mock('expo-router',()=>{const Stack=({children}:React.PropsWithChildren)=><>{children}</>;Stack.Screen=({name,options}:{name:string;options?:{headerShown?:boolean}})=>{if(name==='index'){state.stackMounts++;state.header=options?.headerShown;}return null;};Stack.Protected=({guard,children}:{guard:boolean}&React.PropsWithChildren)=>guard?<>{children}</>:null;return {Stack,usePathname:()=> '/',useRouter:()=>({replace:state.replace})};});
+const state=vi.hoisted(()=>({stackMounts:0,replace:vi.fn(),token:null as string|null,header:undefined as boolean|undefined,path:'/',url:null as string|null}));
+vi.mock('expo-router',()=>{const Stack=({children}:React.PropsWithChildren)=><>{children}</>;Stack.Screen=({name,options}:{name:string;options?:{headerShown?:boolean}})=>{if(name==='index'){state.stackMounts++;state.header=options?.headerShown;}return null;};Stack.Protected=({guard,children}:{guard:boolean}&React.PropsWithChildren)=>guard?<>{children}</>:null;return {Stack,usePathname:()=>state.path,useRouter:()=>({replace:state.replace})};});
+vi.mock('expo-linking',()=>({useLinkingURL:()=>state.url}));
 vi.mock('expo-font',()=>({useFonts:()=>[true]}));
 vi.mock('react-native',()=>({Platform:{OS:'ios'},LogBox:{ignoreLogs(){}},View:({children}:React.PropsWithChildren)=><div>{children}</div>,ActivityIndicator:()=> <span>loading</span>}));
 vi.mock('../components/mobile/SourceRouteTransition',()=>({SourceRouteTransition:({children}:React.PropsWithChildren)=><>{children}</>}));
@@ -17,6 +18,14 @@ test('unauthenticated cold launch never mounts a protected view tree before redi
  expect(state.replace).toHaveBeenCalledWith({pathname:'/login',params:{next:'/'}});
  expect(state.stackMounts).toBe(0);
  await act(async()=>root.unmount());host.remove();
+});
+test('native protected-route fallback retains the incoming owned detail as safe next',async()=>{
+ state.path='/login';state.url='intellideploy://app-detail/owned-app';state.token=null;state.stackMounts=0;state.replace.mockClear();
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try{await act(async()=>root.render(<RootLayout/>));
+  expect(state.replace).toHaveBeenCalledWith({pathname:'/login',params:{next:'/app-detail/owned-app'}});
+  expect(state.stackMounts).toBe(0);
+ }finally{await act(async()=>root.unmount());host.remove();state.path='/';state.url=null;}
 });
 
 test('native authenticated home uses its source header without an extra Stack header',async()=>{

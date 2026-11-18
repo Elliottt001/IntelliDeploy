@@ -65,5 +65,5 @@ export function BackdropCaptureProvider({ children, coordinator: injectedCoordin
 
   useEffect(() => () => coordinator.dispose(), [coordinator]);
 
-  return <BackdropCaptureContext.Provider value={{ coordinator, appState }}>{children}</BackdropCaptureContext.Provider>;
+  return <BackdropCaptureContext.Provider value={{ coordinator, appState:active?appState:'inactive' }}>{children}</BackdropCaptureContext.Provider>;
 }

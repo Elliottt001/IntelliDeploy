@@ -1,3 +1,5 @@
+import {Platform} from 'react-native';
+import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigation';
 import {usePublicShare} from '../navigation/usePublicShare';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import type { components } from '@intellideploy/api-client';
@@ -203,7 +205,7 @@ export default function StoreRankingScreen() {
         </ScrollView>
         <BottomNav
           active="store"
-          onNavigate={(href) => router.push(href as Href)}
+          onNavigate={(href) => navigateMobileRoute(router,href,Platform.OS)}
           testID="store-ranking-bottom-nav"
         />
       </AppBackground>

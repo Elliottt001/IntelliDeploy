@@ -1,3 +1,5 @@
+import {Platform} from 'react-native';
+import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigation';
 import { useCallback, useRef, useState } from 'react';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { ApiError, type components } from '@intellideploy/api-client';
@@ -53,7 +55,7 @@ export default function AppGalleryScreen() {
   function select(next: 'created' | 'copies') {setActionsOpen(false);setCategory(next);setExpanded(false);setListOpen(false);}
   return <>
     <Stack.Screen options={{ headerShown: false }} />
-    <ProductPage title="我的产品" subtitle={category === 'created' ? '点击查看我创建的应用' : '点击查看我的应用副本'} insets={insets} onBack={() => router.push('/')} testID="mobile-products" actionsOpen={actionsOpen} onToggleActions={()=>setActionsOpen(value=>!value)} actions={<> <ProductActions>
+    <ProductPage title="我的产品" subtitle={category === 'created' ? '点击查看我创建的应用' : '点击查看我的应用副本'} insets={insets} onBack={() => navigateMobileRoute(router,'/',Platform.OS)} testID="mobile-products" actionsOpen={actionsOpen} onToggleActions={()=>setActionsOpen(value=>!value)} actions={<> <ProductActions>
         <ProductAction label="我创建的" selected={category === 'created'} onPress={() => select('created')} />
         <ProductAction label="我的副本" selected={category === 'copies'} onPress={() => select('copies')} />
         <ProductAction label="我的收藏" onPress={()=>{setActionsOpen(false);router.push({pathname:'/library/[kind]',params:{kind:'favorites'}});}} />

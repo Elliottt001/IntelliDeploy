@@ -106,3 +106,9 @@ test('mobile Playwright only discovers mock mobile specs and uses loopback Expo 
     url: 'http://127.0.0.1:8086',
   });
 });
+import {nativeProtectedLinkPath} from '../features/navigation/routePolicy';
+test('native linking accepts only known protected paths in the app scheme',()=>{
+ expect(nativeProtectedLinkPath('intellideploy://app-detail/owned-app')).toBe('/app-detail/owned-app');
+ expect(nativeProtectedLinkPath('intellideploy:///app-detail/owned-app')).toBe('/app-detail/owned-app');
+ for(const url of ['https://evil.example/app-detail/owned-app','intellideploy://user@app-detail/owned-app','intellideploy://privacy','intellideploy://unknown',null])expect(nativeProtectedLinkPath(url)).toBeNull();
+});

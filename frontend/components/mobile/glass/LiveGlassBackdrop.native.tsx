@@ -56,6 +56,7 @@ export function LiveGlassBackdrop({
 }: LiveGlassBackdropProps) {
   const parent = useContext(Context);
   const { coordinator, appState } = useBackdropCaptureContext();
+  const appStateRef=useRef(appState);appStateRef.current=appState;
   const root = useRef<View>(null);
   const layout = useRef({ width: 0, height: 0 });
   const registered = useRef(false);
@@ -105,7 +106,7 @@ export function LiveGlassBackdrop({
         if (!alive) return;
         setImage(next);
         setCaptureRevision(revision);
-        setDiagnostic(lastDiagnostic);
+        setDiagnostic(appStateRef.current==='active'?lastDiagnostic:{...lastDiagnostic,status:'paused'});
       },
     });
     if (layout.current.width > 0 && layout.current.height > 0) coordinator.invalidate(captureId, 'layout');

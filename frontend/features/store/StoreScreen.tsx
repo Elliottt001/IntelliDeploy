@@ -1,3 +1,5 @@
+import {Platform} from 'react-native';
+import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigation';
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
 import { ApiError, type components } from '@intellideploy/api-client';
 import { Stack, useRouter, type Href } from 'expo-router';
@@ -326,7 +328,7 @@ export default function StoreScreen() {
 
         <BottomNav
           active="store"
-          onNavigate={(href) => router.push(href as Href)}
+          onNavigate={(href) => navigateMobileRoute(router,href,Platform.OS)}
           testID="store-bottom-nav"
         />
       </AppBackground>

@@ -1,3 +1,4 @@
+import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigation';
 import {useCommunityPosts} from '../community/useCommunityPosts';
 import {getHomeMiboMotion} from './homeMotionPolicy';
 import {SourceRouteNode} from '../../components/mobile/sourceRouteShared';
@@ -290,7 +291,7 @@ export function MobileHome() {
       alive = false;
     };
   }, []);
-  const navigate = (href: string) => router.push(href as never),
+  const navigate = (href: string) => navigateMobileRoute(router,href,Platform.OS),
     cloud = source.clouds[cloudIndex];
   const cloudMotion=useMemo(()=>getSourceMotion('266:21221','ON_PRESS'),[]);
   const cloudState=useSourceTreeMotion(sourceControlStates[cloudPressed?'188:16981':source.clouds[cloudIndex].sourceNodeId],cloudMotion);
