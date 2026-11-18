@@ -2,7 +2,7 @@
 
 日期：2026-11-18。
 
-状态：设计稿，等待用户审阅。尚未进入实施计划或产品代码修改。
+状态：已按用户指令完成实施计划，并于 2026-11-18 以 Inline Execution 实施。当前本地验收与外部缺口见 `docs/superpowers/handoffs/2026-11-18-mobile-p0-p1-auth-interactions-acceptance.md`。
 
 流程：Superpowers brainstorming → 设计稿审阅 → writing-plans → 计划审阅与执行方式选择 → 测试先行实施 → 针对性验收。
 
