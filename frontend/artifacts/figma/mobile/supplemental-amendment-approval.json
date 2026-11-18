@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "approvedBy": "user",
+  "approvedAt": "2026-11-18T16:32:31.675543+00:00",
+  "approvalText": "批准这 4 张加载完成图和新 hash",
+  "approvedPackageSha256": "69169bf2050f9643d14972150b96a310fa505c6617ddb0b24389d78dd5027b6d",
+  "originalApprovalPackageSha256": "09f331072020472cbdbf4a444478b347e6ffc487a0789335196ee2699a04e462",
+  "rows": [
+    {
+      "name": "community-notes-360.png",
+      "oldSha256": "a7f89fbc53a8f4dd4efda86caa3c63556f4cad9376709fff6f20413ab8767267",
+      "newSha256": "63b931d82a26002ca4720ad78b7734d47d8e21bff91d735c35c1c616afda22a0",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      }
+    },
+    {
+      "name": "community-notes-430.png",
+      "oldSha256": "094402e40f063bf023898e299982a3cf6926ee1d85bd43584279e3b20abbdd29",
+      "newSha256": "480f8e9df30296d3de3a19899cabced7ec96cf830c72fe3c05b1691a07cddd69",
+      "provenance": {
+        "route": "/community/notes",
+        "viewport": {
+          "width": 430,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      }
+    },
+    {
+      "name": "library-favorites-360.png",
+      "oldSha256": "aeb4f26dc9cd63dc16f5ba597ec3f8f9cb308e34cacb68ea966adc6799c0859d",
+      "newSha256": "cc9b971609ad8619d785481bdfc4d3fdf48b0f195b44ce30580d6dd73ac7a5aa",
+      "provenance": {
+        "route": "/library/favorites",
+        "viewport": {
+          "width": 360,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      }
+    },
+    {
+      "name": "library-recent-320.png",
+      "oldSha256": "5ce3756a8f00de0d13049945576551e420b61f7d8e5310e1a8b917c3f3a8c150",
+      "newSha256": "33b26a696931917c32d003727588eb8b77611bdb026bed19501abb20e082a34a",
+      "provenance": {
+        "route": "/library/recent",
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "sourceMode": "fixture",
+        "platform": "mobile browser",
+        "nativeSystemFontScale": "NOT_RUN"
+      }
+    }
+  ],
+  "unchangedSupplementalCount": 41,
+  "unchangedFormalCount": 26
+}
