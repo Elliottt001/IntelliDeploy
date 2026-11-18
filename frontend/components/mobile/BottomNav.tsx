@@ -101,6 +101,7 @@ export function BottomNav({ active, onNavigate, testID }: BottomNavProps) {
             accessibilityLabel={item.label}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
+            testID={`bottom-nav-${item.key}`}
             key={item.key}
             onPress={() => onNavigate(getBottomNavTarget(item.key))}
             style={[styles.item,{left:`${(58.527027+index*74)/335*100}%`,marginLeft:-24}]}

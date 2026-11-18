@@ -5,7 +5,7 @@ import {useSourceTreeMotion} from '../../components/mobile/useSourceTreeMotion';
 import {sourceControlStates,sourceRouteNodes} from '../../design/sourceControlMotionEvidence';
 import {FigmaTree} from '../../components/mobile/FigmaTree';
 import {HomeFooterBackdrop,HomeControlBackdrop} from './HomeMotionBackdrop';
-import { useSourceRouteTransition } from '../../components/mobile/SourceRouteTransition';
+import { useSourceRouteTransition, useSourceRouteReady } from '../../components/mobile/SourceRouteTransition';
 import {OrderedHomeCards} from './OrderedHomeCards';
 import {LiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -263,6 +263,7 @@ function HomeCard({
 }
 
 export function MobileHome() {
+  const sourceReady=useSourceRouteReady();
   const communityPosts=useCommunityPosts();
   const sourceNavigate = useSourceRouteTransition();
   const avatarPresentation=useRef<{sourceNodeId:string}|null>(null);
@@ -366,6 +367,7 @@ export function MobileHome() {
             onPress={() => sourceNavigate(miboRouteMotion(true),()=>navigate("/chatbot"),"/chatbot")}
             onHoverIn={()=>setAvatarHovered(true)} onHoverOut={()=>setAvatarHovered(false)}
             testID="home-mibo-avatar"
+            disabled={!sourceReady} accessibilityState={{disabled:!sourceReady}}
             style={StyleSheet.absoluteFill}
           >
             {({pressed})=><HomeAvatar pressed={pressed} hovered={avatarHovered} presentationRef={avatarPresentation}/>}
@@ -378,6 +380,7 @@ export function MobileHome() {
               onPress={() => sourceNavigate(miboRouteMotion(),()=>navigate("/chatbot"),"/chatbot")}
               accessibilityLabel="与 Mibo AI 对话"
               testID="home-mibo-open"
+              disabled={!sourceReady} accessibilityState={{disabled:!sourceReady}}
               style={StyleSheet.absoluteFill}
             >
               <FigmaGeometry geometry={source.miboLink.geometry as readonly FigmaVectorLayer[]} width={source.miboLink.size.width} height={source.miboLink.size.height} prefix="home-mibo-link"/>

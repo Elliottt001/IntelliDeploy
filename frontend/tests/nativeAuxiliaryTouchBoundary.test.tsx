@@ -10,7 +10,8 @@ vi.mock('react-native',async()=>{
  }),AppState:{currentState:'active',addEventListener:()=>({remove(){}})},AccessibilityInfo:{isReduceMotionEnabled:()=>Promise.resolve(false),addEventListener:()=>({remove(){}})}};
 });
 vi.mock('../components/mobile/sourceRouteSnapshot',()=>({captureRoutePresentation:()=>Promise.resolve(null),measureRouteNode:()=>Promise.resolve({x:0,y:0,width:402,height:874}),RouteSnapshotView:()=>null}));
-import {SourceRouteTransition} from '../components/mobile/SourceRouteTransition';
+import {SourceRouteTransition,SourceRouteAction} from '../components/mobile/SourceRouteTransition';
+import {getSourceMotion} from '../design/sourceMotionEvidence';
 test.each(['/privacy','/settings','/password-recovery'])('auxiliary %s remains touchable when its optional snapshot fails',async path=>{
  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
  const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
@@ -19,9 +20,11 @@ test.each(['/privacy','/settings','/password-recovery'])('auxiliary %s remains t
   expect(host.querySelector('[data-testid="source-route-presentation"]')?.getAttribute('data-pointer-events')).toBe('auto');
  }finally{act(()=>root.unmount());host.remove();}
 });
-test('formal source route continues to wait for its complete snapshot',async()=>{
+test('only source transitions wait for snapshots while ordinary native controls stay touchable',async()=>{
  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
- try{await act(async()=>root.render(createElement(SourceRouteTransition,{currentPath:'/'},createElement('button',null,'源转场'))));
- expect(host.querySelector('[data-testid="source-route-presentation"]')?.getAttribute('data-pointer-events')).toBe('none');
+ try{await act(async()=>root.render(createElement(SourceRouteTransition,{currentPath:'/'},
+  createElement(SourceRouteAction,{motion:getSourceMotion('825:5828','ON_CLICK')!,onPress:()=>{},children:(_press:()=>void,ready:boolean)=>createElement('button',{disabled:!ready},'源转场')}))));
+ expect(host.querySelector('[data-testid="source-route-presentation"]')?.getAttribute('data-pointer-events')).toBe('auto');
+ expect(host.querySelector('button')?.disabled).toBe(true);
  }finally{act(()=>root.unmount());host.remove();}
 });

@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
-import { makeImageFromView, type SkImage } from '@shopify/react-native-skia';
+import type { SkImage } from '@shopify/react-native-skia';
+import {captureNativeViewImage} from '../sourceRouteSnapshot.native';
 
 import { useBackdropCaptureContext } from './BackdropCaptureProvider.native';
 
@@ -73,6 +74,11 @@ export function LiveGlassBackdrop({
   const dependencyKey = dependencies.join('\u0000');
 
   useLayoutEffect(() => {
+    let alive = true;
+    let lastDiagnostic: Pick<LiveBackdropContext, 'status' | 'error' | 'lastFrameAt' | 'captureMs'> = {
+      status: 'waiting', error: null, lastFrameAt: null, captureMs: null,
+    };
+    setImage(null);
     registered.current = true;
     const unregister = coordinator.register({
       id: captureId,
@@ -81,27 +87,30 @@ export function LiveGlassBackdrop({
         if (!root.current || layout.current.width <= 0 || layout.current.height <= 0) return null;
         const started = performance.now();
         try {
-          const next = await makeImageFromView(root);
+          const next = await captureNativeViewImage(root);
           const captureMs = performance.now() - started;
-          if (!next) throw new Error('Native prefix capture returned null');
+          if (!next) return null; // The retained view may have detached before the capture frame.
           if (next.width() <= 0 || next.height() <= 0) {
             next.dispose();
             throw new Error('Native prefix capture returned empty image');
           }
-          setDiagnostic({ status: 'live', error: null, lastFrameAt: Date.now(), captureMs });
+          lastDiagnostic = { status: 'live', error: null, lastFrameAt: Date.now(), captureMs };
           return next;
         } catch (error) {
-          setDiagnostic(current => ({ ...current, status: 'error', error: String(error) }));
+          lastDiagnostic = { status: 'error', error: String(error), lastFrameAt: null, captureMs: null };
           throw error;
         }
       },
       publish: (next, revision) => {
+        if (!alive) return;
         setImage(next);
         setCaptureRevision(revision);
+        setDiagnostic(lastDiagnostic);
       },
     });
     if (layout.current.width > 0 && layout.current.height > 0) coordinator.invalidate(captureId, 'layout');
     return () => {
+      alive = false;
       registered.current = false;
       unregister();
     };

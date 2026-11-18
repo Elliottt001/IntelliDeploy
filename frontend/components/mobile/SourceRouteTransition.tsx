@@ -9,10 +9,10 @@ import { useSourceMotion } from './useSourceMotion';
 import {createPresentationCache,navigateFromPresentationCache,type CachedRouteTransition,type PresentationKey} from './presentationCache';
 type Navigate=(motion:SourceMotion|null,callback:()=>void,canonicalTarget?:string)=>void;
 const Context=createContext<Navigate>((_motion,callback)=>callback());
+const ReadinessContext=createContext(true);
+export const useSourceRouteReady=()=>useContext(ReadinessContext);
 export const useSourceRouteTransition=()=>useContext(Context);
 type Transition={motion:SourceMotion;snapshot?:RouteSnapshot;shared?:SharedPresentation[];retained?:CachedRouteTransition;generation:number;canonicalTarget?:string};
-// Auxiliary routes have ordinary actions and must remain usable if optional capture fails.
-const auxiliaryPaths=new Set(['/login','/register','/privacy','/settings','/password-recovery','/login-help','/billing','/notifications','/library/favorites','/library/recent']);
 const routeFamily=(path?:string)=>path?.startsWith('/chatbot')?'845:3479':path==='/'?'270:26263':undefined;
 export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{currentPath?:string}>){
  const viewport=useWindowDimensions(),root=useRef<View>(null),generation=useRef(0),presentationGeneration=useRef(0),mounted=useRef(true),active=useRef<Transition|null>(null),retired=useRef<RouteSnapshot[]>([]),nodes=useRef(new Map<string,SharedNode>()),rootOrigin=useRef({x:0,y:0});
@@ -75,11 +75,11 @@ export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{
  useEffect(()=>{mounted.current=true;const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){generation.current++;presentationGeneration.current++;cache.invalidateRoute(currentRoute.current,presentationGeneration.current);rootKey.current=null;sharedKeys.current.clear();release();}else{refreshNodes(value=>value+1);}});return()=>{mounted.current=false;generation.current++;presentationGeneration.current++;subscription.remove();api.cancel();retire(active.current);active.current=null;retired.current.splice(0).forEach(snapshot=>snapshot.dispose());cache.dispose();};},[api.cancel,cache,release,retire]);
  const offsets=transition?sourceRouteOffsets(transition.motion,progress,viewport):{incoming:{x:0,y:0},outgoing:{x:0,y:0}};
  const smart=transition?.motion.transition==='SMART_ANIMATE';
- return <Context.Provider value={navigate}><SharedRouteContext.Provider value={{register,previous:transition?.shared??[],progress,smart}}><View ref={root} collapsable={false} pointerEvents={Platform.OS!=='web'&&!auxiliaryPaths.has(currentPath??'/')&&!presentationReady?'none':'auto'} style={{flex:1,overflow:'hidden'}} testID="source-route-presentation" onLayout={()=>{layoutRevision.current++;refreshNodes(value=>value+1);}}>
+ return <Context.Provider value={navigate}><ReadinessContext.Provider value={presentationReady}><SharedRouteContext.Provider value={{register,previous:transition?.shared??[],progress,smart}}><View ref={root} collapsable={false} pointerEvents="auto" style={{flex:1,overflow:'hidden'}} testID="source-route-presentation" onLayout={()=>{layoutRevision.current++;refreshNodes(value=>value+1);}}>
    <View style={{flex:1,transform:[{translateX:offsets.incoming.x},{translateY:offsets.incoming.y}]}} {...(Platform.OS==='web'?{dataSet:{sourceRouteProgress:String(progress),sourceRouteOwner:transition?.motion.nodeId??'',sourceRouteRawTarget:transition?.motion.targetNodeId??'',sourceRouteCanonicalTarget:transition?.canonicalTarget??''}}: {})}>{children}</View>
    {transition?.snapshot&&<RouteSnapshotView snapshot={transition.snapshot} x={offsets.outgoing.x} y={offsets.outgoing.y} width={viewport.width} height={viewport.height}/>}
    {smart&&transition?.shared?.filter(node=>{const live=nodes.current.get(node.key);const family=routeFamily(transition.canonicalTarget??currentPath);const metadata=live?sourceRouteNodes[live.sourceNodeId as keyof typeof sourceRouteNodes]:undefined;return !live?.live||(family&&metadata?.pageRoot!==family);}).map(node=><SourceRouteNode key={node.key} sourceNodeId={node.sourceNodeId} ghost presentation={node} style={{position:'absolute',left:node.bounds.x-rootOrigin.current.x,top:node.bounds.y-rootOrigin.current.y,width:node.bounds.width,height:node.bounds.height}}/>)}
- </View></SharedRouteContext.Provider></Context.Provider>;
+ </View></SharedRouteContext.Provider></ReadinessContext.Provider></Context.Provider>;
 }
 
-export function SourceRouteAction({motion,onPress,canonicalTarget,children}:{motion:SourceMotion;onPress:()=>void;canonicalTarget?:string;children:(onPress:()=>void)=>ReactNode}){const navigate=useSourceRouteTransition();return children(()=>navigate(motion,onPress,canonicalTarget));}
+export function SourceRouteAction({motion,onPress,canonicalTarget,children}:{motion:SourceMotion;onPress:()=>void;canonicalTarget?:string;children:(onPress:()=>void,ready:boolean)=>ReactNode}){const navigate=useSourceRouteTransition();const ready=useSourceRouteReady();return children(()=>{if(ready)navigate(motion,onPress,canonicalTarget);},ready);}

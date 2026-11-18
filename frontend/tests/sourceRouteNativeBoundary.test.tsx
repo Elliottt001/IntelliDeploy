@@ -17,3 +17,21 @@ test('unlaid-out native views are never handed to the fatal screenshot API',asyn
  const snapshot=await captureRoutePresentation({current:{measureInWindow:(done:Function)=>done(0,0,0,0)} as any});
  expect(snapshot).toBeNull();expect(capture.make).not.toHaveBeenCalled();
 });
+test('a newly committed Fabric tag retries on a real frame before source navigation becomes ready',async()=>{
+ capture.make.mockReset();const image={dispose:vi.fn()},ref={current:{measureInWindow:(done:Function)=>done(0,0,402,874)} as any};
+ vi.stubGlobal('requestAnimationFrame',(callback:Function)=>{callback(0);return 1;});
+ try{
+  capture.make.mockRejectedValueOnce(new Error('Failed to create image from view tag')).mockResolvedValueOnce(image);
+  const snapshot=await captureRoutePresentation(ref);
+  expect(snapshot?.image).toBe(image);expect(capture.make).toHaveBeenCalledTimes(2);
+  snapshot?.dispose();expect(image.dispose).toHaveBeenCalledTimes(1);
+ }finally{vi.unstubAllGlobals();}
+});
+test('a captured image from a replaced view is disposed before publication',async()=>{
+ capture.make.mockReset();let complete!:(image:any)=>void;const image={dispose:vi.fn()};
+ const ref={current:{measureInWindow:(done:Function)=>done(0,0,402,874)} as any};
+ capture.make.mockReturnValueOnce(new Promise(resolve=>{complete=resolve}));
+ const pending=captureRoutePresentation(ref);await vi.waitFor(()=>expect(capture.make).toHaveBeenCalledTimes(1));
+ ref.current=null;complete(image);
+ expect(await pending).toBeNull();expect(image.dispose).toHaveBeenCalledTimes(1);
+});

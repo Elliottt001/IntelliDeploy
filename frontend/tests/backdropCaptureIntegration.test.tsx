@@ -3,7 +3,7 @@ import React, { act, forwardRef, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-const native = vi.hoisted(() => ({ captures: 0, disposed: 0 }));
+const native = vi.hoisted(() => ({ captures: 0, disposed: 0, pending:null as Promise<void>|null }));
 beforeEach(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;});
 
 vi.mock('react-native', () => ({
@@ -11,6 +11,7 @@ vi.mock('react-native', () => ({
   PixelRatio: { get: () => 3 },
   StyleSheet: { absoluteFill: {} },
   View: forwardRef<HTMLDivElement, React.PropsWithChildren<{ onLayout?: (event: unknown) => void }>>((props, ref) => {
+    React.useImperativeHandle(ref,()=>({measureInWindow:(done:Function)=>done(0,0,402,874)}) as unknown as HTMLDivElement);
     React.useEffect(() => {
       props.onLayout?.({ nativeEvent: { layout: { width: 402, height: 874 } } });
     }, []);
@@ -22,13 +23,14 @@ vi.mock('react-native', () => ({
 vi.mock('@shopify/react-native-skia', () => ({
   makeImageFromView: async () => {
     native.captures += 1;
+    if(native.pending)await native.pending;
     return { width: () => 1206, height: () => 2622, dispose: () => { native.disposed += 1; } };
   },
 }));
 
 import { createBackdropCaptureCoordinator } from '../components/mobile/glass/backdropCaptureCoordinator';
 import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mobile/glass/BackdropCaptureProvider.native';
-import { LiveGlassBackdrop } from '../components/mobile/glass/LiveGlassBackdrop.native';
+import { LiveGlassBackdrop, useLiveGlassBackdrop } from '../components/mobile/glass/LiveGlassBackdrop.native';
 import { useBackdropInvalidation } from '../components/mobile/glass/useBackdropInvalidation.native';
 
 const homeIds = [
@@ -85,6 +87,20 @@ afterEach(() => {
   document.body.innerHTML = '';
   native.captures = 0;
   native.disposed = 0;
+  native.pending=null;
+});
+
+test('a discarded capture cannot publish live diagnostic state before generation fencing',async()=>{
+ const {scheduler,coordinator}=schedulerHarness();let complete!:()=>void;
+ native.pending=new Promise<void>(resolve=>{complete=resolve});
+ function Probe(){return <output>{useLiveGlassBackdrop().status}</output>;}
+ const host=document.createElement('div');document.body.append(host);const root=createRoot(host);
+ try{
+  await act(async()=>root.render(<BackdropCaptureProvider coordinator={coordinator}><LiveGlassBackdrop captureId="pending" underlay={<span>prefix</span>}><Probe/></LiveGlassBackdrop></BackdropCaptureProvider>));
+  await act(async()=>{await scheduler.runNext();coordinator.setActive(false);complete();await coordinator.whenIdle();});
+  expect(host.querySelector('output')?.textContent).toBe('waiting');
+  expect(native.disposed).toBe(1);
+ }finally{await act(async()=>root.unmount());}
 });
 
 test('retained native stack screens independently own identical page capture IDs',async()=>{

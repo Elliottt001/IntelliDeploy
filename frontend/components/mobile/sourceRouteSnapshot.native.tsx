@@ -2,12 +2,23 @@ import type { RefObject } from 'react';
 import type { View } from 'react-native';
 import { Canvas, Image, makeImageFromView, type SkImage } from '@shopify/react-native-skia';
 export type RouteSnapshot={image:SkImage;dispose:()=>void};
-export async function captureRoutePresentation(root:RefObject<View|null>):Promise<RouteSnapshot|null>{
+export async function captureNativeViewImage(root:RefObject<View|null>):Promise<SkImage|null>{
  if(!root.current)return null;
  const view=root.current;
- const bounds=await measureRouteNode(root);
- if(root.current!==view||!bounds||bounds.width<=0||bounds.height<=0)return null;
- const image=await makeImageFromView(root);
+ for(let attempt=0;attempt<3;attempt++){
+  const bounds=await measureRouteNode(root);
+  if(root.current!==view||!bounds||bounds.width<=0||bounds.height<=0)return null;
+  try{
+   const image=await makeImageFromView(root);
+   if(root.current!==view){image?.dispose();return null;}
+   if(image)return image;
+  }catch(error){if(attempt===2)throw error;}
+  if(attempt<2)await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+ }
+ return null;
+}
+export async function captureRoutePresentation(root:RefObject<View|null>):Promise<RouteSnapshot|null>{
+ const image=await captureNativeViewImage(root);
  let disposed=false;
  return image?{image,dispose:()=>{if(!disposed){disposed=true;image.dispose();}}}:null;
 }

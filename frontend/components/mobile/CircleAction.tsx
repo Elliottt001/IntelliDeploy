@@ -153,7 +153,7 @@ export function CircleAction({
   variant = 'glass',
   surfaceOffset,iconOffset,decorative=false,sourceMotion,canonicalTarget,
 }: CircleActionProps) {
-  if (sourceMotion) return <SourceRouteAction motion={sourceMotion} onPress={onPress} canonicalTarget={canonicalTarget}>{press=><CircleAction accessibilityLabel={accessibilityLabel} disabled={disabled} icon={icon} onPress={press} style={style} testID={testID} variant={variant} surfaceOffset={surfaceOffset} iconOffset={iconOffset} decorative={decorative}/>}</SourceRouteAction>;
+  if (sourceMotion) return <SourceRouteAction motion={sourceMotion} onPress={onPress} canonicalTarget={canonicalTarget}>{(press,ready)=><CircleAction accessibilityLabel={accessibilityLabel} disabled={disabled||!ready} icon={icon} onPress={press} style={style} testID={testID} variant={variant} surfaceOffset={surfaceOffset} iconOffset={iconOffset} decorative={decorative}/>}</SourceRouteAction>;
   const press = onPress;
   if (icon === 'home-arrow' && !decorative) return <SourceAnimatedControl kind="settings" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={press} style={style} testID={testID}/>;
   const primary = variant === 'primary';
