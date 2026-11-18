@@ -1,6 +1,20 @@
 import {expect, test} from '@playwright/test';
 import {sourceBox, sourceNode} from '../tests/figmaSource';
 import {visualStorePublications} from './mobileVisualFixtures';
+test('store control labels fit on one readable line inside the source capsules',async({page})=>{
+ await page.route('**/api/community/apps**',r=>r.fulfill({json:{items:visualStorePublications,next_cursor:null}}));
+ for(const width of [320,375,430]){
+  await page.setViewportSize({width,height:812});await page.goto('/store');
+  for(const key of ['ranking','category','filter']){
+   const label=page.getByTestId('store-'+key+'-label');
+   const paintedLines=await label.evaluate(node=>{
+    const range=document.createRange();range.selectNodeContents(node);
+    return Array.from(range.getClientRects()).filter(r=>r.width>0&&r.height>0).map(r=>r.y);
+   });
+   expect(new Set(paintedLines).size,key+' must not wrap or clip into another line').toBe(1);
+  }
+ }
+});
 
 test('Store03 missing controls retain source artwork inside separate active 44pt targets', async ({page}) => {
   await page.route('**/api/community/apps**', route => route.fulfill({json: {items: visualStorePublications, next_cursor: null}}));
@@ -49,7 +63,8 @@ test('Store03 missing controls retain source artwork inside separate active 44pt
             const actual = (await element.boundingBox())!, raw = sourceBox('270:26597', id);
             expect(actual.x).toBeCloseTo(raw.x, 1);
             expect(actual.y).toBeCloseTo(raw.y, 1);
-            expect(actual.width).toBeCloseTo(raw.width, 1);
+            if(element===surface)expect(actual.width).toBeCloseTo(raw.width,1);
+            else{expect(actual.width).toBeGreaterThanOrEqual(raw.width);expect(actual.width).toBeLessThanOrEqual(rawSurface.size.x);}
             expect(actual.height).toBeCloseTo(raw.height, 1);
           }
         }

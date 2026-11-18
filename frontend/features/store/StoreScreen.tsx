@@ -256,7 +256,7 @@ export default function StoreScreen() {
               >
                 <View pointerEvents="none" style={[styles.controlSurface, {width, height: control.surface.size.y, top: (mobileSpacing.controlMin - control.surface.size.y) / 2}]} testID={`store-${control.key}-surface`}>
                   <FigmaGeometry geometry={control.geometry} width={control.surface.size.x} height={control.surface.size.y} prefix={`store-${control.key}`} />
-                  <Text style={{position: 'absolute', left: control.text.transform.m02 + (width - control.surface.size.x) / 2, top: control.text.transform.m12, width: control.text.size.x, height: control.text.size.y, color: control.text.textColor, fontFamily: mobileFontFamilies.pingFang, fontWeight: '500', fontSize: control.text.fontSize, lineHeight: control.text.lineHeight}} testID={`store-${control.key}-label`}>{control.text.label}</Text>
+                  <Text numberOfLines={1} style={{position: 'absolute', left: control.text.transform.m02 + (width - control.surface.size.x) / 2, top: control.text.transform.m12, width: Math.max(control.text.size.x, width - control.text.transform.m02 - 2), minHeight: control.text.size.y, color: control.text.textColor, fontFamily: mobileFontFamilies.pingFang, fontWeight: '500', fontSize: control.text.fontSize, lineHeight: control.text.lineHeight}} testID={`store-${control.key}-label`}>{control.text.label}</Text>
                 </View>
               </Pressable>;
             })}
