@@ -2150,6 +2150,15 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
+            /** @description Account-scoped recovery rate limit */
+            429: {
+                headers: {
+                    /** @description Seconds until this identifier may retry */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     recovery_confirm_auth_password_recovery_confirm_post: {

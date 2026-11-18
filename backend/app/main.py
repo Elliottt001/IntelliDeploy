@@ -47,7 +47,7 @@ async def lifespan(_app):
 app=FastAPI(title='IntelliDeploy API',lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,allow_methods=['GET','POST','PUT','DELETE','OPTIONS'],
-    allow_headers=['Authorization','Content-Type','Idempotency-Key','Last-Event-ID'])
+    allow_headers=['Authorization','Content-Type','Idempotency-Key','Last-Event-ID'],expose_headers=['Retry-After'])
 app.include_router(auth_router)
 app.include_router(apps_router)
 app.include_router(jobs_router)

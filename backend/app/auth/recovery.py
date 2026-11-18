@@ -1,4 +1,5 @@
 import hashlib,hmac,secrets
+from math import ceil
 from uuid import uuid4
 from datetime import datetime,timedelta,timezone
 from fastapi import HTTPException
@@ -33,8 +34,12 @@ def request_recovery(session,raw,delivery):
     now=datetime.now(timezone.utc)
     latest=session.scalar(select(Challenge).where(Challenge.account_digest==key).order_by(Challenge.created_at.desc()).limit(1))
     count=session.scalar(select(func.count()).select_from(Challenge).where(Challenge.account_digest==key,Challenge.created_at>now-timedelta(hours=1)))
-    if (latest and latest.created_at>now-timedelta(seconds=60)) or count>=5:
-        raise HTTPException(429,'请求过于频繁，请稍后再试')
+    retry_seconds=max(0,ceil((latest.created_at+timedelta(seconds=60)-now).total_seconds())) if latest else 0
+    if count>=5:
+        oldest=session.scalar(select(func.min(Challenge.created_at)).where(Challenge.account_digest==key,Challenge.created_at>now-timedelta(hours=1)))
+        if oldest: retry_seconds=max(retry_seconds,ceil((oldest+timedelta(hours=1)-now).total_seconds()))
+    if retry_seconds:
+        raise HTTPException(429,'请求过于频繁，请稍后再试',headers={'Retry-After':str(retry_seconds)})
     code=f'{secrets.randbelow(100_000_000):08d}'
     challenge=Challenge(id=uuid4().hex,user_id=user.id if user and user.is_active else None,
                         account_digest=key,channel=channel,created_at=now,expires_at=now+timedelta(minutes=10),attempts=0)

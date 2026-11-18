@@ -116,3 +116,8 @@ test('unified auth returns credentials and recovery confirmation accepts 204',as
  expect(JSON.parse(calls[0][1]!.body as string)).toEqual({account:'new@test',password:'password'});
  expect(calls[1][0]).toBe('/auth/password-recovery/confirm');
 });
+
+test('recovery rate limits expose the server retry interval without parsing the message',async()=>{
+ const api=createApiClient({baseUrl:'',fetchImpl:async()=>new Response(JSON.stringify({error:{code:'RATE_LIMITED',message:'请稍后重试',retryable:true}}),{status:429,headers:{'Retry-After':'120'}})});
+ await expect(api.requestPasswordRecovery('test@example.com')).rejects.toMatchObject({status:429,retryAfterSeconds:120});
+});

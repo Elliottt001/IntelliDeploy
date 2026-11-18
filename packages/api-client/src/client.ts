@@ -7,7 +7,7 @@ export type ClientOptions = {
 };
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public retryable = false) {
+  constructor(public status: number, public code: string, message: string, public retryable = false, public retryAfterSeconds?: number) {
     super(message);
   }
 }
@@ -26,7 +26,9 @@ export function createApiClient(options: ClientOptions) {
     const result = await transport(base + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin', signal });
     if (!result.ok) {
       const error = await result.json().catch(() => null);
-      throw new ApiError(result.status, error?.error?.code ?? 'REQUEST_FAILED', error?.error?.message ?? '请求失败', error?.error?.retryable ?? false);
+      const retry=result.headers.get('Retry-After');
+      const retrySeconds=retry&&/^[0-9]+$/.test(retry)&&Number(retry)<=3600?Number(retry):undefined;
+      throw new ApiError(result.status, error?.error?.code ?? 'REQUEST_FAILED', error?.error?.message ?? '请求失败', error?.error?.retryable ?? false,retrySeconds);
     }
     return result;
   }

@@ -33,6 +33,32 @@ def test_recovery_missing_provider_is_real_unavailable(api_client,owner_headers)
     assert request(api_client).status_code==503
     assert api_client.get('/auth/me',headers=owner_headers).status_code==200
 
+def test_recovery_rate_limit_returns_a_real_retry_window(api_client,owner_headers,delivery):
+    assert request(api_client).status_code==202
+    response=request(api_client)
+    assert response.status_code==429
+    assert 1 <= int(response.headers.get('Retry-After','0')) <= 60
+
+def test_hourly_limit_keeps_the_longer_retry_window(api_client,owner_headers,delivery,session_factory):
+    from app.auth.models import PasswordRecoveryChallenge as Challenge
+    assert request(api_client).status_code==202
+    now=datetime.now(timezone.utc)
+    with session_factory() as session:
+        original=session.scalar(select(Challenge))
+        original.created_at=now-timedelta(seconds=120)
+        for i in range(4):
+            session.add(Challenge(id=f'hour-limit-{i}',user_id=original.user_id,account_digest=original.account_digest,
+                code_digest='a'*64,channel='email',created_at=now-timedelta(seconds=121+i),expires_at=now+timedelta(minutes=10),attempts=0))
+        session.commit()
+    response=request(api_client)
+    assert response.status_code==429
+    assert 3400 <= int(response.headers.get('Retry-After','0')) <= 3500
+
+def test_retry_header_is_exposed_to_the_mobile_browser(api_client,owner_headers,delivery):
+    response=api_client.post('/auth/password-recovery/request',json={'account':'owner@test'},headers={'Origin':'http://localhost:3000'})
+    assert response.status_code==202
+    assert 'Retry-After' in response.headers.get('Access-Control-Expose-Headers','')
+
 def test_unknown_accounts_have_same_response_and_rate_limit(api_client,owner_headers,delivery):
     known=request(api_client);unknown=request(api_client,'nobody@test')
     assert known.status_code==unknown.status_code==202

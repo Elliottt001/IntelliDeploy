@@ -182,6 +182,17 @@
               }
             }
           },
+          "429": {
+            "description": "Account-scoped recovery rate limit",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until this identifier may retry",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {

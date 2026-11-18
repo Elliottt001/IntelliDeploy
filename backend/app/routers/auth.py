@@ -89,7 +89,8 @@ from app.auth.recovery import request_recovery, confirm_recovery
 from app.schemas.user import PasswordRecoveryRequest, PasswordRecoveryConfirm, PasswordRecoveryAccepted
 from fastapi import Response
 
-@router.post('/password-recovery/request', response_model=PasswordRecoveryAccepted, status_code=202)
+@router.post('/password-recovery/request', response_model=PasswordRecoveryAccepted, status_code=202,
+    responses={429:{'description':'Account-scoped recovery rate limit','headers':{'Retry-After':{'description':'Seconds until this identifier may retry','schema':{'type':'string'}}}}})
 def recovery_request(body: PasswordRecoveryRequest, db: Session=Depends(get_db), delivery: RecoveryDelivery=Depends(get_recovery_delivery)):
     request_recovery(db,body.account,delivery)
     return {'message':'若账号存在且可用，验证码将发送至相应联系方式'}
