@@ -348,7 +348,10 @@ export default function LoginScreen() {
   const router = useRouter();
   const { next } = useLocalSearchParams<{ next?: string | string[] }>();
   const safeNextPath = sanitizeNextPath(next);
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight, fontScale = 1 } = useWindowDimensions();
+  const expandedPreferences = screenWidth < 360 || fontScale > 1.2;
+  const [preferenceHeight,setPreferenceHeight] = useState(88);
+  const preferenceExtraHeight = expandedPreferences ? Math.max(88,preferenceHeight)-15 : 0;
   const insets = useSafeAreaInsets();
   const [account, setAccount] = useState("");
   const [password, setPassword] = useState("");
@@ -535,8 +538,24 @@ export default function LoginScreen() {
           {!canSubmit && !loading && <TText testID="login-submit-hint" style={[styles.alibabaRegular,{fontSize:12,lineHeight:18,color:'#7F80A1',marginTop:6,alignSelf:'center',width:inputWidth}]}>{!account.trim() || !password ? '请输入账号和密码' : '请勾选同意隐私协议'}</TText>}
           {/* Source 119:76691–76729. Visual positions are independent of
               the 44pt hit rectangles; backend errors move this whole section. */}
-          <View style={{ marginTop: 21, width: screenWidth, height: 354, alignSelf: "center" }}>
-            <View style={{ position: "absolute", left: (screenWidth - 278) / 2, top: 0, width: 278, height: 15 }}>
+          <View style={{ marginTop: 21, width: screenWidth, height: 354 + preferenceExtraHeight, alignSelf: "center" }}>
+            {expandedPreferences ? (
+            <View testID="login-preferences" onLayout={event=>setPreferenceHeight(event.nativeEvent.layout.height)}
+              style={{position:'absolute',left:(screenWidth-Math.min(278,screenWidth-32))/2,top:-14,width:Math.min(278,screenWidth-32)}}>
+              <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',minHeight:44,columnGap:4}}>
+                <Checkbox testID="login-privacy" checked={agreePrivacy} onPress={()=>setAgreePrivacy(v=>!v)} style={{flexShrink:0}}/>
+                <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegularL3,{flexShrink:1}]}>点击即表示同意</TText>
+                <TPressable accessibilityRole="link" testID="login-privacy-link" onPress={()=>router.push('/privacy')} style={{minWidth:70,minHeight:44,justifyContent:'center'}}>
+                  <TText className="text-[10px] text-[#94ACF6] underline" style={styles.alibabaRegularL3}>《隐私协议》</TText>
+                </TPressable>
+              </View>
+              <View style={{flexDirection:'row',alignItems:'center',minHeight:44,columnGap:4}}>
+                <Checkbox testID="login-remember" checked={rememberMe} onPress={()=>setRememberMe(v=>!v)} style={{flexShrink:0}}/>
+                <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegularL3,{flexShrink:1}]}>记住我</TText>
+              </View>
+            </View>
+            ) : (
+            <View testID="login-preferences" style={{ position: "absolute", left: (screenWidth - 278) / 2, top: 0, width: 278, height: 15 }}>
               <Checkbox testID="login-privacy" checked={agreePrivacy}
                 onPress={() => setAgreePrivacy((value) => !value)}
                 style={{ position: "absolute", left: -16.5, top: -14.5 }} />
@@ -547,12 +566,14 @@ export default function LoginScreen() {
               <Checkbox testID="login-remember" checked={rememberMe}
                 onPress={() => setRememberMe((value) => !value)}
                 style={{ position: "absolute", left: 231 - 16.5, top: -15 }} />
-              <TText className="text-[10px] text-[#545454]"
-                style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 248, top: 0 }]}>
+              <TText numberOfLines={1} className="text-[10px] text-[#545454]"
+                style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 248, top: 0, width: 38, lineHeight:14 }]}>
                 记住我
               </TText>
             </View>
 
+            )}
+            <View pointerEvents="box-none" style={{position:"absolute",top:preferenceExtraHeight,width:screenWidth,height:354}}>
             <TView pointerEvents="none"
               className="absolute h-[46px] rounded-full border-[0.3px] border-[#CCC5E6] bg-white/75"
               style={[styles.whiteGlow, { left: 33 + (screenWidth - 375) / 2, top: 23, width: formWidth }]} />
@@ -609,6 +630,7 @@ export default function LoginScreen() {
                 </TPressable>
               </TView>
             </TLinearGradient>
+            </View>
           </View>
           {/* Export adds 100pt padding on each edge for source radius100
               blur. Keep that viewport at 1:1 so the ellipse stays 278x130. */}

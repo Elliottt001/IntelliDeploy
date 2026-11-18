@@ -12,8 +12,6 @@ test('login labels use loaded effective source font faces including composed pri
       ['记住我','119:76697','AlibabaPuHuiTiRegularL3'],
       ['忘记密码？','119:76709','AlibabaPuHuiTiRegularL3'],
       ['其他登录方式','119:76712','AlibabaPuHuiTiRegularL3'],
-      ['还没有账号？','119:76729','AlibabaPuHuiTiRegularL3'],
-      ['立即注册','119:76729','AlibabaPuHuiTiRegularL3'],
       ['立即登录','119:76699','AlibabaPuHuiTiSemiBold'],
     ];
     for (const [text,id,family] of labels) {
@@ -35,15 +33,12 @@ test('login labels use loaded effective source font faces including composed pri
       },family)).toBe(true);
     }
     await expect(page.getByText('《隐私协议》',{exact:true})).toHaveCSS('text-decoration-line','underline');
-    await expect(page.getByText('还没有账号？',{exact:true})).toHaveCSS('color','rgb(180, 180, 180)');
-    await expect(page.getByText('立即注册',{exact:true})).toHaveCSS('color','rgb(124, 98, 255)');
-    if (width === 375) {
-      for (const [text,id] of [['点击即表示同意《隐私协议》','119:76694'],['记住我','119:76697'],['其他登录方式','119:76712'],['还没有账号？','119:76729']]) {
-        const actual = (await page.getByText(text,{exact:true}).boundingBox())!, raw = sourceBox('119:76618',id);
-        expect(actual.x).toBeCloseTo(raw.x,1);
-        expect(actual.y).toBeCloseTo(raw.y,1);
-      }
-    }
+    await expect(page.getByText('首次使用自动创建账号',{exact:true})).toHaveCSS('font-family','AlibabaPuHuiTiRegularL3');
+    await expect(page.getByText('了解登录方式',{exact:true})).toHaveCSS('color','rgb(124, 98, 255)');
+    // Unified auth splits consent into independent controls and adds a submit hint.
+    // Original source font checks stay above; full-page source comparisons remain separate.
+    await expectTouchTarget(page.getByTestId('login-privacy-link'));
+    expect((await page.getByText('记住我',{exact:true}).boundingBox())!.height).toBeLessThanOrEqual(18);
     for (const id of ['login-privacy','login-remember','login-submit','login-register']) await expectTouchTarget(page.getByTestId(id));
     await expect(page.getByTestId('login-account')).toHaveCSS('font-size','11px');
     await expect(page.getByTestId('login-account')).toHaveCSS('font-family',/AlibabaPuHuiTiLight/);
