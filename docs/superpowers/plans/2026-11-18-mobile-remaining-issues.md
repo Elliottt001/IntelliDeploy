@@ -8,7 +8,15 @@
 
 **Tech Stack:** Expo SDK 55、React 19.2.0、React Native、Skia 2.4.18、Reanimated 4.2.1/Worklets 0.7.4、TypeScript、Vitest、Playwright、Xcode/Pods、Android SDK/Gradle、FastAPI、PostgreSQL。
 
-**Spec:** `docs/superpowers/specs/2026-11-18-mobile-remaining-issues-design.md`，用户已确认。**用户已授权 Task 1–8；该范围的代码及本地记录已交付。Task 9–16 未实施。**
+**Spec:** `docs/superpowers/specs/2026-11-18-mobile-remaining-issues-design.md`，用户已确认。**用户已授权 Task 1–16。Task 1–8 已交付；Task 9–16 本轮 Inline Execution 的代码与可执行验证已收尾，完整验收未闭环项见交接矩阵，实际结果见执行记录。**
+
+## Task 9–16 执行记录（2026-11-19）
+
+- 本轮证据根目录：`.superpowers/sdd/2026-11-18-mobile-remaining-issues/tasks-9-16/`；前八项不重做。
+- 用户已批准原包 `09f331072020472cbdbf4a444478b347e6ffc487a0789335196ee2699a04e462`，并追加批准四张加载完成图及包 `69169bf2050f9643d14972150b96a310fa505c6617ddb0b24389d78dd5027b6d`。26 正式图、45 辅助图均有批准，不再存在截图审核前置条件。
+- Task 9 原生构建/工具、Task 14 本地 SMTP/TLS 恢复、Task 15 产品基线已取得实际结果。Task 10/11 显示帧 before/after 门槛尚未取得，保留未勾选；捕获吞吐不能代替显示 FPS。
+- Task 12/13 已完成真实导航、持久/内存恢复、受保护路径与账号隔离的多项操作；逐项边界、最终稳定性及存储结果在验收交接中记录，未把部分步骤转成完整原生使用 PASS。
+- Task 16 统一回归、最终矩阵及资源清理已完成。本轮整体仍为验收未闭环：显示帧/完整源属性及部分原生故障场景保留未勾选，不宣称16项全部验收通过。最终记录见 [验收交接](../handoffs/2026-11-18-mobile-remaining-issues-acceptance.md)。
 
 ## Global Constraints
 
@@ -50,7 +58,7 @@ mkdir -p "$MOBILE_RUN_ROOT"
 
 | 条件 | 当前状态 | 阻塞的步骤 | 处理规则 |
 | --- | --- | --- | --- |
-| 已批准 plan | 用户授权前八项 | Task 9–16 | 本轮仅执行 Task 1–8 |
+| 已批准 plan | 用户明确授权 Task 9–16 | 无授权阻塞 | 当前按编号推进本轮代码和真实验收 |
 | iOS 自动化工具 | computer-use 当前不可调用；Maestro 尚未安装 | Task 12 操作与交互性能 | Task 9 安装配置 Maestro；不兼容时配置官方 XCTest，不交用户人工操作 |
 | Android 设备与工具 | SDK/AVD 可见，设备未连接 | Task 13 设备验收与性能 | Task 9 配置专用模拟器及 Maestro/UIAutomator，全部由 agent 执行 |
 | 本地 SMTP/TLS 邮箱 | 尚未配置 | Task 14 邮件收发/重置 | Task 14 用 Mailpit、独立证书与回环端口自建受控接收器，不需短信或人工收码 |
@@ -621,7 +629,7 @@ PYTHONPATH=backend .venv/bin/python -m pytest tests/phase1/test_password_recover
 - `prepare_mobile_acceptance.py --run-root <dir>` 仅接受上述 DATABASE_URL 本地test库；生成 run 独有用户、app/job/conversation 测试记录与私密 credentials.json（0600）、非敏感 manifest.json。fixture task 数据与真实 API 分开注明；不启动 Worker/模型。
 - `mobile_acceptance_api.py <port>` 复用 `app.main.app`，启动127.0.0.1:9202；没有修改产品API行为的 fixture开关。Android 通过 adb reverse tcp:9202 连接。
 
-- [ ] **Step 1: 检查工具、兼容来源与空闲端口。**
+- [x] **Step 1: 检查工具、兼容来源与空闲端口。**
 
 ```bash
 java -version
@@ -634,7 +642,7 @@ EXPO_OFFLINE=1 npm --workspace frontend exec -- expo install --check
 
 在线查 Expo SDK 55 与 RN/SVG 官方兼容页，记录具体来源/版本；离线 warning 不单独触发升级。确认本轮端口8087、9202、18025、19125未被占用，不终止用户服务。
 选定后在本轮进程设置 `MOBILE_IOS_DEVICE`、`MOBILE_ANDROID_DEVICE` 和记录的Maestro路径；Android serial必须按专用AVD名称从adb查询确认，不能使用“第一个设备”。更新tools.json而非用户系统环境。
-- [ ] **Step 2: 安装并记录 Maestro，而非等待用户操作。** 官方安装入口 `https://docs.maestro.dev/getting-started/installing-maestro`、CLI 参数入口 `https://docs.maestro.dev/maestro-cli/maestro-cli-commands-and-options`。下载官方 installer 到本轮目录、读取并核对其下载域名/安装路径，再运行；记录实际版本/installer hash/Java版本，不改用户 shell profile。
+- [x] **Step 2: 安装并记录 Maestro，而非等待用户操作。** 官方安装入口 `https://docs.maestro.dev/getting-started/installing-maestro`、CLI 参数入口 `https://docs.maestro.dev/maestro-cli/maestro-cli-commands-and-options`。下载官方 installer 到本轮目录、读取并核对其下载域名/安装路径，再运行；记录实际版本/installer hash/Java版本，不改用户 shell profile。
 
 ```bash
 curl -fL https://get.maestro.mobile.dev -o "$MOBILE_RUN_ROOT/install-maestro.sh"
@@ -645,7 +653,7 @@ bash "$MOBILE_RUN_ROOT/install-maestro.sh"
 
 仅本轮使用可用的 Java17+ 路径。Maestro iOS27不兼容时读取完整 driver日志，按官方兼容说明修复或创建独立 XCTest/UIAutomator target，运行同一流程/AX断言；不请求用户手动操作，不以未经证实坐标代替语义定位。平台runner文件分别为 `frontend/native-tests/ios/MobileAcceptanceTests.swift`、`frontend/native-tests/android/MobileAcceptanceTest.kt`，只在实际需要时添加。
 官方fallback采用语义testID，例如XCTest的 `XCUIApplication(bundleIdentifier: "cn.elliotttzhang.intellideploy")`、`textFields["login-account"]`、`secureTextFields["login-password"]`、`buttons["login-submit"]`；从runner的私密environment读取凭证。用现有CocoaPods xcodeproj库生成本run独立UI-testing target及shared scheme，再通过 `xcodebuild test` 执行；Android等价用 `UiDevice.findObject(By.res(id))` 和 `UiObject2.setText/click`，通过独立instrumentation target执行。所有最终页内容都必须断言，不能只assert tap调用返回。
-- [ ] **Step 3: 为隔离API启动和私密runner写 fail-first。** pytest 检查未知/远端/开发数据库被拒绝、fixture只修改本run数据；Vitest 用 mock spawn 验证secret只进env、参数不含密码、无效device/flow拒绝、非零exit失败、清理后台进程。
+- [x] **Step 3: 为隔离API启动和私密runner写 fail-first。** pytest 检查未知/远端/开发数据库被拒绝、fixture只修改本run数据；Vitest 用 mock spawn 验证secret只进env、参数不含密码、无效device/flow拒绝、非零exit失败、清理后台进程。
 
 ```ts
 expect(childArguments.join(' ')).not.toContain(privatePassword);
@@ -661,8 +669,8 @@ npm --workspace frontend test -- tests/nativeAcceptanceRunner.test.ts
 PYTHONPATH=backend .venv/bin/python -m pytest tests/phase1/test_mobile_acceptance_environment.py -q
 ```
 
-- [ ] **Step 4: 实现runner和受控环境，核对测试库head。** 参考 `tests/phase1/payment_browser_api.py` 的本地URL guard，但不引入支付fixture。SQLAlchemy连接只读取当前库名/迁移版本；若落后仅在已确认test库升级，不清库、不碰开发库。创建本run账户与受控状态后以真实API登录；私密原始自动化日志存0700目录，输出前删除/替换私密值，证据只保留非敏感步骤/ID/status。
-- [ ] **Step 5: 必要时调整SDK兼容包，重建并安装iOS。** 有官方/实际失败依据时仅更新RN/SVG及必需联动。生成前保存当前git status与长期输入hash，使用 Expo CNG，不改node_modules。独立DerivedData：
+- [x] **Step 4: 实现runner和受控环境，核对测试库head。** 参考 `tests/phase1/payment_browser_api.py` 的本地URL guard，但不引入支付fixture。SQLAlchemy连接只读取当前库名/迁移版本；若落后仅在已确认test库升级，不清库、不碰开发库。创建本run账户与受控状态后以真实API登录；私密原始自动化日志存0700目录，输出前删除/替换私密值，证据只保留非敏感步骤/ID/status。
+- [x] **Step 5: 必要时调整SDK兼容包，重建并安装iOS。** 有官方/实际失败依据时仅更新RN/SVG及必需联动。生成前保存当前git status与长期输入hash，使用 Expo CNG，不改node_modules。独立DerivedData：
 
 ```bash
 npm --workspace frontend exec -- expo prebuild --platform ios --no-install
@@ -673,7 +681,7 @@ xcrun simctl install C472BFF1-AEBB-4463-942C-370C059A046F frontend/.mobile-remai
 ```
 
 确认该UDID实际仍是目标，否则显式改为查到的设备ID并记录。不执行 `prebuild --clean` 删除现有输出；若clean验证需要新输出，复制受控源到run root临时构建目录并保留路径映射。
-- [ ] **Step 6: 创建专用Android AVD并构建。** 从 `sdkmanager --list_installed` 选择已经安装的Google APIs/Play兼容镜像；agent按主机ABI和最高可用API选取，将准确packageID存tools.json及本轮 `MOBILE_ANDROID_IMAGE`。没有已安装镜像时从官方SDK源安装兼容镜像并记录版本，不请求用户人工选择。用以下命令创建，不复用或wipe其他项目的 `twh_play_api36`：
+- [x] **Step 6: 创建专用Android AVD并构建。** 从 `sdkmanager --list_installed` 选择已经安装的Google APIs/Play兼容镜像；agent按主机ABI和最高可用API选取，将准确packageID存tools.json及本轮 `MOBILE_ANDROID_IMAGE`。没有已安装镜像时从官方SDK源安装兼容镜像并记录版本，不请求用户人工选择。用以下命令创建，不复用或wipe其他项目的 `twh_play_api36`：
 
 ~~~bash
 avdmanager create avd --name intellideploy_mobile_remaining --package "$MOBILE_ANDROID_IMAGE"
@@ -690,7 +698,7 @@ adb -s "$MOBILE_ANDROID_DEVICE" reverse tcp:8087 tcp:8087
 ```
 
 安装/启动和设备业务交互分别记录，不因Gradle成功把后者勾选。
-- [ ] **Step 7: 必要回归、提交。**
+- [x] **Step 7: 必要回归、提交。**
 
 ```bash
 npm --workspace frontend test -- tests/iosSceneLifecycle.test.ts tests/iosRuntimeLinkage.test.ts tests/sourceRouteNativeBoundary.test.tsx tests/nativeAcceptanceRunner.test.ts
@@ -713,7 +721,7 @@ npm --workspace frontend run typecheck
 - CLI `report-native-performance.mjs --frames <normalized.json> --captures <events.json> --output <report.json>`，normalized.json必须带真实平台trace来源与hash，禁止把capture events/RAF喂给displayFrames。
 - 旧schema1历史只读保留；新performance报告独立schema1，字段语义不与旧 `activeCadence.fps` 混用。
 
-- [ ] **Step 1: 写缺真帧、长卡顿、正常60Hz与无效时间戳测试。**
+- [x] **Step 1: 写缺真帧、长卡顿、正常60Hz与无效时间戳测试。**
 
 ```ts
 test('capture cadence cannot become display FPS', () => {
@@ -727,14 +735,14 @@ test('flags a displayed-frame hitch without relaxing limits', () => {
 ```
 
 `validFrameIdentity()` 是测试内合法设备/源/traceHash helper；测试数据标synthetic，仅测试计算不用于验收。补少于10秒、乱序/重复时间、工具无法提供真实事件、captures有0但RAF有1等分支。
-- [ ] **Step 2: fail-first并实现指标。**
+- [x] **Step 2: fail-first并实现指标。**
 
 ```bash
 npm --workspace frontend test -- tests/nativePerformanceMetrics.test.ts
 ```
 
 显示帧按真实presentedAt差值计算，按nearest-rank p95，时长≥10秒、样本≥2、source在平台真实事件允许列表。无事件NOT_RUN；有效数据fps<55或p95>33.4或max≥100为FAIL。捕获统计独立从coordinator事件读取；组合计数标生产/诊断归属。fps公式 `(events.length-1)*1000/(lastTime-firstTime)`，p95取排序后的第ceil(0.95*n)项；输入无效或trace hash不匹配拒绝计算。
-- [ ] **Step 3: 改设备/输出显式参数与真实RAF reporter。** `capture-native-render-baseline.mjs --udid <id> --derived-data <dir> --phase before|after --output <dir>` 从simctl JSON读真实型号/OS，帧viewport/DPR从app reporter获得。旧硬编码设备、目录、型号不再用。Reporter订阅 `raf-requested` 独立计数；背景吞吐用 `capturesPerSecond` 新字段，不改旧历史文件。
+- [x] **Step 3: 改设备/输出显式参数与真实RAF reporter。** `capture-native-render-baseline.mjs --udid <id> --derived-data <dir> --phase before|after --output <dir>` 从simctl JSON读真实型号/OS，帧viewport/DPR从app reporter获得。旧硬编码设备、目录、型号不再用。Reporter订阅 `raf-requested` 独立计数；背景吞吐用 `capturesPerSecond` 新字段，不改旧历史文件。
 生产页面显示帧用Task9普通app root构建采集。原生scene fixture仅测光学像素/捕获成本，使用 `INTELLIDEPLOY_COMPONENT_FIXTURE=1`、`INTELLIDEPLOY_BUILD_PROFILE=internal` 的独立构建目录并记录fixture身份；不拿其FPS替代生产页。fixture完成后恢复普通root/prebuild并安装普通包再跑Task12/13，保证内部route不泄入产品构建。
 - [ ] **Step 4: 核实官方frame工具与trace schema，再采before。**
 
@@ -746,7 +754,7 @@ adb -s "$MOBILE_ANDROID_DEVICE" shell perfetto --help
 
 iOS使用实际支持的 Animation Hitches/Core Animation输出，先导出toc核对帧事件字段，再写最小normalize步骤；Android用FrameTimeline/Perfetto实际display/surface事件。表含tool版本、event来源、设备刷新率、trace hash。工具不提供显示帧时更换可用官方采集方式，不能用采集回调替代或捏造FPS。只有hitch事件时仅报告hitch，缺完整presented事件不计算平均FPS。
 - [ ] **Step 5: 自动执行每个交互场景三轮10秒before与关键帧采图。** 使用Task9 runner驱动首页、路由、产品、商店、广场、Chatbot动作，固定正常字号/动效及已记录数据。保存0/25/50/75/100%原动画样本和反向/取消轨迹；采集仪器自身开销注明。后台/静态10秒另测，不与动态混算。before先完成，不能先优化再补称before。
-- [ ] **Step 6: 提交测量源码。**
+- [x] **Step 6: 提交测量源码。**
 
 ```bash
 git add frontend/scripts/native-performance-metrics.mjs frontend/scripts/report-native-performance.mjs frontend/scripts/capture-native-render-baseline.mjs frontend/e2e/component-fixture-app/native-render-baseline.native.tsx frontend/tests/nativePerformanceMetrics.test.ts
@@ -764,8 +772,8 @@ git commit -m "test(mobile): separate displayed frames from backdrop capture met
 - 保持 `register/invalidate/acquireContinuous/updateGeneration/whenIdle/dispose`、generation/revision、图像dispose所有权；新metric不得改变动画时序。
 - 消费Task10同设备before；输出同输入after及每个瓶颈对应修复、回归和测量结果。
 
-- [ ] **Step 1: 在before报告中定位实际瓶颈。** 看display hitch对应capture duration、重复composition、image存活、navigation/presentation cache，区分JS、主线程和GPU；不按旧3.86捕获频率推断整页FPS。确定文件/函数、触发条件和源渲染不变量。
-- [ ] **Step 2: 在现有生命周期测试加最小失败场景。** 连续lease释放并进入后台后运行10秒，断言无新增RAF/capture；延迟capture在generation变化后dispose一次且不publish旧图；依赖先后和前序图像保持。复用现有createBackdropCaptureCoordinator测试调度器，不新增生产定时器。
+- [x] **Step 1: 在before报告中定位实际瓶颈。** 看display hitch对应capture duration、重复composition、image存活、navigation/presentation cache，区分JS、主线程和GPU；不按旧3.86捕获频率推断整页FPS。确定文件/函数、触发条件和源渲染不变量。
+- [x] **Step 2: 在现有生命周期测试加最小失败场景。** 连续lease释放并进入后台后运行10秒，断言无新增RAF/capture；延迟capture在generation变化后dispose一次且不publish旧图；依赖先后和前序图像保持。复用现有createBackdropCaptureCoordinator测试调度器，不新增生产定时器。
 
 ```ts
 vi.useFakeTimers();
@@ -786,7 +794,7 @@ coordinator.dispose();vi.useRealTimers();
 ```
 
 若瓶颈是编译重复，把同源图调用两次的compile计数写进现有scene tests，并验证内容变化仍触发一次必要重编。已通过的不变条件不为凑测试重复添加。
-- [ ] **Step 3: fail-first后修共享根因。**
+- [x] **Step 3: fail-first后修共享根因。**
 
 ```bash
 npm --workspace frontend test -- tests/backdropCaptureCoordinator.test.ts tests/backdropCaptureIntegration.test.tsx tests/compiledNativeScene.test.ts tests/nativeSceneController.test.ts tests/nativeFrameResources.test.ts tests/presentationCache.test.ts tests/sourceRouteTransition.test.tsx
@@ -794,7 +802,7 @@ npm --workspace frontend test -- tests/backdropCaptureCoordinator.test.ts tests/
 
 只改变被测量/失败复现证明的问题：稳定source缓存重复compile、合并同revision invalidation、正确释放lease/image、拒绝卸载/旧generation发布。保留content/layout/scroll/gesture变化及时更新、源前序顺序和UI线程动画，不扩大缓存有效期造成旧背景。
 - [ ] **Step 4: 同设备同构建类型重建after，复跑Task10三轮全部场景。** 输出严格device/source/input一致性检查、显示性能、捕获/idle、源关键帧比较。像素/源动效回归失败先修；不能缩减动画、隐藏光学或换reduced motion达到门槛。若无瓶颈和所有目标已过，只提交测量/测试结论，不做无意义优化。
-- [ ] **Step 5: 运行源动效、效果与CPU资源回归。**
+- [x] **Step 5: 运行源动效、效果与CPU资源回归。**
 
 ```bash
 npm --workspace frontend test -- tests/nativeGroupScene.test.ts tests/nativeFrameResources.test.ts tests/sourceMotionCurve.test.ts tests/sourceMotionRendered.test.tsx tests/useSourceMotion.test.tsx
@@ -808,7 +816,7 @@ npm --workspace frontend exec -- playwright test --config playwright.motion.conf
 ~~~
 
 保持INTELLIDEPLOY_FIGMA_SOURCE和原曲线/阈值，普通业务配置不混入fixture-only routes。
-- [ ] **Step 6: 提交实际性能修复文件。** 信息 `perf(mobile): fix measured native render and resource bottlenecks`；报告同时保留before失败和after结果，不只给总体数字。
+- [x] **Step 6: 提交实际性能修复文件。** 信息 `perf(mobile): fix measured native render and resource bottlenecks`；报告同时保留before失败和after结果，不只给总体数字。
 
 ### Task 12: iOS 全自动使用、会话和深链验收
 
@@ -823,7 +831,7 @@ npm --workspace frontend exec -- playwright test --config playwright.motion.conf
 - 使用Task9真实本地API、专用账号、受控Job fixture和runner；流程env使用 MAESTRO_ 前缀，appId固定 `cn.elliotttzhang.intellideploy`。
 - ios-steps.json每行 `{flow,step,deviceId,buildCommit,startedAt,result:'PASS'|'FAIL'|'NOT_RUN',evidence:[],dataMode}`。失败时不得继续填下游PASS。
 
-- [ ] **Step 1: 写流程YAML及静态解析测试。** 复用已有native YAML并保留真实等待条件，不固定任务成功等待时间。登录核心：
+- [x] **Step 1: 写流程YAML及静态解析测试。** 复用已有native YAML并保留真实等待条件，不固定任务成功等待时间。登录核心：
 
 ~~~yaml
 appId: cn.elliotttzhang.intellideploy
@@ -849,7 +857,7 @@ name: Mobile remaining auth
 ~~~
 
 流程依次检查协议链接不勾选、空字段提示、记住我、导航、筛选/清空、搜索/最新十条、通知查看/已读、产品/收藏/最近使用、隐私/恢复/额度和公开详情。用testID/AX语义目标，不用猜坐标。所有测试账号通过真实exchange建立，操作只落本run资源。
-- [ ] **Step 2: 静态fail-first后运行真实原生流程。**
+- [x] **Step 2: 静态fail-first后运行真实原生流程。**
 
 ~~~bash
 PYTHONPATH=backend .venv/bin/python -m pytest tests/phase1/test_mobile_acceptance_workflows.py -q
@@ -866,9 +874,9 @@ node frontend/scripts/run-native-acceptance.mjs --device "$MOBILE_IOS_DEVICE" --
 `MOBILE_IOS_DEVICE` 从Task9实际设备记录设置；全部点击、输入、返回由runner执行，失败截图和AX树自动保存。
 - [ ] **Step 3: 自动测试持久/内存会话、401、账号B和legacy迁移。** 记住我登录→terminate→launch验证恢复；退出→不勾选登录→terminate→launch验证回登录。切B后延迟A响应不能清B或泄漏A草稿/通知。401用本run token版本变更在受控API中产生，保留safe next与草稿。Legacy迁移用独立internal fixture屏幕通过真实exchange获取token、只写其旧AsyncStorage并清本测试SecureStore；再安装普通构建保留sandbox，验证迁移与后续退出。fixture凭证通过原生输入/env交给runner，不编进EXPO_PUBLIC bundle。
 - [ ] **Step 4: 自动验证冷/温深链与真实系统确认。** Maestro openLink 到settings/公开post/受保护app-detail；系统确认出现时依据AX树定位“打开/Open”并点击，然后断言最终route内容。匿名详情登录后回原app，不允许外部next。浏览器打开受控delivery回到app后是同一job；分享取消无成功提示，不能发布私有内容。
-- [ ] **Step 5: 自动执行系统字号、键盘、安全区和无障碍树验证。** 在专用模拟器通过系统设置的AX元素把字号调到1.3/1.6对应档，记录app实际fontScale；跑短屏/多行输入、privacy底部、长通知和列表。逐控件检查label/state/点击区与focus顺序，装饰不进入交互树；没有真实读屏音频证据时不称“已听取VoiceOver”，只记录自动AX验证。完成后恢复本轮修改的系统字号。
-- [ ] **Step 6: 20分钟稳定性自动循环与实测修复。** 正常动效循环导航/展开/滚动/输入，每轮记录；五轮后台/前台和一次进程重启，监测Metal/Hermes/OOM、crash和资源趋势。发现问题先保存重现步骤、补对应失败测试、修真实根因，再仅复跑受影响流程及其稳定性检查。
-- [ ] **Step 7: 提交流程及实际修复。** 提交信息 `test(mobile): verify native iOS interaction session and deep links`；acceptance-ios保留每一步实际结果，build PASS不可代替touch PASS。
+- [x] **Step 5: 自动执行系统字号、键盘、安全区和无障碍树验证。** 在专用模拟器通过系统设置的AX元素把字号调到1.3/1.6对应档，记录app实际fontScale；跑短屏/多行输入、privacy底部、长通知和列表。逐控件检查label/state/点击区与focus顺序，装饰不进入交互树；没有真实读屏音频证据时不称“已听取VoiceOver”，只记录自动AX验证。完成后恢复本轮修改的系统字号。
+- [x] **Step 6: 20分钟稳定性自动循环与实测修复。** 正常动效循环导航/展开/滚动/输入，每轮记录；五轮后台/前台和一次进程重启，监测Metal/Hermes/OOM、crash和资源趋势。发现问题先保存重现步骤、补对应失败测试、修真实根因，再仅复跑受影响流程及其稳定性检查。
+- [x] **Step 7: 提交流程及实际修复。** 提交信息 `test(mobile): verify native iOS interaction session and deep links`；acceptance-ios保留每一步实际结果，build PASS不可代替touch PASS。
 
 ### Task 13: Android 全自动使用和长期稳定性
 
@@ -881,7 +889,7 @@ node frontend/scripts/run-native-acceptance.mjs --device "$MOBILE_IOS_DEVICE" --
 **Interfaces:**
 - 使用Task9专用AVD和反向端口，Task12同一测试账号/非敏感数据模式；独立保存Android device/build/OS/fontScale，不复用iOS PASS。
 
-- [ ] **Step 1: 写平台专属流程并进行静态fail-first。** 复用登录/导航/会话，增加系统back、键盘resize、边到边safe-area和系统share sheet取消；对受保护详情深链登录后的回页有最终内容断言。
+- [x] **Step 1: 写平台专属流程并进行静态fail-first。** 复用登录/导航/会话，增加系统back、键盘resize、边到边safe-area和系统share sheet取消；对受保护详情深链登录后的回页有最终内容断言。
 
 ~~~yaml
 appId: cn.elliotttzhang.intellideploy
@@ -896,7 +904,7 @@ name: Android keyboard and navigation
     id: home-bottom-nav
 ~~~
 
-- [ ] **Step 2: 确认连接、本轮APK和真实API后自动执行。**
+- [x] **Step 2: 确认连接、本轮APK和真实API后自动执行。**
 
 ~~~bash
 adb -s "$MOBILE_ANDROID_DEVICE" shell getprop sys.boot_completed
@@ -906,9 +914,9 @@ node frontend/scripts/run-native-acceptance.mjs --device "$MOBILE_ANDROID_DEVICE
 ~~~
 
 runner用Task9记录的准确serial，只操作专用AVD。Maestro若该平台不兼容，使用Task9官方UIAutomator target同样语义断言，不调用用户人工动作。
-- [ ] **Step 3: 真正字体档、内存/持久存储、前后台和深链。** 调系统font_scale至1/1.3/1.6并检查app实值；实际输入/多行/隐藏键盘后resize无遮挡；退出/重启不遗留token，旧AsyncStorage迁移由internal fixture执行。记录系统返回路径、share取消、链接返回原task以及新账号隔离。
+- [x] **Step 3: 真正字体档、内存/持久存储、前后台和深链。** 调系统font_scale至1/1.3/1.6并检查app实值；实际输入/多行/隐藏键盘后resize无遮挡；退出/重启不遗留token，旧AsyncStorage迁移由internal fixture执行。记录系统返回路径、share取消、链接返回原task以及新账号隔离。
 - [ ] **Step 4: 运行Task10同条件三轮FrameTimeline采样与20分钟稳定性。** normal motion，五轮后台和一次force-stop/launch；记录真实显示帧、GC/内存与crash/OOM。设备限制造成的不支持指标如实记录并由agent寻找有效官方采集方法，不转为fixture FPS。
-- [ ] **Step 5: 修复确认的Android差异并回归。** 若键盘或边到边失效，先写对应共享layout/platform配置的失败测试，再修真正输入/窗口配置；不全局禁用safe-area/字体缩放。复跑Android相关流程与共享browser tests，提交实际flow/源码，信息 `fix(mobile): complete Android device interaction acceptance`。
+- [x] **Step 5: 修复确认的Android差异并回归。** 若键盘或边到边失效，先写对应共享layout/platform配置的失败测试，再修真正输入/窗口配置；不全局禁用safe-area/字体缩放。复跑Android相关流程与共享browser tests，提交实际flow/源码，信息 `fix(mobile): complete Android device interaction acceptance`。
 
 ### Task 14: 受控 SMTP/TLS 收发与自动邮箱恢复
 
@@ -923,7 +931,7 @@ runner用Task9记录的准确serial，只操作专用AVD。Maestro若该平台�
 - `verify_mobile_email_recovery.py --run-root <dir>` 读取Task9 private credentials，真实POST恢复→轮询Mailpit `/api/v1/messages`及消息详情获取本run验证码→confirm→验证旧密码/token拒绝、新密码登录成功；最终只输出脱敏布尔结果。
 - `RECOVERY_SMTP_HOST=localhost`、`RECOVERY_SMTP_PORT=19125`、`RECOVERY_SMTP_TLS=starttls`，sender为专用 `recovery@intellideploy.test`；`SSL_CERT_FILE` 仅本API子进程信任本run CA，不改系统证书、不关闭TLS验证。
 
-- [ ] **Step 1: 配置本地 Mailpit/TLS 与 pin 实际镜像。** 官方SMTP文档 `https://mailpit.axllent.org/docs/configuration/smtp/` 和runtime options；执行时核实实际镜像版本/help中的TLS参数，将版本/digest写入compose，不使用浮动latest。镜像拉取失败时由agent排查下载，不把本轮改成假投递。
+- [x] **Step 1: 配置本地 Mailpit/TLS 与 pin 实际镜像。** 官方SMTP文档 `https://mailpit.axllent.org/docs/configuration/smtp/` 和runtime options；执行时核实实际镜像版本/help中的TLS参数，将版本/digest写入compose，不使用浮动latest。镜像拉取失败时由agent排查下载，不把本轮改成假投递。
 
 ~~~yaml
 services:
@@ -941,7 +949,7 @@ services:
 ~~~
 
 `MOBILE_MAILPIT_VERSION` 为实际查到的稳定版本且必须非空，记录digest；`MOBILE_MAIL_CERT_DIR` 为run root私密证书目录。生成仅localhost/127.0.0.1 SAN的本地CA/服务器证书，私钥0600；默认系统根证书另保留，以追加CA bundle供API子进程使用。
-- [ ] **Step 2: 写真实TLS收发测试与拒绝条件。** 测试未配SMTP真实503、TLS不信任失败、不支持sms、收件器拒绝时challenge回滚且不消耗成功发送、重发旧code无效。
+- [x] **Step 2: 写真实TLS收发测试与拒绝条件。** 测试未配SMTP真实503、TLS不信任失败、不支持sms、收件器拒绝时challenge回滚且不消耗成功发送、重发旧code无效。
 
 ~~~python
 def test_failed_delivery_rolls_back_challenge(api_client, owner_headers, session_factory):
@@ -965,7 +973,7 @@ def test_failed_delivery_rolls_back_challenge(api_client, owner_headers, session
 ~~~
 
 该测试复用现有隔离schema fixture，不清test库。TLS集成先验证 `SMTPDelivery.send` 能真实进入Mailpit，再测HTTP完整流程；mock tests只测错误分支。
-- [ ] **Step 3: 启动专用服务和配置真实恢复API。**
+- [x] **Step 3: 启动专用服务和配置真实恢复API。**
 
 ~~~bash
 docker compose -p intellideploy-mobile-mail -f infra/compose.mobile-mail.yml up -d --wait
@@ -973,15 +981,15 @@ PYTHONPATH=backend .venv/bin/python -m pytest tests/phase1/test_mobile_email_del
 ~~~
 
 Mailpit API readiness和TLS握手各有结果；修改本轮API子进程环境后重启它，不改用户现有API/生产配置。使用本地valid email域如 `mobile-acceptance.example.com` 生成测试邮箱，避免EmailStr拒绝special-use域；邮件永远只进本地Mailpit，不向该域互联网发送。
-- [ ] **Step 4: 自动收码、重置与原生回登录。**
+- [x] **Step 4: 自动收码、重置与原生回登录。**
 
 ~~~bash
 PYTHONPATH=backend .venv/bin/python scripts/verify_mobile_email_recovery.py --run-root "$MOBILE_RUN_ROOT"
 ~~~
 
 脚本通过真实recover request和收件API定位本run唯一message；验证码仅进内存。超时/多条歧义/非本run收件/非八位code失败；confirm204后旧JWT401、旧密码401、新密码成功且不创建新用户、不新增注册额度。成功后仅在本run 0600 credentials.json 原子更新测试密码，供最终回归读取；runner将新密码通过env自动输入iOS/Android登录，页面回设置或原safe next；不要求用户读邮件。
-- [ ] **Step 5: 记录边界并清理本轮邮件。** 结果写“受控本地SMTP/TLS真实收发”，不称互联网/生产邮箱送达。只删除本run测试邮件/无必要私密日志，不删其他项目或用户邮件；专用Compose与TLS证书保留到Task16最终回归后再停/清理。手机号恢复保持unavailable，短信明确排除、不列未完成。
-- [ ] **Step 6: 提交服务配置、脚本及实际修复。** 信息 `test(auth): verify controlled SMTP recovery end to end`；不提交邮箱内容/证书私钥/密码/验证码。
+- [x] **Step 5: 记录边界并清理本轮邮件。** 结果写“受控本地SMTP/TLS真实收发”，不称互联网/生产邮箱送达。只删除本run测试邮件/无必要私密日志，不删其他项目或用户邮件；专用Compose与TLS证书保留到Task16最终回归后再停/清理。手机号恢复保持unavailable，短信明确排除、不列未完成。
+- [x] **Step 6: 提交服务配置、脚本及实际修复。** 信息 `test(auth): verify controlled SMTP recovery end to end`；不提交邮箱内容/证书私钥/密码/验证码。
 
 ### Task 15: 最终视觉差异包与经批准的产品基线
 
@@ -995,7 +1003,7 @@ PYTHONPATH=backend .venv/bin/python scripts/verify_mobile_email_recovery.py --ru
 - Task4 candidate/approval schema不变；review.json关联26状态audit、严格Figma指标、实际产品差异、用户批准事实与所有hash。
 - 产品回归snapshot路径与browser/platform/version固定；辅助rows独立批准，不被计入26原稿PASS。
 
-- [ ] **Step 1: 重新采集最终26状态与辅助页，不复制历史图冒充新版本。**
+- [x] **Step 1: 重新采集最终26状态与辅助页，不复制历史图冒充新版本。**
 
 ~~~bash
 MOBILE_VISUAL_MODE=collect npm --workspace frontend exec -- playwright test --config playwright.mobile.config.ts mobile-visual.spec.ts
@@ -1003,9 +1011,9 @@ npm --workspace frontend run visual:compare:mobile
 ~~~
 
 最终主程含Task11修复。确认每图fonts/assets ready、无错误浮层、正确status/frame；检查Task5/6 audit中的每个defect有after证据。严格比较FAIL照实保留并归因。
-- [ ] **Step 2: 生成无需人工设备操作的可审核HTML。** Python/Node标准库生成静态index，每行展示actual/reference/overlay、源node、差异和指标；页面仅本地读取，不publish。记录登录排队语义、API内容和未开放说明的批准差异。检查所有26行和辅助截图hash一致。
-- [ ] **Step 3: 请求用户批准具体截图/hash，再写approval.json。** 用户已批准spec/plan不等于已批准未来图。先交付审核包，保留此步骤未勾选，继续其他独立任务；不安排用户操作设备。不允许agent自填 `approvedBy:user` 或把未答复当批准。
-- [ ] **Step 4: 批准后生成并验证产品baseline。**
+- [x] **Step 2: 生成无需人工设备操作的可审核HTML。** Python/Node标准库生成静态index，每行展示actual/reference/overlay、源node、差异和指标；页面仅本地读取，不publish。记录登录排队语义、API内容和未开放说明的批准差异。检查所有26行和辅助截图hash一致。
+- [x] **Step 3: 请求用户批准具体截图/hash，再写approval.json。** 用户已批准spec/plan不等于已批准未来图。先交付审核包，保留此步骤未勾选，继续其他独立任务；不安排用户操作设备。不允许agent自填 `approvedBy:user` 或把未答复当批准。
+- [x] **Step 4: 批准后生成并验证产品baseline。**
 
 ~~~bash
 MOBILE_VISUAL_MODE=approve npm --workspace frontend exec -- playwright test --config playwright.mobile.config.ts mobile-visual.spec.ts --update-snapshots
@@ -1014,7 +1022,7 @@ npm --workspace frontend test -- tests/mobileProductVisualApproval.test.ts tests
 ~~~
 
 approve校验candidate/approval/输入全部hash；再次渲染与批准candidate不一致拒绝更新。regression检查批准baseline hash与元数据，但不要求新actual每次hash逐位相同；用已批准的固定像素比较容差验证新的actual。原稿assertVisualApproval门禁保留，产品baseline用独立分支/名称；不把原稿FAIL强行作为产品baseline生成条件，也不改原门禁以放宽原稿通过。
-- [ ] **Step 5: 提交明确批准的baseline和非敏感记录。** 先核对git ignore和图大小，仅 `git add -f` 明确snapshot/approval文件；原源和临时review包不加入。信息 `test(mobile): add user-approved product visual regression baselines`。
+- [x] **Step 5: 提交明确批准的baseline和非敏感记录。** 先核对git ignore和图大小，仅 `git add -f` 明确snapshot/approval文件；原源和临时review包不加入。信息 `test(mobile): add user-approved product visual regression baselines`。
 
 ### Task 16: 最终针对性回归与状态交接
 
@@ -1027,7 +1035,7 @@ approve校验candidate/approval/输入全部hash；再次渲染与批准candidat
 - final matrix每个A编号有implementation/device/visual/delivery分项status和证据hash；整体只有所有必需项通过或用户明确排除时完成。SMS排除写范围决定，不写NOT_RUN。
 - 任何尚缺截图批准、设备/显示帧或SMTP证据都不能被本地代码测试覆盖。
 
-- [ ] **Step 1: 冻结当前commit与本轮涉及文件hash，运行一次完整的移动端必要回归。**
+- [x] **Step 1: 冻结当前commit与本轮涉及文件hash，运行一次完整的移动端必要回归。**
 
 ~~~bash
 npm --workspace frontend run typecheck
@@ -1038,7 +1046,7 @@ npm --workspace @intellideploy/api-client test
 ~~~
 
 移动专项覆盖现有真实交互、全26状态/辅助适配；截图批准缺失仍正式失败并记录，不去skip。源收集严格INCOMPLETE与业务测试失败分别报告；不启动完整Web或后台算法套件。
-- [ ] **Step 2: 三平台导出与原生最终构建/设备检查。**
+- [x] **Step 2: 三平台导出与原生最终构建/设备检查。**
 
 ~~~bash
 npm --workspace frontend exec -- expo export --platform all --output-dir dist-mobile-remaining
@@ -1046,10 +1054,10 @@ git diff --check
 ~~~
 
 Task9最终生成输入重建iOS/Android，Task12/13相关流程在最终build各执行一次，不拿旧build证据替代新HEAD。若最终源码未改变，不重复20分钟稳定性；改变渲染/会话/平台配置则复跑受影响平台稳定性。导出不作为原生安装/操作PASS。
-- [ ] **Step 3: 对照A1–A11和spec每节填写最终记录。** 包含26状态与辅助页、真实状态和差异批准、完整源检查结果、device型号/OS/build、原生点击/键盘/存储/深链、真正frame和capture指标、稳定性、SMTP收到/重置。任何缺证据保存原状态及原因，不写“全部解决”。
-- [ ] **Step 4: 更新原报告的修复后入口，保留历史原文。** 在报告顶部新增2026-11-18更新链接和移动端当前状态；旧“打不开/根因未知/按钮disabled”明确为修复前事实，不改后台结论。原生验收记录新增本轮build和真实操作矩阵，保持旧未测设备记录历史属性。
-- [ ] **Step 5: 停止本轮进程与资源，检查保留。** 清理本轮API/Metro/trace/Maestro进程及专用SMTP服务；关闭本轮创建的Android AVD；恢复本轮改变的font_scale和status-bar设置。保留用户服务、旧未跟踪制品、设计包与工作树改动，不删除其他worktree。对私密原日志只保留必要安全审计摘要，final-manifest不含秘密。
-- [ ] **Step 6: 提交最终文档，报告实际结果。**
+- [x] **Step 3: 对照A1–A11和spec每节填写最终记录。** 包含26状态与辅助页、真实状态和差异批准、完整源检查结果、device型号/OS/build、原生点击/键盘/存储/深链、真正frame和capture指标、稳定性、SMTP收到/重置。任何缺证据保存原状态及原因，不写“全部解决”。
+- [x] **Step 4: 更新原报告的修复后入口，保留历史原文。** 在报告顶部新增2026-11-18更新链接和移动端当前状态；旧“打不开/根因未知/按钮disabled”明确为修复前事实，不改后台结论。原生验收记录新增本轮build和真实操作矩阵，保持旧未测设备记录历史属性。
+- [x] **Step 5: 停止本轮进程与资源，检查保留。** 清理本轮API/Metro/trace/Maestro进程及专用SMTP服务；关闭本轮创建的Android AVD；恢复本轮改变的font_scale和status-bar设置。保留用户服务、旧未跟踪制品、设计包与工作树改动，不删除其他worktree。对私密原日志只保留必要安全审计摘要，final-manifest不含秘密。
+- [x] **Step 6: 提交最终文档，报告实际结果。**
 
 ~~~bash
 git add -f docs/superpowers/handoffs/2026-11-18-mobile-remaining-issues-acceptance.md docs/移动端与后端完整排查报告-2026-11-18.md docs/原生客户端验收记录.md docs/superpowers/plans/2026-11-18-mobile-remaining-issues.md
@@ -1065,7 +1073,7 @@ git status --short
 - 三个用户已批准的设计决定均有独立任务；用户追加“删除短信、agent全操作”已同步spec和Task9/12/13/14，不留下短信供应商或人工操作前置条件。
 - 前八项 checkbox 记录代码/本地步骤完成；真实设备/系统字号、SMTP及具体截图批准仍按后续任务执行。
 - 默认执行方式为已选择的Inline Execution，使用superpowers:executing-plans，不再次询问是否改用subagents。
-- **用户已授权并完成 Task 1–8 代码/本地交付；Task 9–16 等待后续指令，具体截图仍按 Task 15 单独批准。**
+- **用户已授权 Task 9–16；采用当前单 agent Inline Execution。26 状态与 45 辅助图的具体审核包已获批准，4 张辅助加载状态修正保留单独的 hash 审核记录。**
 
 ## Task 1–8 Inline Execution 记录 — 2026-11-18
 
