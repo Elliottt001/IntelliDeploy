@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const stamp = '2026-11-10T00:00:00Z';
-const publication = { id: 'pub', app_id: 'app', instance_id: 'instance', version_id: 'v', name: '公开应用', summary: '真实摘要', features: ['保存记录'], creator: '作者', preview_url: null, url: null, available: false, payer_policy: 'VISITOR', sponsor_period: 'DAY', sponsor_limit_units: 10, updated_at: stamp };
-const app = { id: 'app', name: '我的应用', updated_at: stamp, active_job_id: null, active_job: null, latest_job: null, instance_status: 'RUNNING', candidate_version_id: null, conversation: [], requirement: { prompt: '保存记录', acceptance: [], revision: 1, facts: [], source_message_ids: [] }, delivery: { app_id: 'app', version_id: 'v', instance_id: 'instance', url: 'http://127.0.0.1:9199/app', summary: '已交付记录', features: ['保存记录'], report_url: '/report', artifact_url: '/artifact', published_at: stamp }, instance: { id: 'instance', app_id: 'app', status: 'RUNNING', active_operation_id: null }, publication: null };
+const publication = { id: 'pub', app_id: 'app', instance_id: 'instance', version_id: 'v', name: '公开应用', summary: '真实摘要', features: ['保存记录'], creator: '作者', preview_url: null, url: null, available: false, payer_policy: 'VISITOR', sponsor_period: 'DAY', sponsor_limit_units: 10, copy_url:'/api/publications/pub/copies', updated_at: stamp };
+const app = { id: 'app', name: '我的应用', updated_at: stamp, active_job_id: null, active_job: null, latest_job: null, instance_status: 'RUNNING', candidate_version_id: null, conversation: [], requirement: { prompt: '保存记录', acceptance: [], revision: 1, facts: [], source_message_ids: [] }, delivery: { kind:'HOSTED_INSTANCE', app_id: 'app', version_id: 'v', instance_id: 'instance', url: 'http://127.0.0.1:9199/fixture/app', summary: '已交付记录', features: ['保存记录'], report_url: '/report', artifact_url: '/artifact', published_at: stamp }, instance: { id: 'instance', app_id: 'app', status: 'RUNNING', active_operation_id: null }, publication: null };
 async function owner(page: Page) {
   await page.addInitScript(() => localStorage.setItem('token', 'fixture-token'));
-  await page.route('**/auth/me', r => r.fulfill({ json: { id: 1, username: 'owner', email: 'owner@test' } }));
+  await page.route('**/auth/me', r => r.fulfill({ json: { id: 1, username: 'owner', email: 'owner@test',is_active:true,created_at:stamp } }));
   await page.route('**/api/quota/balance', r => r.fulfill({ json: { available_units: 900, reserved_units: 100 } }));
   await page.route('**/api/quota/policy', r => r.fulfill({ json: { failed_usage_rule: '失败按实际用量结算' } }));
   await page.route('**/api/quota/usage', r => r.fulfill({ json: { items: [] } }));
@@ -27,7 +27,7 @@ async function controls(page: Page, width: number) {
     expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + .1);
   }
 }
-for (const family of ['register', 'billing', 'community', 'app-detail:secondary']) test(`${family} keeps pending metadata, shared shell and 44pt actions at native widths`, async ({ page }) => {
+for (const family of ['billing', 'community', 'app-detail:secondary']) test(`${family} keeps pending metadata, shared shell and 44pt actions at native widths`, async ({ page }) => {
   if (family === 'billing' || family === 'app-detail:secondary') await owner(page);
   await page.route('**/api/publications/pub', r => r.fulfill({ json: publication }));
   await page.route('**/api/library/favorites**', r => r.fulfill({ json: { items: [] } }));
@@ -52,23 +52,23 @@ for (const family of ['register', 'billing', 'community', 'app-detail:secondary'
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
-test('registration preserves real fields after failure and sends register/login before the sanitized next path', async ({ page }) => {
-  let attempts = 0;
-  await page.route('**/auth/register', r => {
-    expect(r.request().postDataJSON()).toEqual({ username: 'student', email: 'student@test', password: 'password123' });
-    attempts++; return attempts === 1 ? r.fulfill({ status: 400, json: { detail: '用户名已存在' } }) : r.fulfill({ json: { id: 1 } });
-  });
-  await page.route('**/auth/login', r => r.fulfill({ json: { access_token: 'fixture-token' } }));
-  await page.route('**/auth/me', r => r.fulfill({ json: { id: 1, username: 'student' } }));
-  await page.goto('/register?next=%2Fcommunity');
-  await page.getByLabel('用户名', { exact: true }).fill('student'); await page.getByLabel('邮箱', { exact: true }).fill('student@test');
-  await page.getByLabel('密码', { exact: true }).fill('password123'); await page.getByLabel('确认密码', { exact: true }).fill('password123');
-  await page.getByRole('checkbox', { name: '同意隐私协议' }).click();
-  await page.getByRole('button', { name: '立即注册', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('用户名已存在');
-  await expect(page.getByLabel('用户名', { exact: true })).toHaveValue('student'); await expect(page.getByLabel('密码', { exact: true })).toHaveValue('password123');
-  await page.getByRole('button', { name: '立即注册', exact: true }).click(); await expect(page).toHaveURL(/\/community$/); expect(attempts).toBe(2);
+test('legacy registration redirects to unified login and preserves safe next after a failed exchange',async({page})=>{
+ let attempts=0;
+ await page.route('**/auth/exchange',r=>{
+  expect(r.request().postDataJSON()).toEqual({account:'student@test',password:'password123'});
+  attempts++;return attempts===1?r.fulfill({status:401,json:{error:{message:'账号或密码错误'}}}):r.fulfill({json:{access_token:'fixture-token',token_type:'bearer',created:false}});
+ });
+ await page.route('**/auth/me',r=>r.fulfill({json:{id:1,username:'student',email:'student@test',is_active:true,created_at:stamp}}));
+ await page.route('**/api/community/posts**',r=>r.fulfill({json:{items:[],next_cursor:null}}));
+ await page.route('**/api/community/apps**',r=>r.fulfill({json:{items:[],next_cursor:null}}));
+ await page.goto('/register?next=%2Fcommunity');await expect(page).toHaveURL(/\/login\?next=%2Fcommunity$/);
+ await page.getByTestId('login-account').fill('student@test');await page.getByTestId('login-password').fill('password123');
+ await page.getByTestId('login-privacy').click();await page.getByTestId('login-submit').click();
+ await expect(page.getByRole('alert')).toContainText('账号或密码错误');
+ await expect(page.getByTestId('login-account')).toHaveValue('student@test');await expect(page.getByTestId('login-password')).toHaveValue('password123');
+ await page.getByTestId('login-submit').click();await expect(page).toHaveURL(/\/community$/);expect(attempts).toBe(2);
 });
+
 test('anonymous publication detail retains copy/favorite login boundary', async ({ page }) => {
   await page.route('**/api/publications/pub', r => r.fulfill({ json: publication }));
   await page.route('**/auth/me', r => r.fulfill({ status: 401, json: { detail: '请登录' } }));
@@ -90,7 +90,7 @@ test('billing retries the same real reads and keeps last quota facts after a ref
 });
 test('pending shared brand SVG emits no React DOM accessibility warning', async ({ page }) => {
   const errors: string[] = []; page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto('/register'); await expect(page.getByTestId('workspace-brand-header')).toBeVisible();
+  await owner(page);await page.goto('/billing'); await expect(page.getByTestId('workspace-brand-header')).toBeVisible();
   await expect(page.getByTestId('workspace-brand-header').locator('svg')).toHaveAttribute('aria-hidden', 'true');
   expect(errors).toEqual([]);
 });

@@ -102,7 +102,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Protected guard={Platform.OS === 'web' || isAuthenticated}>
-          <Stack.Screen name="index" options={{title:'IntelliDeploy',headerShown:Platform.OS !== 'web'}}/>
+          <Stack.Screen name="index" options={{title:'IntelliDeploy',headerShown:false}}/>
           <Stack.Screen name="app-gallery" options={{headerShown:false}}/>
           <Stack.Screen name="chatbot" options={{headerShown:false}}/>
           <Stack.Screen name="app-detail/[id]" options={{headerShown:false}}/>
