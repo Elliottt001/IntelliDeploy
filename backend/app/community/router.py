@@ -31,8 +31,8 @@ def listing(cursor:str|None=None,limit:int=Query(default=20,ge=1,le=100),db:Sess
 
 @router.get('/api/community/posts', response_model=CommunityPostPage)
 def posts(cursor: str | None = Query(default=None, max_length=1024),
-          limit: int = Query(default=20, ge=1, le=100), db: Session = Depends(get_db)):
-    return service.list_posts(db, cursor, limit)
+          limit: int = Query(default=20, ge=1, le=100), q: str | None = Query(default=None,max_length=100), db: Session = Depends(get_db)):
+    return service.list_posts(db, cursor, limit, q)
 
 
 @router.get('/api/publications/{publication_id}',response_model=PublicationResponse)

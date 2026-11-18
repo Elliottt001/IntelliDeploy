@@ -45,14 +45,15 @@ const sceneDelegate = `class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     let window = UIWindow(windowScene: windowScene)
     self.window = window
     appDelegate.window = window
-    factory.startReactNative(withModuleName: "main", in: window, launchOptions: nil)
-
+    var launchOptions: [UIApplication.LaunchOptionsKey: Any] = [:]
     if let context = connectionOptions.urlContexts.first {
-      forward(context, to: appDelegate)
+      launchOptions[.url] = context.url
+      if let source = context.options.sourceApplication { launchOptions[.sourceApplication] = source }
     }
-    if let userActivity = connectionOptions.userActivities.first {
-      forward(userActivity, to: appDelegate)
+    if let activity = connectionOptions.userActivities.first {
+      launchOptions[.userActivityDictionary] = ["UIApplicationLaunchOptionsUserActivityKey": activity]
     }
+    factory.startReactNative(withModuleName: "main", in: window, launchOptions: launchOptions.isEmpty ? nil : launchOptions)
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -97,16 +98,20 @@ export async function patchIOS27SceneLifecycle({ infoPlistPath, appDelegatePath 
     await writeFile(infoPlistPath, infoPlist);
   }
 
-  let appDelegate = await readFile(appDelegatePath, 'utf8');
-  if (!appDelegate.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
-    if (!appDelegate.includes(legacyWindowStartup)) {
-      throw new Error('AppDelegate legacy window startup block is missing');
-    }
-    const anchor = 'class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {';
-    if (!appDelegate.includes(anchor)) throw new Error('ReactNativeDelegate anchor is missing');
-    appDelegate = appDelegate
-      .replace(legacyWindowStartup, '')
-      .replace(anchor, `${sceneDelegate}${anchor}`);
-    await writeFile(appDelegatePath, appDelegate);
+  const appDelegate = await readFile(appDelegatePath, 'utf8');
+  const patched = patchSceneDelegate(appDelegate);
+  if (patched !== appDelegate) await writeFile(appDelegatePath, patched);
+}
+
+export function patchSceneDelegate(appDelegate) {
+  if (appDelegate.includes('class SceneDelegate: UIResponder, UIWindowSceneDelegate')) {
+    const start = appDelegate.indexOf('class SceneDelegate: UIResponder, UIWindowSceneDelegate');
+    const end = appDelegate.indexOf('class ReactNativeDelegate: ExpoReactNativeFactoryDelegate', start);
+    if (end < 0) throw new Error('ReactNativeDelegate anchor is missing');
+    return appDelegate.slice(0,start) + sceneDelegate + appDelegate.slice(end);
   }
+  if (!appDelegate.includes(legacyWindowStartup)) throw new Error('AppDelegate legacy window startup block is missing');
+  const anchor = 'class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {';
+  if (!appDelegate.includes(anchor)) throw new Error('ReactNativeDelegate anchor is missing');
+  return appDelegate.replace(legacyWindowStartup, '').replace(anchor, `${sceneDelegate}${anchor}`);
 }

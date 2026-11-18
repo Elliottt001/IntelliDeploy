@@ -1,3 +1,4 @@
+import {usePublicShare} from '../navigation/usePublicShare';
 import { useCallback, useRef, useState } from 'react';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { ApiError, type components } from '@intellideploy/api-client';
@@ -9,7 +10,8 @@ import type { LibraryKind } from './productViewModel';
 
 type PublicationPage = components['schemas']['PublicationPage'];
 export default function LibraryScreen({ kind }: { kind: LibraryKind }) {
-  const router = useRouter(); const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const publicShare=usePublicShare(); const insets = useSafeAreaInsets();
   const [data, setData] = useState<PublicationPage | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -48,12 +50,13 @@ export default function LibraryScreen({ kind }: { kind: LibraryKind }) {
   }
   return <>
     <Stack.Screen options={{ headerShown: false }} />
-    <ProductPage title={title} subtitle={kind === 'favorites' ? '点击查看我收藏的应用' : '按最近使用的顺序查看公开应用'} insets={insets} onBack={() => router.push('/app-gallery')} testID={`mobile-library-${kind}`}>
+    <ProductPage title={title} subtitle={kind === 'favorites' ? '点击查看我收藏的应用' : '按最近使用的顺序查看公开应用'} insets={insets} onBack={() => router.push('/app-gallery')} testID={`mobile-library-${kind}`} onShare={()=>void publicShare.share({kind:'community',title:'IntelliDeploy 广场'})}>
+      {!!publicShare.feedback&&<ProductMessage>{publicShare.feedback}</ProductMessage>}
       {loading && <ProductMessage>正在读取应用…</ProductMessage>}
       {Boolean(error) && <ProductMessage alert>{error}</ProductMessage>}
       {!loading && Boolean(error) && !data && <ProductAction label="重试" onPress={() => void load()} />}
       {data && <ProductFolder id={kind} title={title} items={data.items} expanded={expanded} hasMore={Boolean(data.next_cursor)} onToggle={() => setExpanded(value => !value)} />}
-      {data && expanded && <ProductList items={data.items.map(item => ({ id: item.id, name: item.name, summary: item.summary, creator: item.creator, status: item.available ? '应用正在运行' : '应用暂不可用' }))} onOpen={id => router.push({ pathname: '/community/[id]', params: { id } })} />}
+      {data && expanded && <ProductList onShare={id=>void publicShare.share({kind:'publication',publicationId:id,title:data.items.find(item=>item.id===id)?.name??'公开应用'})} items={data.items.map(item => ({ id: item.id, name: item.name, summary: item.summary, creator: item.creator, status: item.available ? '应用正在运行' : '应用暂不可用' }))} onOpen={id => router.push({ pathname: '/community/[id]', params: { id } })} />}
       {Boolean(data?.next_cursor) && <ProductActions><ProductAction label={busy ? '加载中…' : '加载更多'} disabled={busy || loading} onPress={() => void more()} testID="library-load-more" /></ProductActions>}
     </ProductPage>
   </>;

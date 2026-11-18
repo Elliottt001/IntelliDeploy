@@ -1,8 +1,9 @@
+import {usePublicShare} from '../../features/navigation/usePublicShare';
 import FeaturedPublication from '../../features/community/FeaturedPublication';
 import {useCommunityPosts} from '../../features/community/useCommunityPosts';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import {useCallback,useRef,useState} from 'react';
-import {ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import {Stack,useFocusEffect,useRouter} from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ApiError,type components} from '@intellideploy/api-client';
@@ -15,7 +16,7 @@ import {unavailablePostCopy,toPostCopy} from '../../features/community/community
 import {communityEvidence as source} from '../../features/community/communityEvidence';
 import {mobileFontFamilies} from '../../theme/typography';
 export default function CommunityScreen({library}:{library?:'favorites'|'recent'}){
- const router=useRouter();const insets=useSafeAreaInsets();const viewport=useWindowDimensions();const narrow=viewport.width-insets.left-insets.right<375;const posts=useCommunityPosts(!library);
+ const router=useRouter();const publicShare=usePublicShare();const insets=useSafeAreaInsets();const viewport=useWindowDimensions();const narrow=viewport.width-insets.left-insets.right<375;const [query,setQuery]=useState(''),[draftQuery,setDraftQuery]=useState(''),[searchOpen,setSearchOpen]=useState(false),[latestTen,setLatestTen]=useState(false);const posts=useCommunityPosts(!library,query,latestTen?10:undefined);
  const[data,setData]=useState<components['schemas']['PublicationPage']|null>(null);const[error,setError]=useState('');const[loading,setLoading]=useState(false);const[revision,setRevision]=useState(0);
  const busy=useRef(false);const epoch=useRef(0);
  const read=library==='favorites'?phase1Api.listFavorites:library==='recent'?phase1Api.listRecentApps:phase1Api.listPublications;
@@ -36,15 +37,24 @@ export default function CommunityScreen({library}:{library?:'favorites'|'recent'
  if(library)return <WorkspacePage title={library==='favorites'?'我的收藏':'最近使用'}>{!!error&&<ErrorState message={error} onRetry={retry}/>} {!data&&!error&&<Text style={workspaceStyles.text}>正在读取应用…</Text>}{data?.items.length===0&&<EmptyState title="暂时没有应用" actionLabel="重试" onAction={retry}/>} {data?.items.map(p=><View key={p.id} style={workspaceStyles.card}><Action label={p.name} onPress={()=>open(p.id)}/><Text style={workspaceStyles.text}>{p.summary}</Text><Text style={workspaceStyles.muted}>{p.creator} · {p.available?'正在运行':'暂不可用'}</Text></View>)}{data?.next_cursor&&<Action label={loading?'正在加载…':'加载更多'} disabled={loading} onPress={()=>void more()}/>}</WorkspacePage>;
  return <CommunityBackground insets={insets}>
   <Stack.Screen options={{headerShown:false}}/>
-  <View style={styles.header}><CircleAction accessibilityLabel="返回首页" icon="back" sourceMotion={getSourceMotion("825:6672","ON_CLICK")} canonicalTarget="/" onPress={()=>router.push('/')}/><Text style={styles.headerTitle}>广场</Text><CircleAction accessibilityLabel="分享暂未开放" disabled icon="share" onPress={()=>undefined}/></View>
+  <View style={styles.header}><CircleAction accessibilityLabel="返回首页" icon="back" sourceMotion={getSourceMotion("825:6672","ON_CLICK")} canonicalTarget="/" onPress={()=>router.push('/')}/><Text style={styles.headerTitle}>广场</Text><CircleAction accessibilityLabel="分享广场公开入口" icon="share" onPress={()=>void publicShare.share({kind:'community',title:'IntelliDeploy 广场'})}/></View>
+  {!!publicShare.feedback&&<Text selectable style={styles.unavailableText}>{publicShare.feedback}</Text>}
   <ScrollView style={{marginHorizontal:-source.rail.transform.m02}} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-   <View style={[styles.heading,narrow&&{marginBottom:60}]}><CommunitySourceHeading kind="title"/><CommunitySourceHeading kind="subtitle"/><CommunitySourceControls narrow={narrow}/></View>
+   <View style={[styles.heading,narrow&&{marginBottom:60}]}><CommunitySourceHeading kind="title"/><CommunitySourceHeading kind="subtitle"/><CommunitySourceControls narrow={narrow} onTop={()=>{setLatestTen(true);setQuery('');setDraftQuery('');setSearchOpen(false);}} onSearch={()=>{setSearchOpen(value=>!value);setLatestTen(false);}} onNotifications={()=>router.push('/notifications')}/></View>
+   {searchOpen&&<View style={styles.unavailable}>
+    <TextInput testID="community-search-input" accessibilityLabel="搜索公开帖子" value={draftQuery} onChangeText={setDraftQuery} maxLength={100} placeholder="标题、正文或作者" style={{minHeight:48,borderWidth:1,borderColor:'#A3B2FF',borderRadius:12,padding:12}}/>
+    <Action label="搜索公开帖子" onPress={()=>setQuery(draftQuery.trim())}/>
+    <Action label="清空搜索" onPress={()=>{setDraftQuery('');setQuery('');}}/>
+    <Action label="关闭搜索" onPress={()=>{setSearchOpen(false);setQuery('');setDraftQuery('');}}/>
+   </View>}
    <View style={styles.railWrap}>
     <CommunitySourceRail featured={<FeaturedPublication/>} onAvatarNavigateHome={()=>router.push({pathname:'/',params:{sourceAvatar:'hover'}})} cards={(['primary','standard','square'] as const).map((id,index)=>({id,copy:posts.data?.items[index]?toPostCopy(posts.data.items[index]):unavailablePostCopy,kind:index===0?'tall':index===1?'standard':'square'}))}/>
    </View>
    <View style={styles.unavailable}>
     <Text accessibilityRole="header" style={styles.unavailableTitle}>最新公开帖子</Text>
-    <Text style={styles.unavailableText}>按发布时间排列，非热度排名。下方可阅读全部正文。</Text>
+    <Text style={styles.unavailableText}>{latestTen?'最新十条 · 按发布时间排列，非热度排名':query?`公开帖子搜索：${query} · 按发布时间分页`:'按发布时间排列，非热度排名。下方可阅读全部正文。'}</Text>
+    {latestTen&&<Action label="返回全部帖子" onPress={()=>setLatestTen(false)}/>}
+
     {posts.loading&&<Text testID="community-loading" style={styles.unavailableText}>正在读取帖子…</Text>}
     {!!posts.error&&<ErrorState message={posts.error} onRetry={posts.data?()=>void posts.more():posts.retry}/>}
     {posts.data?.items.length===0&&<EmptyState title="暂时没有公开帖子" actionLabel="重试" onAction={posts.retry}/>}
@@ -54,7 +64,7 @@ export default function CommunityScreen({library}:{library?:'favorites'|'recent'
      <Text selectable style={styles.postBody}>{post.body}</Text>
      {!!post.tags.length&&<Text selectable style={styles.unavailableText}>{post.tags.join(' · ')}</Text>}
     </View>)}
-    {!!posts.data?.next_cursor&&<Action label={posts.loading?'正在加载…':'加载更多帖子'} disabled={posts.loading} onPress={()=>void posts.more()}/>}
+    {!latestTen&&!!posts.data?.next_cursor&&<Action label={posts.loading?'正在加载…':'加载更多帖子'} disabled={posts.loading} onPress={()=>void posts.more()}/>}
    </View>
   </ScrollView>
  </CommunityBackground>;

@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { cssInterop } from "nativewind";
 import {
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
   type ComponentType,
@@ -160,6 +161,7 @@ function Checkbox({ checked, onPress, testID, style }: CheckboxProps) {
       accessibilityRole="checkbox"
       testID={testID}
       accessibilityState={{ checked }}
+      aria-checked={checked}
       onPress={onPress}
       className="h-[44px] w-[44px] items-center justify-center"
       style={style}
@@ -273,7 +275,7 @@ function SourceInput({ kind, inputWidth, ...props }: SourceInputProps) {
       </Svg>
       <TTextInput
         {...props}
-        placeholder={text.characters}
+        placeholder={kind === "account" ? "手机号或邮箱（兼容旧用户名）" : text.characters}
         placeholderTextColor={text.fill.color}
         style={[
           styles.inputText,
@@ -322,7 +324,7 @@ function getLoginErrorMessage(error: unknown): string {
   return (
     maybeResponse.response?.data?.error?.message ||
     maybeResponse.response?.data?.detail ||
-    "登录失败，请检查账号和密码"
+    (error instanceof Error ? error.message : "登录失败，请检查账号和密码")
   );
 }
 
@@ -353,6 +355,7 @@ export default function LoginScreen() {
   const [agreePrivacy, setAgreePrivacy] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const submitRef = useRef(false);
   const [error, setError] = useState("");
   const { contentWidth, formWidth, gutter, heroWidth, inputOffsetX, inputWidth } =
     getMobileLayout(screenWidth);
@@ -369,6 +372,7 @@ export default function LoginScreen() {
   );
 
   const handleLogin = async () => {
+    if (submitRef.current) return;
     if (!account.trim() || !password.trim()) {
       setError("");
       showAlert("提示", "请输入用户名/电话号码/邮箱和密码");
@@ -383,13 +387,15 @@ export default function LoginScreen() {
 
     setError("");
     setLoading(true);
+    submitRef.current = true;
     try {
-      const response = await authAPI.login(account.trim(), password);
-      await authAPI.setToken(response.data.access_token);
+      const response = await authAPI.exchange(account.trim(), password);
+      await authAPI.setToken(response.access_token, rememberMe ? "persistent" : "memory");
       router.replace(safeNextPath as Href);
     } catch (error: unknown) {
       setError(getLoginErrorMessage(error));
     } finally {
+      submitRef.current = false;
       setLoading(false);
     }
   };
@@ -441,7 +447,7 @@ export default function LoginScreen() {
                 <TPressable
                   accessibilityRole="button"
                   accessibilityLabel="设置"
-                  onPress={() => showAlert("设置", "语言与联系入口暂未开放")}
+                  onPress={() => router.push("/settings")}
                   className="relative h-[44px] w-[44px]"
                 >
                   {/* Source ellipse center18.521731,18.724612 within38pt;
@@ -526,6 +532,7 @@ export default function LoginScreen() {
             </TText>
           )}
 
+          {!canSubmit && !loading && <TText testID="login-submit-hint" style={[styles.alibabaRegular,{fontSize:12,lineHeight:18,color:'#7F80A1',marginTop:6,alignSelf:'center',width:inputWidth}]}>{!account.trim() || !password ? '请输入账号和密码' : '请勾选同意隐私协议'}</TText>}
           {/* Source 119:76691–76729. Visual positions are independent of
               the 44pt hit rectangles; backend errors move this whole section. */}
           <View style={{ marginTop: 21, width: screenWidth, height: 354, alignSelf: "center" }}>
@@ -533,10 +540,10 @@ export default function LoginScreen() {
               <Checkbox testID="login-privacy" checked={agreePrivacy}
                 onPress={() => setAgreePrivacy((value) => !value)}
                 style={{ position: "absolute", left: -16.5, top: -14.5 }} />
-              <TText className="text-[10px]" style={[styles.alibabaRegular, styles.alibabaRegularL3, { position: "absolute", left: 14, top: 0.5 }]}>
-                <TText className="text-[#545454]">点击即表示同意</TText>
-                <TText className="text-[#94ACF6] underline">《隐私协议》</TText>
-              </TText>
+              <TText className="text-[10px] text-[#545454]" style={[styles.alibabaRegular,styles.alibabaRegularL3,{position:'absolute',left:14,top:0.5}]}>点击即表示同意</TText>
+              <TPressable accessibilityRole="link" testID="login-privacy-link" onPress={()=>router.push('/privacy')} style={{position:'absolute',left:84,top:-14,minWidth:70,height:44,justifyContent:'center'}}>
+                <TText className="text-[10px] text-[#94ACF6] underline" style={[styles.alibabaRegular,styles.alibabaRegularL3]}>《隐私协议》</TText>
+              </TPressable>
               <Checkbox testID="login-remember" checked={rememberMe}
                 onPress={() => setRememberMe((value) => !value)}
                 style={{ position: "absolute", left: 231 - 16.5, top: -15 }} />
@@ -560,7 +567,7 @@ export default function LoginScreen() {
             </TPressable>
 
             <TPressable accessibilityRole="button"
-              onPress={() => showAlert("提示", "忘记密码流程待接入")}
+              accessibilityLabel="忘记密码？" onPress={() => router.push("/password-recovery")}
               className="absolute h-[44px] justify-center"
               style={{ left: (screenWidth - formWidth) / 2 - (formWidth === 299 ? 1 : 0), top: 86, width: formWidth }}>
               <TText className="text-right text-[10px] text-[#545454]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
@@ -591,13 +598,13 @@ export default function LoginScreen() {
               <TView className="h-[44px] flex-row items-center"
                 style={{ position: "absolute", top: 19.5, left: 133 + (screenWidth - 375) / 2 }}>
                 <TText className="text-[12px] text-[#B4B4B4]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
-                  还没有账号？
+                  首次使用自动创建账号
                 </TText>
                 <TPressable accessibilityRole="button" testID="login-register"
                   className="min-h-[44px] min-w-[44px] justify-center"
-                  onPress={() => router.push({ pathname: "/register", params: { next: safeNextPath } })}>
+                  onPress={() => showAlert("统一登录", "输入手机号或邮箱和密码，首次使用自动创建账号，已有账号直接登录。新密码需为 8–72 个 UTF-8 字节。") }>
                   <TText className="text-[12px] text-[#7C62FF]" style={[styles.alibabaRegular, styles.alibabaRegularL3]}>
-                    立即注册
+                    了解登录方式
                   </TText>
                 </TPressable>
               </TView>

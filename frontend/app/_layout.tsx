@@ -76,7 +76,7 @@ export default function RootLayout() {
 
   const [fontsLoaded] = useFonts(mobileFontAssets);
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded || isCheckingAuth) {
     return (
       <View
         style={{
@@ -101,21 +101,24 @@ export default function RootLayout() {
           headerTitleStyle: { fontWeight: '600' },
         }}
       >
-        <Stack.Screen
-          name="index"
-          options={{
-            title: 'IntelliDeploy',
-            headerShown: Platform.OS !== 'web',
-          }}
-        />
-        <Stack.Screen name="login" options={{ title: '登录' }} />
-        <Stack.Screen name="register" options={{ title: '注册' }} />
-        <Stack.Screen name="store" options={{ title: '应用商店', headerShown: false }} />
-        <Stack.Screen name="store/ranking" options={{ title: '热门榜单', headerShown: false }} />
-        <Stack.Screen name="app-gallery" options={{ title: 'App Gallery' }} />
-        <Stack.Screen name="chatbot" options={{ title: 'Mibo', headerShown: false }} />
-        <Stack.Screen name="app-detail/[id]" options={{ title: '应用与对话', headerShown: false }} />
-        <Stack.Screen name="billing" options={{ title: '额度与用量', headerShown: false }} />
+        <Stack.Protected guard={Platform.OS === 'web' || isAuthenticated}>
+          <Stack.Screen name="index" options={{title:'IntelliDeploy',headerShown:Platform.OS !== 'web'}}/>
+          <Stack.Screen name="app-gallery" options={{headerShown:false}}/>
+          <Stack.Screen name="chatbot" options={{headerShown:false}}/>
+          <Stack.Screen name="app-detail/[id]" options={{headerShown:false}}/>
+          <Stack.Screen name="billing" options={{headerShown:false}}/>
+          <Stack.Screen name="notifications" options={{headerShown:false}}/>
+          <Stack.Screen name="library/[kind]" options={{headerShown:false}}/>
+        </Stack.Protected>
+        <Stack.Screen name="login" options={{headerShown:false}}/>
+        <Stack.Screen name="register" options={{headerShown:false}}/>
+        <Stack.Screen name="password-recovery" options={{headerShown:false}}/>
+        <Stack.Screen name="privacy" options={{headerShown:false}}/>
+        <Stack.Screen name="settings" options={{headerShown:false}}/>
+        <Stack.Screen name="store" options={{headerShown:false}}/>
+        <Stack.Screen name="store/ranking" options={{headerShown:false}}/>
+        <Stack.Screen name="community/index" options={{headerShown:false}}/>
+        <Stack.Screen name="community/[id]" options={{headerShown:false}}/>
       </Stack></SourceRouteTransition>
 
       {shouldShowAuthOverlay && (

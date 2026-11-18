@@ -13,7 +13,9 @@ api.interceptors.request.use(async config => {
   return config;
 });
 api.interceptors.response.use(response => response, async error => {
-  if (error.response?.status === 401) await authAPI.clearToken();
+  const rejectedHeader = String(error.config?.headers?.Authorization ?? '');
+  const current = await authStorage.getToken();
+  if (error.response?.status === 401 && rejectedHeader === `Bearer ${current}`) await authAPI.clearToken();
   return Promise.reject(error);
 });
 
@@ -39,7 +41,9 @@ const mobileFetch: typeof fetch = async (input, init) => {
   const deadline = setTimeout(abort, 30000);
   try {
     const response = await fetch(input, { ...init, signal: controller.signal });
-    if (response.status === 401) await authAPI.clearToken();
+    const rejectedHeader = new Headers(init?.headers).get('Authorization');
+    const current = await authStorage.getToken();
+    if (response.status === 401 && rejectedHeader === `Bearer ${current}`) await authAPI.clearToken();
     return response;
   } finally {
     clearTimeout(deadline);

@@ -88,3 +88,9 @@ export function mergePublicationPages(
   for (const item of incoming) byId.set(item.id, item);
   return [...byId.values()];
 }
+
+export type StoreFilter={query:string;feature:string|null;availability:'all'|'available'|'unavailable'};
+export const storeFacets=(items:readonly Publication[])=>[...new Set(items.flatMap(item=>item.features.map(value=>value.trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+export const filterStorePublications=(items:readonly Publication[],filter:StoreFilter)=>items.filter(item=>
+ (!filter.feature||item.features.some(value=>value.trim()===filter.feature))&&
+ (filter.availability==='all'||item.available===(filter.availability==='available'))&&filterLoadedPublications([item],filter.query).length>0);

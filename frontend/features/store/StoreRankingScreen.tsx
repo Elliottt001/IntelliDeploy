@@ -1,3 +1,4 @@
+import {usePublicShare} from '../navigation/usePublicShare';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import type { components } from '@intellideploy/api-client';
 import { Stack, useRouter, type Href } from 'expo-router';
@@ -45,6 +46,7 @@ const rankingTitleShadow = rowSource.introTitle.effects.find(
 
 export default function StoreRankingScreen() {
   const router = useRouter();
+  const publicShare=usePublicShare();
   const insets = useSafeAreaInsets();
   const viewport=useWindowDimensions(),layout=getMobileLayout(viewport.width,insets),headerSource=formalMobileControls.productHeader,source=rowSource.layout;
   const headerLeft=source.header.x-3+Math.max(0,(viewport.width-375)/2),headerWidth=Math.min(source.header.width+6,viewport.width-insets.left-insets.right-35);
@@ -62,7 +64,7 @@ export default function StoreRankingScreen() {
       setItems(page.items);
       setNextCursor(page.next_cursor ?? null);
     } catch {
-      setError('热门榜单暂时无法加载');
+      setError('公开应用更新暂时无法加载');
     } finally {
       setLoading(false);
     }
@@ -117,14 +119,14 @@ export default function StoreRankingScreen() {
             </Text>
           </View>
           <CircleAction
-            accessibilityLabel="分享暂未开放"
-            disabled
+            accessibilityLabel="分享公开应用更新列表"
             icon="share"
             surfaceOffset={headerSource.share.surfaceOffset} iconOffset={headerSource.share.iconOffset}
-            onPress={() => undefined}
+            onPress={() => void publicShare.share({kind:'ranking',title:'公开应用近期更新'})}
           />
         </View>
 
+        {!!publicShare.feedback&&<Text selectable style={styles.inlineError}>{publicShare.feedback}</Text>}
         <ScrollView style={{flex:1}} contentContainerStyle={{paddingTop:19,paddingBottom:24}}>
         <View style={{marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={styles.introTitle}>{rowSource.introTitle.characters}</Text><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:rowSource.introSubtitle.fontSize,lineHeight:rowSource.introSubtitle.size.y,color:rowSource.introSubtitle.textColor}}>{rowSource.introSubtitle.characters}</Text></View>
         <View style={[styles.hero,{marginTop:26,width:Math.min(source.hero.width,layout.contentWidth)}]}>
@@ -134,11 +136,11 @@ export default function StoreRankingScreen() {
           </Text>
         </View>
 
-        <View style={{height:44,marginTop:4,justifyContent:'center',marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:12,lineHeight:18,color:mobileColors.muted}}>热门排行 · 按最近更新时间排序</Text></View>
+        <View style={{height:44,marginTop:4,justifyContent:'center',marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:12,lineHeight:18,color:mobileColors.muted}}>近期更新 · 按最近更新时间排序</Text></View>
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={mobileColors.primary} size="large" />
-            <Text style={styles.loadingText}>正在准备热门榜单…</Text>
+            <Text style={styles.loadingText}>正在读取公开应用更新…</Text>
           </View>
         ) : error && items.length === 0 ? (
           <ErrorState message={error} onRetry={() => void load()} />

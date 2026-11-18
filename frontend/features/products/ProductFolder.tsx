@@ -105,8 +105,8 @@ export function ProductFolder({ id, title, items, expanded, hasMore, onToggle }:
   </Pressable>;
 }
 
-export function ProductPage({ title, subtitle, insets, onBack, testID, children, actions, actionsOpen=false, onToggleActions }: PropsWithChildren<{
-  actions?:ReactNode;actionsOpen?:boolean;onToggleActions?:()=>void;title: string; subtitle: string; insets: { top: number; bottom: number; left: number; right: number }; onBack: () => void; testID: string;
+export function ProductPage({ title, subtitle, insets, onBack, testID, children, actions, actionsOpen=false, onToggleActions, onShare }: PropsWithChildren<{
+  onShare?:()=>void;actions?:ReactNode;actionsOpen?:boolean;onToggleActions?:()=>void;title: string; subtitle: string; insets: { top: number; bottom: number; left: number; right: number }; onBack: () => void; testID: string;
 }>) {
   const viewport=useWindowDimensions(),pageLayout=getMobileLayout(viewport.width,insets),headerSource=formalMobileControls.productHeader;
   const headerLeft=headerSource.transform.m02-3+Math.max(0,(viewport.width-375)/2),headerWidth=Math.min(headerSource.size.x+6,viewport.width-insets.left-insets.right-35);
@@ -115,7 +115,7 @@ export function ProductPage({ title, subtitle, insets, onBack, testID, children,
     <View style={[styles.header,{alignSelf:'flex-start',width:headerWidth,maxWidth:headerWidth,marginLeft:headerLeft-pageLayout.gutter-insets.left}]} testID="products-header">
       <CircleAction accessibilityLabel={title === '我的产品' ? '返回首页' : '返回我的产品'} icon="back" sourceMotion={getSourceMotion("825:5828","ON_CLICK")} canonicalTarget="/" onPress={onBack} surfaceOffset={headerSource.back.surfaceOffset} iconOffset={headerSource.back.iconOffset} />
       <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
-      <CircleAction accessibilityLabel={actions?"产品分类与操作":"分享暂未开放"} disabled={!actions} icon="share" surfaceOffset={headerSource.share.surfaceOffset} iconOffset={headerSource.share.iconOffset} onPress={()=>onToggleActions?.()} testID={actions?"products-actions-open":undefined}/>
+      <CircleAction accessibilityLabel={actions?"产品分类与操作":onShare?"分享广场公开入口":"分享暂未开放"} disabled={!actions&&!onShare} icon="share" surfaceOffset={headerSource.share.surfaceOffset} iconOffset={headerSource.share.iconOffset} onPress={()=>actions?onToggleActions?.():onShare?.()} testID={actions?"products-actions-open":undefined}/>
     </View>
     {actions&&actionsOpen&&<View style={styles.actionsMenu}>{actions}<ProductAction label="关闭分类菜单" onPress={()=>onToggleActions?.()}/></View>}
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>

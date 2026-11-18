@@ -206,7 +206,7 @@ test('login inputs follow source width across mobile viewports without shrinking
 test('login preserves input after a public backend error and keeps providers disabled', async ({
   page,
 }) => {
-  await page.route('**/auth/login', (route) =>
+  await page.route('**/auth/exchange', (route) =>
     route.fulfill({
       status: 401,
       json: { error: { message: '账号或密码错误' } },

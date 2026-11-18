@@ -92,9 +92,19 @@ def list_publications(session, cursor=None, limit=20, *, user_id=None, library=N
     return PublicationPage(items=[public_response(session,p) for p in items[:limit]],next_cursor=items[limit-1].id if len(items)>limit else None)
 
 
-def list_posts(session, cursor=None, limit=20):
+def list_posts(session, cursor=None, limit=20, q=None):
     query = select(CommunityPost, User.username).join(User, User.id == CommunityPost.author_id).where(
         CommunityPost.visibility == 'PUBLIC')
+    if q and q.strip():
+        term = q.strip()
+        if len(term) > 100:
+            raise HTTPException(422, '搜索词过长')
+        escaped = term.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')
+        pattern = f'%{escaped}%'
+        query = query.where(or_(CommunityPost.title.ilike(pattern, escape='\\'),
+                                CommunityPost.body.ilike(pattern, escape='\\'),
+                                User.username.ilike(pattern, escape='\\')))
+
     if cursor is not None:
         try:
             data = json.loads(base64.b64decode(cursor, altchars=b'-_', validate=True))

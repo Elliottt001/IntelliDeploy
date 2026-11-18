@@ -43,7 +43,7 @@ export function createApiClient(options: ClientOptions) {
     createEvaluationRun: (prompt: string, budgetUnits: number | undefined, targetId: string | undefined, algorithmMode: Schema['EvaluationRunRequest']['algorithm_mode'], operationId: string) => request<Schema['CreateAppResponse']>('/api/evaluation/runs', 'POST', { prompt, budget_units: budgetUnits, target_id: targetId, algorithm_mode: algorithmMode }, operationId),
     sendMessage: (appId: string, content: string, operationId: string, budgetUnits?: number) => request<Schema['JobRef']>(`/api/apps/${id(appId)}/messages`, 'POST', { content, budget_units: budgetUnits }, operationId),
     getApp: (appId: string, signal?: AbortSignal) => request<Schema['AppDetail']>(`/api/apps/${id(appId)}`, 'GET', undefined, undefined, signal),
-    listMyApps: (cursor?: string) => request<Schema['AppPage']>('/api/apps' + (cursor ? `?cursor=${id(cursor)}` : '')),
+    listMyApps: (cursor?: string, signal?:AbortSignal) => request<Schema['AppPage']>('/api/apps' + (cursor ? `?cursor=${id(cursor)}` : ''),'GET',undefined,undefined,signal),
     getJob: (jobId: string, signal?: AbortSignal) => request<Schema['JobSnapshot']>(`/api/jobs/${id(jobId)}`, 'GET', undefined, undefined, signal),
     getReport: (jobId: string) => request<Schema['JobReport']>(`/api/jobs/${id(jobId)}/report`),
     getDiagnostics: (jobId: string, signal?: AbortSignal) => request<Schema['EvaluationRecord']>(`/api/jobs/${id(jobId)}/diagnostics`, 'GET', undefined, undefined, signal),
@@ -51,7 +51,11 @@ export function createApiClient(options: ClientOptions) {
     resumeJob: (jobId: string, operationId: string, budgetUnits?: number) => request<Schema['JobRef']>(`/api/jobs/${id(jobId)}/resume`, 'POST', { budget_units: budgetUnits }, operationId),
     cancelJob: (jobId: string, operationId: string) => request<Schema['JobRef']>(`/api/jobs/${id(jobId)}/cancel`, 'POST', undefined, operationId),
     listPublications: (cursor?: string) => request<Schema['PublicationPage']>('/api/community/apps'+(cursor?`?cursor=${id(cursor)}`:'')),
-    listCommunityPosts: (cursor?: string) => request<Schema['CommunityPostPage']>('/api/community/posts'+(cursor?`?cursor=${id(cursor)}`:'')),
+    listCommunityPosts: (cursor?: string, query?: string, limit?: number, signal?: AbortSignal) => {
+      const params=new URLSearchParams();
+      if(cursor)params.set('cursor',cursor); if(query)params.set('q',query); if(limit)params.set('limit',String(limit));
+      return request<Schema['CommunityPostPage']>('/api/community/posts'+(params.size?'?'+params.toString():''),'GET',undefined,undefined,signal);
+    },
     getPublication: (publicationId: string) => request<Schema['PublicationResponse']>(`/api/publications/${id(publicationId)}`),
     publish: (appId: string, settings: Schema['PublishRequest']) => request<Schema['PublicationResponse']>(`/api/apps/${id(appId)}/publish`,'POST',settings),
     unpublish: (publicationId: string) => request<{ok:boolean}>(`/api/publications/${id(publicationId)}`,'DELETE'),

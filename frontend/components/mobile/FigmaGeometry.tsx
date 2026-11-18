@@ -51,7 +51,7 @@ export function FigmaGeometry({
     for (const groupedIndex of indexes) grouped.add(groupedIndex);
     effectGroups.push({
       effects: layer.sourceEffects??glassEvidence[layer.sourceNodeId]?.effects??[],
-      id: `${prefix}-effect-${sanitize(layer.sourceNodeId)}`,
+      id: `${prefix}-effect-${sanitize(layer.sourceNodeId)}${effectGroups.some(group => group.sourceNodeId === layer.sourceNodeId) ? `-${index}` : ""}`,
       indexes,
       sourceNodeId: layer.sourceNodeId,
     });

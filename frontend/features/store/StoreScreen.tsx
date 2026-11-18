@@ -22,6 +22,7 @@ import {
   EmptyState,
   ErrorState,
   MobileIcon,
+  GlassCard,
 } from '../../components/mobile';
 import { authAPI, phase1Api } from '../../services/api';
 import { mobileColors, mobileRadii, mobileSpacing } from '../../theme/tokens';
@@ -32,6 +33,7 @@ import { PublicationCarousel } from './PublicationCarousel';
 import {FigmaGeometry} from '../../components/mobile/FigmaGeometry';
 import {
   filterLoadedPublications,
+  filterStorePublications,storeFacets,type StoreFilter,
   mergePublicationPages,
   toStoreCard,
   type Publication,
@@ -75,6 +77,9 @@ export default function StoreScreen() {
   const [items, setItems] = useState<Publication[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [feature,setFeature]=useState<string|null>(null);
+  const [availability,setAvailability]=useState<StoreFilter['availability']>('all');
+  const [panel,setPanel]=useState<'category'|'filter'|null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -114,8 +119,8 @@ export default function StoreScreen() {
   }, []);
 
   const filteredItems = useMemo(
-    () => filterLoadedPublications(items, query),
-    [items, query],
+    () => filterStorePublications(items, {query,feature,availability}),
+    [items, query,feature,availability],
   );
 
   useEffect(() => {
@@ -179,10 +184,9 @@ export default function StoreScreen() {
         <BrandHeader
           action={
             <CircleAction
-              accessibilityLabel="设置暂未开放"
-              disabled
+              accessibilityLabel="设置"
               icon="settings"
-              onPress={() => undefined}
+              onPress={() => router.push("/settings")}
             />
           }
         />
@@ -239,14 +243,14 @@ export default function StoreScreen() {
           <View style={[styles.controls, {width: controlsWidth}]} testID="store-source-controls">
             {source.controls.items.map(control => {
               const width = control.surface.size.x * controlsScale;
-              const disabled = control.key !== 'ranking';
+              const disabled = false;
               return <Pressable
                 key={control.key}
                 accessibilityRole="button"
-                accessibilityLabel={disabled ? `${control.text.label}暂未开放` : '热门榜单，按最近更新时间排序'}
-                accessibilityState={{disabled}}
+                accessibilityLabel={control.key==='ranking'?'公开应用近期更新':control.text.label}
+                accessibilityState={{disabled,selected:panel===control.key}}
                 disabled={disabled}
-                onPress={disabled ? undefined : () => router.push('/store/ranking')}
+                onPress={() => control.key==='ranking'?router.push('/store/ranking'):setPanel(current=>current===control.key?null:control.key as 'category'|'filter')}
                 style={[styles.controlTarget, {left: control.surface.matrix.m02 * controlsScale, width}]}
                 testID={`store-${control.key}-open`}
               >
@@ -259,6 +263,14 @@ export default function StoreScreen() {
             <Text pointerEvents="none" style={styles.rankingHint}>按最近更新时间排序</Text>
           </View>
 
+          {panel&&<GlassCard testID="store-filter-panel" style={{padding:16,gap:12,marginTop:12}}>
+            <Text style={styles.pagingHint}>仅筛选当前已加载的公开应用</Text>
+            <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
+             {panel==='category'?[null,...storeFacets(items)].map(value=><Pressable key={value??'all'} accessibilityRole="button" accessibilityState={{selected:feature===value}} onPress={()=>setFeature(value)} style={[styles.loadMore,{minHeight:44,minWidth:44,opacity:feature===value?1:0.65}]}><Text>{value??'全部'}</Text></Pressable>):(['all','available','unavailable'] as const).map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:availability===value}} onPress={()=>setAvailability(value)} style={[styles.loadMore,{minHeight:44,minWidth:44,opacity:availability===value?1:0.65}]}><Text>{value==='all'?'全部':value==='available'?'可使用':'暂不可用'}</Text></Pressable>)}
+            </View>
+            <Pressable accessibilityRole="button" onPress={()=>{setFeature(null);setAvailability('all');setQuery('');}} style={[styles.loadMore,{minHeight:44}]}><Text>清空筛选</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={()=>setPanel(null)} style={[styles.loadMore,{minHeight:44}]}><Text>关闭筛选面板</Text></Pressable>
+          </GlassCard>}
           {error && items.length > 0 ? (
             <Text accessibilityRole="alert" style={styles.inlineError}>
               {error}
@@ -273,7 +285,8 @@ export default function StoreScreen() {
             <ErrorState message={error} onRetry={() => void load()} />
           ) : filteredItems.length === 0 ? (
             <EmptyState
-              description="搜索只检查当前已加载的页面"
+              description="搜索和筛选只检查当前已加载的页面"
+              actionLabel="清空筛选" onAction={()=>{setQuery('');setFeature(null);setAvailability('all');}}
               title="已加载的应用中没有匹配项"
             />
           ) : (

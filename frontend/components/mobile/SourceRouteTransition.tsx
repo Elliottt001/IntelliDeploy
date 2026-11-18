@@ -22,6 +22,8 @@ export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{
  const api=useSourceMotion(transition?.motion??null);
  const release=useCallback(()=>{api.cancel();const old=active.current;active.current=null;setTransition(null);setProgress(0);retire(old);},[api.cancel,retire]);
  useEffect(()=>{retired.current.splice(0).forEach(snapshot=>snapshot.dispose());},[transition]);
+ const priorPath=useRef(currentPath);
+ useLayoutEffect(()=>{if(currentPath!==priorPath.current){const previous=priorPath.current??'/';presentationGeneration.current++;cache.invalidateRoute(previous,presentationGeneration.current);rootKey.current=null;sharedKeys.current.clear();const canonical=active.current?.canonicalTarget?.split('?')[0];if(canonical?.startsWith('/')&&currentPath!==canonical){generation.current++;release();}priorPath.current=currentPath;}},[cache,currentPath,release]);
  useLayoutEffect(()=>{
    if(Platform.OS==='web')return;
    let alive=true;const route=currentPath??'/';const generationAtStart=presentationGeneration.current;const revision=++contentRevision.current;const sharedNodes=[...nodes.current.values()];let pending=sharedNodes.length+1,failed=false;
@@ -68,9 +70,7 @@ export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{
  },[api.cancel,cache,release,retire,currentPath]);
  useEffect(()=>{const id=api.progress.addListener(({value})=>setProgress(value));return()=>api.progress.removeListener(id);},[api.progress]);
  useLayoutEffect(()=>{if(!transition)return;api.start(()=>{if(generation.current===transition.generation)release();});},[api.start,release,transition]);
- useEffect(()=>{mounted.current=true;const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){generation.current++;presentationGeneration.current++;cache.invalidateRoute(currentRoute.current,presentationGeneration.current);rootKey.current=null;sharedKeys.current.clear();release();}});return()=>{mounted.current=false;generation.current++;presentationGeneration.current++;subscription.remove();api.cancel();retire(active.current);active.current=null;retired.current.splice(0).forEach(snapshot=>snapshot.dispose());cache.dispose();};},[api.cancel,cache,release,retire]);
- const priorPath=useRef(currentPath);
- useEffect(()=>{if(currentPath!==priorPath.current){const previous=priorPath.current??'/';presentationGeneration.current++;cache.invalidateRoute(previous,presentationGeneration.current);rootKey.current=null;sharedKeys.current.clear();const canonical=active.current?.canonicalTarget?.split('?')[0];if(canonical?.startsWith('/')&&currentPath!==canonical){generation.current++;release();}priorPath.current=currentPath;}},[cache,currentPath,release]);
+ useEffect(()=>{mounted.current=true;const subscription=AppState.addEventListener('change',state=>{if(state!=='active'){generation.current++;presentationGeneration.current++;cache.invalidateRoute(currentRoute.current,presentationGeneration.current);rootKey.current=null;sharedKeys.current.clear();release();}else{refreshNodes(value=>value+1);}});return()=>{mounted.current=false;generation.current++;presentationGeneration.current++;subscription.remove();api.cancel();retire(active.current);active.current=null;retired.current.splice(0).forEach(snapshot=>snapshot.dispose());cache.dispose();};},[api.cancel,cache,release,retire]);
  const offsets=transition?sourceRouteOffsets(transition.motion,progress,viewport):{incoming:{x:0,y:0},outgoing:{x:0,y:0}};
  const smart=transition?.motion.transition==='SMART_ANIMATE';
  return <Context.Provider value={navigate}><SharedRouteContext.Provider value={{register,previous:transition?.shared??[],progress,smart}}><View ref={root} collapsable={false} pointerEvents={Platform.OS!=='web'&&!presentationReady?'none':'auto'} style={{flex:1,overflow:'hidden'}} testID="source-route-presentation" onLayout={()=>{layoutRevision.current++;refreshNodes(value=>value+1);}}>

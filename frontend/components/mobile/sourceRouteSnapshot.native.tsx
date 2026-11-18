@@ -4,6 +4,9 @@ import { Canvas, Image, makeImageFromView, type SkImage } from '@shopify/react-n
 export type RouteSnapshot={image:SkImage;dispose:()=>void};
 export async function captureRoutePresentation(root:RefObject<View|null>):Promise<RouteSnapshot|null>{
  if(!root.current)return null;
+ const view=root.current;
+ const bounds=await measureRouteNode(root);
+ if(root.current!==view||!bounds||bounds.width<=0||bounds.height<=0)return null;
  const image=await makeImageFromView(root);
  let disposed=false;
  return image?{image,dispose:()=>{if(!disposed){disposed=true;image.dispose();}}}:null;

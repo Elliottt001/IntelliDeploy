@@ -57,10 +57,11 @@ export function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{
   </ScrollView>}
  </WebDataView>;
 }
-export function CommunitySourceControls({narrow=false}:{narrow?:boolean}){
+export function CommunitySourceControls({narrow=false,onTop,onSearch,onNotifications}:{narrow?:boolean;onTop?:()=>void;onSearch?:()=>void;onNotifications?:()=>void}){
+ const handlers={top:onTop,search:onSearch,bell:onNotifications};
  return <View style={{position:'absolute',left:0,top:narrow?51:0,width:'100%'}}>
-  {(['top','search','bell'] as const).map((key,index)=>{const control=source.controls[key];return <Pressable key={key} disabled accessibilityRole="button" accessibilityLabel={`${key==='top'?'今日十大':key==='search'?'搜索':'通知'}暂未开放`} testID={`community-control-${key}`} style={{position:'absolute',left:narrow?index*79:control.node.transform.m02-source.title.transform.m02-(key==='search'?9:0),top:control.node.transform.m12-source.title.transform.m12,width:Math.max(44,control.node.size.x),height:44}}>
-   <View pointerEvents="none" style={{marginLeft:!narrow&&key==='search'?9:0,width:control.node.size.x,height:control.node.size.y}}><FigmaGeometry geometry={control.art.geometry} width={control.node.size.x} height={control.node.size.y} prefix={`community-${key}`}/>{key==='top'&&<View style={{position:'absolute',left:source.topLabel.transform.m02,top:source.topLabel.transform.m12}}><CommunitySourceHeading kind="topLabel"/></View>}</View>
+  {(['top','search','bell'] as const).map((key,index)=>{const control=source.controls[key];return <Pressable key={key} disabled={!handlers[key]} onPress={handlers[key]} accessibilityRole="button" accessibilityLabel={`${key==='top'?'最新十条':key==='search'?'打开帖子搜索':'任务更新'}${handlers[key]?'':'暂未开放'}`} testID={`community-control-${key}`} style={{position:'absolute',left:narrow?index*79:control.node.transform.m02-source.title.transform.m02-(key==='search'?9:0),top:control.node.transform.m12-source.title.transform.m12,width:Math.max(44,control.node.size.x),height:44}}>
+   <View pointerEvents="none" style={{marginLeft:!narrow&&key==='search'?9:0,width:control.node.size.x,height:control.node.size.y}}><FigmaGeometry geometry={control.art.geometry} width={control.node.size.x} height={control.node.size.y} prefix={`community-${key}`}/>{key==='top'&&<View style={{position:'absolute',left:source.topLabel.transform.m02,top:source.topLabel.transform.m12}}><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:source.topLabel.fontSize,lineHeight:20,color:'#494A64'}}>最新十条</Text></View>}</View>
   </Pressable>;})}
  </View>;
 }

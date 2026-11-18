@@ -142,3 +142,22 @@ def test_external_callback_stop_reason_remains_stopped_and_owner_only(post_clien
 def test_unknown_stop_reason_is_not_accepted():
     with pytest.raises(ValidationError):
         InstanceSnapshot(id='instance', status='STOPPED', desired_state='STOPPED', stop_reason='INVENTED_REASON')
+
+
+def test_search_matches_real_title_body_author_and_escapes_wildcards(post_client,pg_session,author):
+    author.username='机器人作者'
+    stamp=datetime(2026,11,18,tzinfo=timezone.utc)
+    pg_session.add_all([
+      CommunityPost(id='title-hit',author_id=author.id,title='匹配标题',body='正文',created_at=stamp),
+      CommunityPost(id='body-hit',author_id=author.id,title='标题',body='匹配正文',created_at=stamp-timedelta(seconds=1)),
+      CommunityPost(id='literal-percent',author_id=author.id,body='100% 实际文字',created_at=stamp-timedelta(seconds=2)),
+      CommunityPost(id='hidden-match',author_id=author.id,body='匹配',visibility='HIDDEN',created_at=stamp+timedelta(seconds=1)),
+    ]);pg_session.flush()
+    response=post_client.get('/api/community/posts',params={'q':'匹配','limit':1}).json()
+    assert [p['id'] for p in response['items']]==['title-hit']
+    second=post_client.get('/api/community/posts',params={'q':'匹配','cursor':response['next_cursor']}).json()
+    assert [p['id'] for p in second['items']]==['body-hit']
+    assert len(post_client.get('/api/community/posts',params={'q':'机器人作者'}).json()['items'])==3
+    assert [p['id'] for p in post_client.get('/api/community/posts',params={'q':'%'}).json()['items']]==['literal-percent']
+    assert post_client.get('/api/community/posts',params={'q':'不存在'}).json()['items']==[]
+    assert post_client.get('/api/community/posts',params={'q':'x'*101}).status_code==422

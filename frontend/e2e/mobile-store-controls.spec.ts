@@ -2,11 +2,11 @@ import {expect, test} from '@playwright/test';
 import {sourceBox, sourceNode} from '../tests/figmaSource';
 import {visualStorePublications} from './mobileVisualFixtures';
 
-test('Store03 missing controls retain source artwork inside separate disabled 44pt targets', async ({page}) => {
+test('Store03 missing controls retain source artwork inside separate active 44pt targets', async ({page}) => {
   await page.route('**/api/community/apps**', route => route.fulfill({json: {items: visualStorePublications, next_cursor: null}}));
   const controls = [
-    {key: 'category', surface: '270:26632', text: '270:26633', label: 'APP分类暂未开放'},
-    {key: 'filter', surface: '270:26634', text: '270:26635', label: '筛选暂未开放'},
+    {key: 'category', surface: '270:26632', text: '270:26633', label: 'APP分类'},
+    {key: 'filter', surface: '270:26634', text: '270:26635', label: '筛选'},
   ];
   const cdp = await page.context().newCDPSession(page);
   for (const insets of [{top: 0, left: 0, right: 0, bottom: 0}, {top: 60, left: 17, right: 9, bottom: 16}]) {
@@ -18,7 +18,7 @@ test('Store03 missing controls retain source artwork inside separate disabled 44
       for (const control of controls) {
         const target = page.getByTestId(`store-${control.key}-open`);
         await expect(target).toBeVisible();
-        await expect(target).toBeDisabled();
+        await expect(target).toBeEnabled();
         await expect(target).toHaveAttribute('aria-label', control.label);
         targets.push(target);
         const box = (await target.boundingBox())!;
