@@ -1,17 +1,31 @@
 import {execFileSync} from 'node:child_process';
 import {expect,test} from 'vitest';
+import * as fixtures from '../e2e/mobileVisualFixtures';
 import {visualJobStates,makeVisualApp,visualPublication,visualRankingPublications,visualProductApps,visualStorePublications,visualCommunityPublications} from '../e2e/mobileVisualFixtures';
 const python=process.env.INTELLIDEPLOY_DTO_PYTHON;
 const validate=(payload:unknown)=>execFileSync(python!,['-c',`import json,sys
-from app.core.types import AppDetail,AppSummary,PublicationResponse
+from app.core.types import AppDetail,AppSummary,PublicationResponse,CommunityPostResponse
 p=json.load(sys.stdin)
 for app in p['apps']: AppDetail.model_validate(app)
 for app in p.get('summaries',[]): AppSummary.model_validate(app)
 for publication in p['publications']: PublicationResponse.model_validate(publication)
+for post in p.get('posts',[]): CommunityPostResponse.model_validate(post)
 print('VALID')`],{input:JSON.stringify(payload),env:{...process.env,PYTHONPATH:'../backend'},encoding:'utf8',stdio:['pipe','pipe','pipe']});
 test.skipIf(!python)(`${python?'':'NOT_RUN without INTELLIDEPLOY_DTO_PYTHON: '}every formal visual fixture passes the real public Pydantic DTO and success delivery validator`,()=>{
  expect(validate({apps:visualJobStates.map(([number,status,phase])=>makeVisualApp(number,status,phase)),summaries:visualProductApps,publications:[visualPublication('one'),...visualRankingPublications,...visualStorePublications,...visualCommunityPublications]}).trim()).toBe('VALID');
  const success=makeVisualApp(58,'SUCCEEDED','verifying_live');expect(success.active_job).toBeNull();expect(success.delivery).toEqual(success.latest_job?.result);expect(success.delivery?.url).toMatch(/^http:\/\/127\.0\.0\.1:9199\//);
+});
+
+test('formal capture supplies public posts instead of silently rendering a failed API read', () => {
+ expect(fixtures.visualPublicPosts).toBeInstanceOf(Array);
+ expect(fixtures.visualPublicPosts.length).toBeGreaterThan(0);
+ expect(fixtures.visualPublicPosts[0].body).toContain('本地');
+ expect(JSON.stringify(fixtures.visualPublicPosts)).not.toMatch(/access_token|hashed_password|phone_e164/);
+});
+test.skipIf(!python)('formal posts pass the backend DTO, which rejects missing bodies and invalid timestamps', () => {
+ expect(validate({apps:[],publications:[],posts:fixtures.visualPublicPosts}).trim()).toBe('VALID');
+ for (const bad of [{...fixtures.visualPublicPosts[0],body:undefined},{...fixtures.visualPublicPosts[0],created_at:'not-a-date'}])
+  expect(()=>validate({apps:[],publications:[],posts:[bad]})).toThrow();
 });
 test.skipIf(!python)(`${python?'':'NOT_RUN without INTELLIDEPLOY_DTO_PYTHON: '}the validator rejects CREATE kind, null phase and success without a delivery`,()=>{
  const valid=makeVisualApp(48,'QUEUED','clarifying');for(const job of [{...valid.active_job,kind:'CREATE'},{...valid.active_job,phase:null},{...valid.active_job,status:'SUCCEEDED',result:null}])expect(()=>validate({apps:[{...valid,active_job:job}],publications:[]})).toThrow();

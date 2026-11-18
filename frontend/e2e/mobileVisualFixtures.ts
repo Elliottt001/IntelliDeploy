@@ -3,6 +3,14 @@ import type {components} from '@intellideploy/api-client';
 type Schema = components['schemas'];
 export const visualStamp = '2026-11-10T00:00:00Z';
 export const visualPrompt = '创建一个可以保存和查看笔记的应用';
+export const visualUser: Schema['UserResponse'] = {
+ id:1,username:'Oasis',email:'fixture@example.com',is_active:true,created_at:visualStamp,
+};
+export const visualPublicPosts: Schema['CommunityPostResponse'][] = [
+ {id:'visual-post-1',author:'本地测试作者',title:'本地应用使用记录',body:'本地视觉夹具：分享保存和查看笔记的使用体验。',tags:['使用记录'],created_at:visualStamp},
+ {id:'visual-post-2',author:'示例开发者',title:'界面与数据',body:'本地视觉夹具仅用于公开帖子显示，不代表真实用户发帖。',tags:['应用'],created_at:visualStamp},
+ {id:'visual-post-3',author:'测试作者',title:'欢迎交流',body:'本地测试正文，公开内容通过帖子接口读取。',tags:[],created_at:visualStamp},
+];
 export const visualProductApps: Schema['AppSummary'][] = ['笔记工具', '待办清单', '日程助手', '资料归档', '费用记录'].map((name, index) => ({
  id: `product-${index + 1}`, name, updated_at: visualStamp, active_job_id: null, instance_status: null, source_version_id: null,
 }));

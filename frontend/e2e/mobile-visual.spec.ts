@@ -1,34 +1,86 @@
-import { mkdir, readFile } from 'node:fs/promises';
-import { assertVisualApproval, imageHash } from '../scripts/mobile-visual-contract.cjs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { assertVisualApproval, imageHash, pairs } from '../scripts/mobile-visual-contract.cjs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type {components} from '@intellideploy/api-client';
-import {visualJobStates,makeVisualApp,visualRankingPublications,visualProductApps,visualStorePublications,visualCommunityPublications,visualPrompt} from './mobileVisualFixtures';
+import {visualJobStates,makeVisualApp,visualRankingPublications,visualProductApps,visualStorePublications,visualCommunityPublications,visualPublicPosts,visualUser,visualPrompt} from './mobileVisualFixtures';
+
+const mode=process.env.MOBILE_VISUAL_MODE ?? 'regression';
+if(!['collect','regression','approve'].includes(mode)) throw Error('Invalid visual mode');
+const output=process.env.MOBILE_VISUAL_OUTPUT ?? 'artifacts/figma/mobile';
+const sourceRoot=process.env.INTELLIDEPLOY_FIGMA_SOURCE ?? '/Users/bytedance/Downloads/IntelliDeploy-design-2026-11-10-2221';
+const sourceSha256=imageHash(readFileSync(join(sourceRoot,'design-data/document.kiwi.json')));
+const fixtureVersion=imageHash(readFileSync('e2e/mobileVisualFixtures.ts'));
+const collectionId=Date.now()+':'+process.pid;
+const renderErrors=new WeakMap<Page,string[]>();
+test.beforeEach(async({page})=>{
+ const errors:string[]=[];renderErrors.set(page,errors);
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('console',message=>{
+  if(message.type()==='error'&&/Encountered|same key|Each child|React does not recognize|Rendered (more|fewer) hooks|Cannot update a component|Uncaught|Error boundary/i.test(message.text()))errors.push(message.text());
+ });
+});
+test.afterEach(async({page},info)=>{
+ const errors=renderErrors.get(page)??[];
+ if(errors.length)await info.attach('render-errors',{body:JSON.stringify(errors),contentType:'application/json'});
+ expect(errors,'React/page errors cannot be approved as a visual baseline').toEqual([]);
+});
 async function fixtures(page: Page, authenticated = true, family: 'store'|'community'|'ranking'='community') {
-  if (authenticated) await page.addInitScript(() => localStorage.setItem('token', 'fixture-token'));
-  await page.route('**/auth/me', r => r.fulfill({ json: { id: 1, username: 'Oasis', email: 'fixture@test.example' } }));
-  await page.route('**/api/community/apps**', r=>r.fulfill({json:{items:family==='ranking'?visualRankingPublications:family==='store'?visualStorePublications:visualCommunityPublications,next_cursor:null}}));
-  await page.route('**/api/instances/fixture-instance/login-code',r=>r.fulfill({json:{code:'local-fixture-code',expires_in:60} satisfies components['schemas']['LoginCodeResponse']}));
-  await page.route('**/api/library/**', r => r.fulfill({ json: { items: [], next_cursor: null } }));
-  await page.route('**/api/apps', r => r.fulfill({ json: { items: visualProductApps, next_cursor: null } }));
-  await page.route('**/api/quota/**', r => r.fulfill({ json: { available_units: 900, reserved_units: 100, default_budget_units: 100, hard_cap_units: 1000, price_version: 'fixture', failed_usage_rule: '失败按实际用量结算', items: [] } }));
+ if(authenticated)await page.addInitScript(()=>localStorage.setItem('token','fixture-token'));
+ await page.route('**/auth/me',r=>r.fulfill({json:visualUser}));
+ await page.route('**/api/community/posts**',r=>r.fulfill({json:{items:visualPublicPosts,next_cursor:null}}));
+ await page.route('**/api/community/apps**',r=>r.fulfill({json:{items:family==='ranking'?visualRankingPublications:family==='store'?visualStorePublications:visualCommunityPublications,next_cursor:null}}));
+ await page.route('**/api/instances/fixture-instance/login-code',r=>r.fulfill({json:{code:'local-fixture-code',expires_in:60} satisfies components['schemas']['LoginCodeResponse']}));
+ await page.route('**/api/library/**',r=>r.fulfill({json:{items:[],next_cursor:null}}));
+ await page.route('**/api/apps',r=>r.fulfill({json:{items:visualProductApps,next_cursor:null}}));
+ const quota={available_units:900,reserved_units:100,default_budget_units:100,hard_cap_units:1000,price_version:'fixture',failed_usage_rule:'失败按实际用量结算',items:[]};
+ await page.route('**/api/quota/**',r=>{
+  const endpoint=new URL(r.request().url()).pathname.split('/').at(-1);
+  return r.fulfill({json:endpoint==='subscription'?null: endpoint==='skus'||endpoint==='orders'?[]:quota});
+ });
 }
-async function capture(page: Page, family: string, number: number, info: TestInfo) {
-  const name = `${family}-page-${String(number).padStart(2, '0')}.png`;
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.evaluate(async () => { await document.fonts.ready; await Promise.all(Array.from(document.images).map(image => image.complete ? Promise.resolve() : new Promise(resolve => { image.onload = resolve; image.onerror = resolve; }))); });
-  await mkdir('artifacts/figma/mobile/actual', { recursive: true });
-  await page.screenshot({ path: `artifacts/figma/mobile/actual/${name}`, animations: 'disabled', fullPage: false });
-  const actual=await readFile(`artifacts/figma/mobile/actual/${name}`);await mkdir('artifacts/figma/mobile/provenance',{recursive:true});await import('node:fs/promises').then(fs=>fs.writeFile(`artifacts/figma/mobile/provenance/${name}.json`,JSON.stringify({actual:name,reference:`page-${String(number).padStart(2,'0')}.png`,actualSha256:imageHash(actual),capturedAt:new Date().toISOString(),route:new URL(page.url()).pathname,viewport:page.viewportSize(),reproduceCommand:'npm --workspace frontend run test:visual:mobile',sourceMode:'schema-valid local API fixtures; missing store preview may show explicitly labelled STATIC_DESIGN_ILLUSTRATION'},null,2)));
-  if(info.config.updateSnapshots!=='none') {
-    const report=JSON.parse(await readFile('artifacts/figma/mobile/visual-report.json','utf8'));
-    assertVisualApproval(report);
-    for(const row of report.formal){
-      expect(imageHash(await readFile(`artifacts/figma/mobile/actual/${row.actual}`))).toBe(row.actualSha256);
-      expect(imageHash(await readFile(`artifacts/figma/mobile/reference/${row.reference}`))).toBe(row.referenceSha256);
-    }
+async function capture(page:Page,family:string,number:number,info:TestInfo){
+ const name=`${family}-page-${String(number).padStart(2,'0')}.png`;
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.evaluate(async()=>{
+  await document.fonts.ready;
+  await Promise.all(Array.from(document.images).map(image=>image.complete?Promise.resolve():new Promise(resolve=>{image.onload=resolve;image.onerror=resolve;})));
+ });
+ await mkdir(join(output,'actual'),{recursive:true});
+ await mkdir(join(output,'provenance'),{recursive:true});
+ await page.screenshot({path:join(output,'actual',name),animations:'disabled',fullPage:false});
+ const actual=await readFile(join(output,'actual',name));
+ const state=visualJobStates.find(([n])=>n===number);
+ const metadata={actual:name,reference:`page-${String(number).padStart(2,'0')}.png`,
+  actualSha256:imageHash(actual),capturedAt:new Date().toISOString(),collectionId,
+  route:new URL(page.url()).pathname,viewport:page.viewportSize(),fontScale:1,
+  browserVersion:page.context().browser()!.version(),platform:process.platform,
+  fixtureVersion,sourceSha256,state:state?state[1]+':'+state[2]:number===47?'submitting':family,
+  sourceMode:'schema-valid local API fixtures',reproduceCommand:'MOBILE_VISUAL_MODE=collect npm --workspace frontend run test:visual:mobile'};
+ await writeFile(join(output,'provenance',name+'.json'),JSON.stringify(metadata,null,2));
+ if(mode==='collect')return;
+ if(info.config.updateSnapshots!=='none'){
+  const report=JSON.parse(await readFile(join(output,'visual-report.json'),'utf8'));
+  assertVisualApproval(report);
+  for(const row of report.formal){
+   expect(imageHash(await readFile(join(output,'actual',row.actual)))).toBe(row.actualSha256);
+   expect(imageHash(await readFile(join(output,'reference',row.reference)))).toBe(row.referenceSha256);
   }
-  await expect(page).toHaveScreenshot(name, { animations: 'disabled', fullPage: false });
+ }
+ await expect(page).toHaveScreenshot(name,{animations:'disabled',fullPage:false});
 }
+test.afterAll(async()=>{
+ const rows=[];
+ for(const [name]of pairs){
+  try{
+   const row=JSON.parse(await readFile(join(output,'provenance',name+'.json'),'utf8'));
+   if(row.collectionId===collectionId)rows.push(row);
+  }catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+ }
+ await mkdir(output,{recursive:true});
+ await writeFile(join(output,'collection.json'),JSON.stringify({schema:1,status:rows.length===26?'COLLECTED':'INCOMPLETE',sourceSha256,fixtureVersion,collectionId,rows},null,2));
+});
 test.describe('@visual formal mobile states', () => {
   test.use({ viewport: { width: 375, height: 812 }, colorScheme: 'light', contextOptions: {reducedMotion: 'reduce'} });
   test('login page-01', async ({ page }, info) => { await fixtures(page, false); await page.goto('/login'); await expect(page.getByTestId('login-account')).toBeVisible(); await capture(page, 'login', 1, info); });
@@ -42,7 +94,14 @@ test.describe('@visual formal mobile states', () => {
     try {await capture(page, 'home', number, info);}finally{if(number===30)await page.mouse.up();}
   });
   for (const number of [3,40]) test(`store page-${number}`, async ({ page }, info) => { await fixtures(page, false, number===3?'store':'ranking'); await page.goto(number===3?'/store':'/store/ranking'); await expect(page.getByText('笔记工具').first()).toBeVisible(); await capture(page,'store',number,info); });
-  test('chatbot page-47', async ({page},info)=>{await fixtures(page);await page.goto('/chatbot');await page.getByTestId('create-prompt').fill(visualPrompt);await page.getByTestId('create-prompt').blur();await capture(page,'chatbot',47,info);});
+  test('chatbot page-47',async({page},info)=>{
+ await fixtures(page);let pending:import('@playwright/test').Route|undefined;
+ await page.route('**/api/apps',r=>{if(r.request().method()==='POST'){pending=r;return;}return r.fulfill({json:{items:visualProductApps,next_cursor:null}});});
+ await page.goto('/chatbot');await page.getByTestId('create-prompt').fill(visualPrompt);
+ await page.getByTestId('create-app').click();
+ await expect(page.getByTestId('mibo-stage')).toHaveAttribute('data-source-frame','846:3544');
+ try{await capture(page,'chatbot',47,info);}finally{await pending?.abort().catch(()=>{});}
+});
   test('chatbot page-46', async ({ page }, info) => { await fixtures(page); await page.goto('/chatbot'); await expect(page.getByTestId('create-prompt')).toBeVisible(); await capture(page,'chatbot',46,info); });
   for (const [number,status,phase] of visualJobStates) test(`chatbot page-${number}`,async({page},info)=>{
     await fixtures(page);
