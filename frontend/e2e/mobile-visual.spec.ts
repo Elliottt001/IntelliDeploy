@@ -1,17 +1,26 @@
+import {createRequire} from 'node:module';
+const {PNG}=createRequire(join(process.cwd(),'package.json'))('pngjs');
+import {assertProductApproval,productBaselineName} from '../scripts/mobile-product-visual-contract.cjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { assertVisualApproval, imageHash, pairs } from '../scripts/mobile-visual-contract.cjs';
+import { assertVisualApproval, imageHash, pairs, comparePixels } from '../scripts/mobile-visual-contract.cjs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type {components} from '@intellideploy/api-client';
 import {visualJobStates,makeVisualApp,visualRankingPublications,visualProductApps,visualStorePublications,visualCommunityPublications,visualPublicPosts,visualUser,visualPrompt} from './mobileVisualFixtures';
 
 const mode=process.env.MOBILE_VISUAL_MODE ?? 'regression';
 if(!['collect','regression','approve'].includes(mode)) throw Error('Invalid visual mode');
+const target=process.env.MOBILE_VISUAL_TARGET ?? 'product';
+if(!['product','figma'].includes(target))throw Error('Invalid visual target');
+const productResults:Record<string,unknown>[]=[];
 const output=process.env.MOBILE_VISUAL_OUTPUT ?? 'artifacts/figma/mobile';
 const sourceRoot=process.env.INTELLIDEPLOY_FIGMA_SOURCE ?? '/Users/bytedance/Downloads/IntelliDeploy-design-2026-11-10-2221';
 const sourceSha256=imageHash(readFileSync(join(sourceRoot,'design-data/document.kiwi.json')));
-const fixtureVersion=imageHash(readFileSync('e2e/mobileVisualFixtures.ts'));
+const fixtureVersion=imageHash(Buffer.concat([
+ readFileSync('e2e/mobileVisualFixtures.ts'),readFileSync('features/chatbot/jobSourceFrames.ts'),
+ readFileSync('../packages/api-client/openapi.json'),
+]));
 const collectionId=Date.now()+':'+process.pid;
 const renderErrors=new WeakMap<Page,string[]>();
 test.beforeEach(async({page})=>{
@@ -40,6 +49,17 @@ async function fixtures(page: Page, authenticated = true, family: 'store'|'commu
   return r.fulfill({json:endpoint==='subscription'?null: endpoint==='skus'||endpoint==='orders'?[]:quota});
  });
 }
+type ProductRow={actual:string;actualSha256:string;route:string;viewport:{width:number;height:number};fontScale:number;state:string};
+function productRow(row:ProductRow):ProductRow{
+ return {actual:row.actual,actualSha256:row.actualSha256,route:row.route,viewport:row.viewport,fontScale:row.fontScale,state:row.state};
+}
+function candidate(rows:ProductRow[],browserVersion:string){
+ return {schema:1,sourceSha256,fixtureVersion,browserVersion,platform:process.platform,rows:rows.map(productRow)};
+}
+async function readApproval(){
+ try{return JSON.parse(await readFile(join(output,'product-approval.json'),'utf8'));}
+ catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;return null;}
+}
 async function capture(page:Page,family:string,number:number,info:TestInfo){
  const name=`${family}-page-${String(number).padStart(2,'0')}.png`;
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -54,13 +74,40 @@ async function capture(page:Page,family:string,number:number,info:TestInfo){
  const state=visualJobStates.find(([n])=>n===number);
  const metadata={actual:name,reference:`page-${String(number).padStart(2,'0')}.png`,
   actualSha256:imageHash(actual),capturedAt:new Date().toISOString(),collectionId,
-  route:new URL(page.url()).pathname,viewport:page.viewportSize(),fontScale:1,
+  route:new URL(page.url()).pathname,viewport:page.viewportSize()!,fontScale:1,
   browserVersion:page.context().browser()!.version(),platform:process.platform,
   fixtureVersion,sourceSha256,state:state?state[1]+':'+state[2]:number===47?'submitting':family,
   sourceMode:'schema-valid local API fixtures',reproduceCommand:'MOBILE_VISUAL_MODE=collect npm --workspace frontend run test:visual:mobile'};
  await writeFile(join(output,'provenance',name+'.json'),JSON.stringify(metadata,null,2));
  if(mode==='collect')return;
- if(info.config.updateSnapshots!=='none'){
+ if(target==='product'){
+  const approval=await readApproval();
+  if(!approval)throw Error('Explicit user screenshot approval is required before product visual regression');
+  const rows:ProductRow[]=[];
+  for(const row of approval.rows){
+   const image=mode==='approve'?await readFile(join(output,'actual',row.actual)):await readFile(info.snapshotPath(productBaselineName(row.actual)));
+   rows.push({...productRow(row),actualSha256:imageHash(image)});
+  }
+  assertProductApproval(approval,candidate(rows,metadata.browserVersion));
+  const expected=approval.rows.find((row:ProductRow)=>row.actual===name);
+  if(!expected||expected.route!==metadata.route||expected.state!==metadata.state||expected.fontScale!==metadata.fontScale)throw Error('Approved rendering state changed');
+  const baselinePath=info.snapshotPath(productBaselineName(name));
+  if(mode==='approve'){
+   if(info.config.updateSnapshots==='none')throw Error('Baseline installation requires --update-snapshots and explicit approval');
+   if(expected.actualSha256!==imageHash(actual))throw Error('Captured pixels changed since screenshot approval');
+   await mkdir(join(baselinePath,'..'),{recursive:true});await writeFile(baselinePath,actual);
+   productResults.push({actual:name,status:'INSTALLED',actualSha256:imageHash(actual)});
+  }else{
+   const baseline=PNG.sync.read(await readFile(baselinePath)),now=PNG.sync.read(actual);
+   if(baseline.width!==375||baseline.height!==812||now.width!==375||now.height!==812)throw Error('Product baseline viewport changed');
+   const metrics=comparePixels(now.data,baseline.data);
+   productResults.push({actual:name,...metrics,actualSha256:imageHash(actual),baselineSha256:expected.actualSha256});
+   await info.attach('product-comparison',{body:JSON.stringify(metrics),contentType:'application/json'});
+   expect(metrics.status,'product pixels differ from the approved baseline').toBe('PASS');
+  }
+  return;
+ }
+ if(mode==='approve'||info.config.updateSnapshots!=='none'){
   const report=JSON.parse(await readFile(join(output,'visual-report.json'),'utf8'));
   assertVisualApproval(report);
   for(const row of report.formal){
@@ -80,6 +127,9 @@ test.afterAll(async()=>{
  }
  await mkdir(output,{recursive:true});
  await writeFile(join(output,'collection.json'),JSON.stringify({schema:1,status:rows.length===26?'COLLECTED':'INCOMPLETE',sourceSha256,fixtureVersion,collectionId,rows},null,2));
+ if(rows.length)await writeFile(join(output,'product-candidate.json'),JSON.stringify(candidate(rows,rows[0].browserVersion),null,2));
+ if(target==='product'&&mode!=='collect')await writeFile(join(output,'product-report.json'),JSON.stringify({kind:'approved-product-regression',status:productResults.length===26&&productResults.every(row=>row.status==='PASS')?'PASS':'INCOMPLETE',rows:productResults},null,2));
+
 });
 test.describe('@visual formal mobile states', () => {
   test.use({ viewport: { width: 375, height: 812 }, colorScheme: 'light', contextOptions: {reducedMotion: 'reduce'} });
