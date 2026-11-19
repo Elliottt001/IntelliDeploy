@@ -1,4 +1,5 @@
 import XCTest
+import Foundation
 
 final class MobileAcceptanceTests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "cn.elliotttzhang.intellideploy")
@@ -51,6 +52,38 @@ final class MobileAcceptanceTests: XCTestCase {
     }
     func screenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+    func faultControl(_ action: String) throws {
+        var request=URLRequest(url:URL(string:"http://127.0.0.1:9206/__closure/"+action)!)
+        request.httpMethod="POST"
+        let done=DispatchSemaphore(value:0)
+        var responseCode=0
+        URLSession.shared.dataTask(with:request){_,response,_ in responseCode=(response as? HTTPURLResponse)?.statusCode ?? 0;done.signal()}.resume()
+        XCTAssertEqual(done.wait(timeout:.now()+10),.success)
+        XCTAssertEqual(responseCode,204)
+    }
+    func testRevokedSessionReturnsToOwnedTask() throws {
+        app.terminate();app.launch();open("");try login()
+        open("app-detail/"+(try secret("MAESTRO_APP_ID")));wait("job-status")
+        try faultControl("revoke");wait("login-account")
+        try login(destination:"job-status")
+        XCTAssertTrue(app.staticTexts["任务已提交，等待处理"].exists)
+        screenshot("revoked-session-owned-task-restored")
+    }
+    func testControlledHostedDeliveryCallbackAndReturn() throws {
+        app.terminate();app.launch();open("");try login()
+        open("app-detail/"+(try secret("MAESTRO_DELIVERY_APP_ID")));wait("job-status")
+        tap("chatbot-settings");tap("delivery-management-toggle");tap("open-app")
+        let browser=XCUIApplication(bundleIdentifier:"com.apple.mobilesafari")
+        let back=browser.links["返回原生任务"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout:30),"Controlled real HTTP identity callback page must load")
+        let picture=XCTAttachment(screenshot:XCUIScreen.main.screenshot());picture.name="controlled-hosted-callback";picture.lifetime = .keepAlways;add(picture)
+        back.tap()
+        let system=XCUIApplication(bundleIdentifier:"com.apple.springboard")
+        for label in ["打开","Open"] where system.buttons[label].exists {system.buttons[label].tap()}
+        wait("job-status");tap("chatbot-settings");tap("delivery-management-toggle")
+        XCTAssertTrue(app.staticTexts["受控本地交付夹具：未执行模型生成或生产部署"].waitForExistence(timeout:30))
+        screenshot("controlled-delivery-returned-to-same-task")
     }
     func testAuthAndNavigation() throws {
         app.terminate(); app.launch()

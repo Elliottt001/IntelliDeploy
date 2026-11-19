@@ -1,0 +1,31 @@
+# Requires the internal component fixture; never run against the ordinary product root.
+appId: cn.elliotttzhang.intellideploy
+name: Actual native transport and SecureStore reject a delayed previous-account 401
+---
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: native-render-baseline-report
+    timeout: 30000
+- openLink: intellideploy://session-faults
+- tapOn:
+    id: fault-owner
+- inputText: ${MAESTRO_USERNAME}
+- tapOn:
+    id: fault-password
+- inputText: ${MAESTRO_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: fault-other
+- inputText: ${MAESTRO_OTHER_USERNAME}
+- tapOn:
+    id: fault-otherPassword
+- inputText: ${MAESTRO_OTHER_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: fault-run
+- extendedWaitUntil:
+    visible: 迟到401未清除新会话，旧应用未泄漏
+    timeout: 30000

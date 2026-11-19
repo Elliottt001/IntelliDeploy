@@ -1,0 +1,23 @@
+# Internal fixture only. On iOS, open session-faults and resolve the Springboard Open prompt first.
+appId: cn.elliotttzhang.intellideploy
+name: Actual iOS delayed 401 and SecureStore replacement
+---
+- tapOn:
+    id: fault-owner
+- inputText: ${MAESTRO_USERNAME}
+- tapOn:
+    id: fault-password
+- inputText: ${MAESTRO_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: fault-other
+- inputText: ${MAESTRO_OTHER_USERNAME}
+- tapOn:
+    id: fault-otherPassword
+- inputText: ${MAESTRO_OTHER_PASSWORD}
+- pressKey: Enter
+- tapOn:
+    id: fault-run
+- extendedWaitUntil:
+    visible: 迟到401未清除新会话，旧应用未泄漏
+    timeout: 30000

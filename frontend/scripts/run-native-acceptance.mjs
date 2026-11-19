@@ -21,7 +21,7 @@ export function buildInvocation({device,flow,output,credentials,environment=proc
  if(!credentials?.username||!credentials?.password) throw Error('Private credentials missing');
  return {args:['--device',device,'test','--debug-output',output,'--format','JUNIT','--output',resolve(output,'results.xml'),flow],
  env:{...environment,MAESTRO_USERNAME:credentials.username,MAESTRO_PASSWORD:credentials.password,
- MAESTRO_APP_ID:credentials.appId??'',MAESTRO_JOB_ID:credentials.jobId??'',MAESTRO_OTHER_USERNAME:credentials.otherUsername??'',MAESTRO_OTHER_PASSWORD:credentials.otherPassword??'',MAESTRO_CLI_NO_ANALYTICS:'true'}};
+ MAESTRO_APP_ID:credentials.appId??'',MAESTRO_JOB_ID:credentials.jobId??'',MAESTRO_DELIVERY_APP_ID:credentials.deliveryAppId??'',MAESTRO_OTHER_USERNAME:credentials.otherUsername??'',MAESTRO_OTHER_PASSWORD:credentials.otherPassword??'',MAESTRO_CLI_NO_ANALYTICS:'true'}};
 }
 export async function runAcceptance({device,flow,output,runRoot,maestro=process.env.MOBILE_MAESTRO??'maestro'}){
  const privatePath=resolve(runRoot,'credentials.json');

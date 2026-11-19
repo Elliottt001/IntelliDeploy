@@ -1,0 +1,34 @@
+# Requires the live controlled identity callback fixture on loopback port 9208.
+appId: cn.elliotttzhang.intellideploy
+name: Open controlled hosted delivery through real platform callback
+---
+- openLink: intellideploy://app-detail/${MAESTRO_DELIVERY_APP_ID}
+- assertVisible:
+    id: job-status
+- tapOn:
+    id: chatbot-settings
+- tapOn:
+    id: delivery-management-toggle
+- scrollUntilVisible:
+    element:
+      id: open-app
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: open-app
+- extendedWaitUntil:
+    visible: 返回原生任务
+    timeout: 30000
+- tapOn: 返回原生任务
+- assertVisible:
+    id: job-status
+- tapOn:
+    id: chatbot-settings
+- tapOn:
+    id: delivery-management-toggle
+- scrollUntilVisible:
+    element:
+      text: 受控本地交付夹具：未执行模型生成或生产部署
+    direction: DOWN
+    timeout: 15000
+- assertVisible: 受控本地交付夹具：未执行模型生成或生产部署
