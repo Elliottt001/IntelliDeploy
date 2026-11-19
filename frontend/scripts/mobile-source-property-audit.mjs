@@ -23,6 +23,27 @@ export function summarizePropertyCoverage(nodes){
  return {status:!nodes.length||count('INCOMPLETE')?'INCOMPLETE':count('FAIL')?'FAIL':'PASS',nodes:nodes.length,passed:count('PASS'),failed:count('FAIL'),incomplete:count('INCOMPLETE')};
 }
 export {bindMeasuredSourcePath} from './summarize-mobile-source-acceptance.mjs';
+export function compareMeasuredNodeStructure(raw,observed){
+ const sourceId=`${raw.guid.sessionID}:${raw.guid.localID}`;
+ const expected={};
+ if(raw.parentIndex?.guid)expected.parentSourceId=`${raw.parentIndex.guid.sessionID}:${raw.parentIndex.guid.localID}`;
+ if(Object.hasOwn(raw,'visible'))expected.visible=raw.visible;
+ if(Object.hasOwn(raw,'opacity'))expected.opacity=raw.opacity;
+ const groups=observed.filter(node=>node.sourceId===sourceId&&node.kind==='group');
+ const bindings=groups.map(node=>{
+  const actual={};
+  // A missing ancestor tag or another wrapper for this same owner cannot
+  // identify the authored parent. Keep the raw markers, but leave the binding open.
+  if(typeof node.parentSourceId==='string'&&node.parentSourceId!==sourceId)actual.parentSourceId=node.parentSourceId;
+  const css=node.actualStyle;
+  if(css&&Number.isFinite(Number.parseFloat(css.opacity)))actual.opacity=Number.parseFloat(css.opacity);
+  if(css?.display&&css?.visibility)actual.visible=css.display!=='none'&&css.visibility==='visible';
+  return actual;
+ });
+ const unique=[...new Map(bindings.map(value=>[JSON.stringify(value),value])).values()];
+ const actual=unique.length===1?unique[0]:{};
+ return {source:'measured DOM hierarchy and computed CSS',expected,actual,...compareSourceProperties(expected,actual),bindingCount:bindings.length,rawParentSourceIds:groups.map(node=>node.parentSourceId??null)};
+}
 function canonicalEffects(effects,id){
  return effects.map(e=>normalizeSourceEffect(e.rawPayload??e,id)).filter(Boolean).map(({sourceNodeId,rawPayload,...visual})=>visual);
 }
@@ -68,10 +89,10 @@ async function main(){
   const nodes=record.source.nodes.map(raw=>{
    const node=compareNodeObservations(raw,observed);
    const measuredPaths=paths.filter(path=>path.nodeId===node.sourceId);
-   return {...node,measuredPathChecks:measuredPaths.map(path=>({kind:path.kind,checks:path.checks,geometryIndexes:path.sourceGeometryIndexes,actualMatrix:path.actualMatrix,expectedMatrices:path.expectedMatrices}))};
+   return {...node,measuredStructure:compareMeasuredNodeStructure(raw,observed),measuredPathChecks:measuredPaths.map(path=>({kind:path.kind,checks:path.checks,geometryIndexes:path.sourceGeometryIndexes,actualMatrix:path.actualMatrix,expectedMatrices:path.expectedMatrices}))};
   });
   const measuredPathCoverage=Object.fromEntries(['placement','solidPaint','fillRule'].map(key=>[key,Object.fromEntries(['PASS','FAIL','INCOMPLETE'].map(status=>[status,paths.filter(p=>p.checks?.[key]===status).length]))]));
-  frames.push({frameId:record.frameId,sourceSha256:record.sourceSha256,coverage:summarizePropertyCoverage(nodes),measuredPathCoverage,nodes});
+  frames.push({frameId:record.frameId,sourceSha256:record.sourceSha256,coverage:summarizePropertyCoverage(nodes),measuredStructureCoverage:summarizePropertyCoverage(nodes.map(node=>node.measuredStructure)),measuredPathCoverage,nodes});
  }
  await mkdir(output,{recursive:true});
  await writeFile(join(output,'property-audit.json'),JSON.stringify({schema:2,sourceSha256:records.sourceSha256,frames,scope:'Every source field except explicit document identity/editor metadata; normalized group renderer inputs do not certify DOM output or proprietary optics',excludedDescriptiveFields:['guid','phase','type','name','editInfo'],completePresentedPropertyAcceptance:'INCOMPLETE'},null,2)+'\n');

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { mobileEvidence, mobileApprovedFrameIds } from '../design/mobileEvidence';
-import { sourceAspects, summarizeSourceAcceptance, bindMeasuredSourcePath } from '../scripts/summarize-mobile-source-acceptance.mjs';
+import { sourceAspects, summarizeSourceAcceptance, bindMeasuredSourcePath, sourceSolidPaints } from '../scripts/summarize-mobile-source-acceptance.mjs';
 import { sourceBox, sourceNode, sourceTransform } from '../tests/figmaSource';
 import { effectSupport } from '../design/sourceEffectSupport';
 import { installMobileSourceFixtures } from './sourceAssertions';
@@ -157,7 +157,7 @@ async function sample(page: Page) {
         parentSourceId:(()=>{const parent=element.parentElement?.closest('[data-source-node],[data-source-group],[data-source-smart-id]');return parent?.getAttribute('data-source-node')??parent?.getAttribute('data-source-group')??parent?.getAttribute('data-source-smart-id')??null;})(),
         siblingSourceIds:(()=>{const parent=element.parentElement?.closest('[data-source-node],[data-source-group]');if(!parent)return [];return Array.from(parent.querySelectorAll('[data-source-node],[data-source-group]')).filter(child=>child.parentElement?.closest('[data-source-node],[data-source-group]')===parent).map(child=>child.getAttribute('data-source-node')??child.getAttribute('data-source-group'));})(),
         actualAttributes:Object.fromEntries(Array.from(element.attributes).filter(a=>!a.name.startsWith('data-source')).map(a=>[a.name,a.value])),
-        actualStyle:{opacity:getComputedStyle(element).opacity,transform:getComputedStyle(element).transform,visibility:getComputedStyle(element).visibility},
+        actualStyle:{opacity:getComputedStyle(element).opacity,transform:getComputedStyle(element).transform,visibility:getComputedStyle(element).visibility,display:getComputedStyle(element).display},
       })),
       activeInput: document.activeElement?.getAttribute('data-testid'), elements, nativeText, painted };
   }));
@@ -297,7 +297,7 @@ test('collects actual 26 source states without upgrading partial or fixture evid
           const screenMatrix=kind==='glyph'&&g.position&&g.fontSize!==undefined?[m.m00*g.fontSize,m.m10*g.fontSize,-m.m01*g.fontSize,-m.m11*g.fontSize,m.m00*g.position.x+m.m01*g.position.y+m.m02,m.m10*g.position.x+m.m11*g.position.y+m.m12]:[m.m00,m.m10,m.m01,m.m11,m.m02,m.m12];
           let inheritedOpacity=1;let current:Record<string,any>|undefined=raw;
           while(current){inheritedOpacity*=current.opacity??1;if(guid(current.guid)===frameId)break;current=current.parentIndex?.guid?nodes.get(guid(current.parentIndex.guid)):undefined;}
-          const solidPaints=(kind==='fill'?raw.fillPaints:kind==='stroke'?raw.strokePaints:[])?.filter((p:Record<string,any>)=>p.type==='SOLID'&&p.visible!==false).map((p:Record<string,any>)=>{const c=p.color??p.authoredColor;return {color:'#'+[c.r??c.c0,c.g??c.c1,c.b??c.c2].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase(),effectiveOpacity:inheritedOpacity*(p.opacity??1)*(c.a??c.c3??1)};})??[];
+          const solidPaints=sourceSolidPaints(raw,kind,inheritedOpacity,g);
           if (key) sourcePaths.set(key, [...(sourcePaths.get(key) ?? []), { nodeId,kind,path,nodeBox:sourceBox(frameId,nodeId),screenMatrix,geometryIndex,fillRule:g.windingRule==='ODD'?'evenodd':'nonzero',solidPaints }]);
         }
       }

@@ -1,5 +1,17 @@
 export const sourceAspects = ['STRUCTURE', 'RESPONSIVE_GEOMETRY', 'TEXT_STYLE', 'PAINT_EFFECT', 'MOTION_INTERACTION', 'DATA_BINDING'];
 
+export function sourceSolidPaints(raw,kind,inheritedOpacity,glyph){
+ const styleId=glyph?raw.textData?.characterStyleIDs?.[glyph.firstCharacter]??0:0;
+ const override=kind==='glyph'?raw.textData?.styleOverrideTable?.find(style=>style.styleID===styleId):undefined;
+ const paints=kind==='stroke'?raw.strokePaints:kind==='glyph'?override?.fillPaints??raw.fillPaints:kind==='fill'?raw.fillPaints:[];
+ return (paints??[]).filter(p=>p.type==='SOLID'&&p.visible!==false).flatMap(p=>{
+  const c=p.color??p.authoredColor;
+  const rgb=c?[c.r??c.c0,c.g??c.c1,c.b??c.c2]:[];
+  if(rgb.length!==3||rgb.some(v=>!Number.isFinite(v)||v<0||v>1))return [];
+  return [{color:'#'+rgb.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase(),effectiveOpacity:inheritedOpacity*(p.opacity??1)*(c.a??c.c3??1)}];
+ });
+}
+
 /** @param {{checks: Record<string, string>, dataEvidence: string}} record */
 export function isStrictSourcePass(record) {
   return Object.keys(record.checks).length === sourceAspects.length
