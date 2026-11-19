@@ -50,7 +50,7 @@ export function FigmaText({
     <Svg
       accessibilityLabel={evidence.characters}
       {...(Platform.OS === "web"
-        ? { role: "img" }
+        ? { role: "img", "data-source-node": evidence.sourceNodeId, "data-source-text": JSON.stringify({size:evidence.size,characters:evidence.characters,glyphs:evidence.glyphs,colorOverride:color??null}) }
         : { accessibilityRole: "image" as const })}
       testID={testID}
       width={evidence.size.x}

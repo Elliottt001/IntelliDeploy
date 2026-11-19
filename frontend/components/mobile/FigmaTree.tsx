@@ -22,7 +22,7 @@ function Node({node,prefix,root=false}:{node:FigmaTreeNode;prefix:string;root?:b
   if(child.mask){mask=`${prefix}-mask-${child.sourceNodeId.replace(':','-')}`;return null;}
   return <G key={child.sourceNodeId} clipPath={mask?`url(#${mask})`:undefined}><Node node={child} prefix={prefix}/></G>;
  });
- return <G transform={root?undefined:matrix(node.transform)} opacity={node.opacity} style={blendStyle(node.blendMode)} {...(Platform.OS==='web'?{'data-source-group':node.sourceNodeId}:{})}>
+ return <G transform={root?undefined:matrix(node.transform)} opacity={node.opacity} style={blendStyle(node.blendMode)} {...(Platform.OS==='web'?{'data-source-group':node.sourceNodeId,'data-source-properties':JSON.stringify({size:node.size,transform:node.transform,opacity:node.opacity,visible:node.visible,clipsContent:node.clipsContent,blendMode:node.blendMode??'NORMAL',cornerRadius:node.cornerRadius??0,isMask:node.mask,booleanOperation:node.booleanOperation,effects:node.effects,children:node.children.map(child=>child.sourceNodeId)})}:{})}>
   <Defs>
    {node.clipsContent&&<ClipPath id={`${id}-frame`}><Rect width={node.size.x} height={node.size.y} rx={node.cornerRadius??0} ry={node.cornerRadius??0}/></ClipPath>}
    {node.children.filter(c=>c.mask).map(c=><ClipPath key={c.sourceNodeId} id={`${prefix}-mask-${c.sourceNodeId.replace(':','-')}`}>{c.maskPaths.map((p,i)=><Path key={i} d={p.path} fill="white" transform={matrix(c.transform)} fillRule={p.fillRule}/>)}</ClipPath>)}

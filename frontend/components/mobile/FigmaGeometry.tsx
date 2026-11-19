@@ -68,7 +68,7 @@ export function FigmaGeometry({
       <Path
         key={index}
         {...(Platform.OS === "web"
-          ? { "data-source-node": layer.sourceNodeId }
+          ? { "data-source-node": layer.sourceNodeId, "data-source-geometry": JSON.stringify({path:layer.path,fill:layer.fill,fillRule:layer.fillRule,opacity:layer.opacity,transform:layer.transform,paint:layer.paint,sourceEffects:layer.sourceEffects}) }
           : {})}
         d={layer.path}
         fill={

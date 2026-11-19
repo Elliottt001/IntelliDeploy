@@ -147,6 +147,13 @@ async function sample(page: Page) {
       fontFaces,
       images: await Promise.all(Array.from(document.images).map(async img => { const url = img.currentSrc || img.src; return { url: url.startsWith('data:') ? url.slice(0, url.indexOf(',')) : url, urlLength: url.length, dataUriSha256: url.startsWith('data:') ? await hash(url) : null, complete: img.complete,
         naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, box: box(img), presentation: presentation(img), objectFit: getComputedStyle(img).objectFit }; })),
+      sourcePropertyObservations: Array.from(document.querySelectorAll('[data-source-properties], [data-source-geometry], [data-source-text]')).map(element=>({
+        sourceId:element.getAttribute('data-source-node')??element.getAttribute('data-source-group'),
+        properties:JSON.parse(element.getAttribute('data-source-properties')??element.getAttribute('data-source-geometry')??element.getAttribute('data-source-text')??'{}'),
+        kind:element.hasAttribute('data-source-properties')?'group':element.hasAttribute('data-source-text')?'text':'geometry',
+        actualAttributes:Object.fromEntries(Array.from(element.attributes).filter(a=>!a.name.startsWith('data-source')).map(a=>[a.name,a.value])),
+        actualStyle:{opacity:getComputedStyle(element).opacity,transform:getComputedStyle(element).transform,visibility:getComputedStyle(element).visibility},
+      })),
       activeInput: document.activeElement?.getAttribute('data-testid'), elements, nativeText, painted };
   }));
 }
@@ -382,7 +389,10 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       await page.waitForTimeout(1400); const after = await sample(page);
       await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForTimeout(50); const reduced = await sample(page);
       await Promise.all(pendingResponses);
-      record.runtime = { viewports: snapshots, comparisons, runtimeSourcePathMatches, sourceTextComparisons, motion: { before, middle, after, reduced }, responses };
+      // Bind the source inventory to the formal state at 375px, before the
+      // interaction samples change routes, selected folders, or pressed states.
+      const sourcePropertyObservations=reference.sourcePropertyObservations;
+      record.runtime = { viewports: snapshots, comparisons, runtimeSourcePathMatches, sourceTextComparisons, sourcePropertyObservations, motion: { before, middle, after, reduced }, responses };
       record.partialChecks = { horizontalOverflow: 'PASS', rawPathCommands: comparisons.filter(c => c.expected.length).length ? 'PASS' : 'NOT_RUN',
         browserFontCheck: 'PASS', comparedPathCount: comparisons.filter(c => c.expected.length).length,
         comparedSolidPaintCount: comparisons.filter(c => c.colorComparable).length,
