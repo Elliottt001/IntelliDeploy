@@ -452,7 +452,7 @@ export default function LoginScreen() {
                 <TPressable
                   accessibilityRole="button"
                   accessibilityLabel="设置"
-                  onPress={() => router.push("/settings")}
+                  testID="login-settings" onPress={() => router.push("/settings")}
                   className="relative h-[44px] w-[44px]"
                 >
                   {/* Source ellipse center18.521731,18.724612 within38pt;

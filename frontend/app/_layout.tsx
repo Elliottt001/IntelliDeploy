@@ -19,6 +19,8 @@ export default function RootLayout() {
   const pathname = usePathname();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [sessionGeneration,setSessionGeneration] = useState(0);
+  const previousToken = useRef<string|null>(null);
   const nativeURL=useLinkingURL();
   const [fontsLoaded] = useFonts(mobileFontAssets);
   const pendingNativeLink=useRef(Platform.OS==='web'?null:nativeProtectedLinkPath(nativeURL));
@@ -30,16 +32,18 @@ export default function RootLayout() {
 
   useEffect(() => {
     let isMounted = true;
+    let receivedSessionEvent = false;
 
     async function bootstrapAuth() {
       try {
         const token = await authAPI.getToken();
-        if (isMounted) {
+        if (isMounted && !receivedSessionEvent) {
+          previousToken.current = token;
           setIsAuthenticated(Boolean(token));
         }
       } catch {
         console.warn('Auth bootstrap failed');
-        if (isMounted) {
+        if (isMounted && !receivedSessionEvent) {
           setIsAuthenticated(false);
         }
       } finally {
@@ -53,6 +57,8 @@ export default function RootLayout() {
 
     const unsubscribe = authAPI.subscribe((token) => {
       if (isMounted) {
+        receivedSessionEvent = true;
+        if(previousToken.current!==token){previousToken.current=token;if(token!==null)setSessionGeneration(value=>value+1);}
         setIsAuthenticated(Boolean(token));
       }
     });
@@ -112,7 +118,7 @@ export default function RootLayout() {
 
   return (
     <BackdropCaptureProvider><View style={{ flex: 1 }}>
-      <SourceRouteTransition currentPath={pathname}><Stack
+      <SourceRouteTransition key={sessionGeneration} currentPath={pathname}><Stack
         screenLayout={renderBackdropScreen}
         screenOptions={{
           animation: 'none', // The source presentation owns slide/SMART timing on native too.

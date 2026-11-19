@@ -23,17 +23,24 @@ export default function ChatbotScreen() {
   const submitting = useRef(false);
   useFocusEffect(useCallback(() => {
     let active = true;
+    let generation = 0;
     async function restore() {
+      const request = ++generation;
+      setOwnerId(null); setDraftKey(''); setPrompt(''); setLastApp(null);
+      setRule(''); setBalance(null); setError('');
       try {
+        const token = await authAPI.getToken();
+        if (!token) return;
         const user = (await authAPI.getMe()).data;
         const key = `intellideploy:${user.id}:create`;
         const [draft, last, policy, quota] = await Promise.all([readDraft(key), AsyncStorage.getItem(`intellideploy:${user.id}:last-app`), phase1Api.getPolicy(), phase1Api.getBalance()]);
-        if (!active) return;
+        if (!active || request !== generation || token !== await authAPI.getToken()) return;
         setOwnerId(user.id); setDraftKey(key); setPrompt(draft?.content || selectedPrompt); setLastApp(last); setRule(policy.failed_usage_rule); setBalance(quota.available_units); setError('');
-      } catch (exc) { if (active) setError(exc instanceof Error ? exc.message : '无法恢复需求，请稍后重试'); }
+      } catch (exc) { if (active && request === generation) setError(exc instanceof Error ? exc.message : '无法恢复需求，请稍后重试'); }
     }
     void restore();
-    return () => { active = false; };
+    const unsubscribe = authAPI.subscribe(() => { void restore(); });
+    return () => { active = false; ++generation; unsubscribe(); };
   }, [selectedPrompt]));
   async function create() {
     if (submitting.current || !draftKey || !prompt.trim()) return;

@@ -1,5 +1,6 @@
 import XCTest
 import Foundation
+import Vision
 
 final class MobileAcceptanceTests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "cn.elliotttzhang.intellideploy")
@@ -14,7 +15,16 @@ final class MobileAcceptanceTests: XCTestCase {
     func replaceText(_ id: String, with value: String) {
         let field = element(id); field.tap()
         if let current = field.value as? String, current != field.placeholderValue, !current.isEmpty {
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+            if current != "在这里输入你的问题……" {
+                field.press(forDuration:1)
+                let selectors=["全选","选择全部","Select All"]
+                var selected=false
+                for label in selectors {
+                    let action=app.descendants(matching:.any).matching(NSPredicate(format:"label == %@",label)).firstMatch
+                    if action.exists && action.isHittable {action.tap();selected=true;break}
+                }
+                XCTAssertTrue(selected,"Use native Select All before replacing an existing value")
+            }
         }
         field.typeText(value)
     }
@@ -22,7 +32,13 @@ final class MobileAcceptanceTests: XCTestCase {
         guard let value = ProcessInfo.processInfo.environment[key], !value.isEmpty else { throw NSError(domain: "Private test environment missing", code: 1) }
         return value
     }
-    override func setUpWithError() throws { continueAfterFailure = false }
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        addUIInterruptionMonitor(withDescription:"Dismiss test credential save offer") { alert in
+            for label in ["以后","Not Now","Later"] where alert.buttons[label].exists {alert.buttons[label].tap();return true}
+            return false
+        }
+    }
     func open(_ path: String) {
         app.open(URL(string: "intellideploy://" + path)!)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -37,21 +53,50 @@ final class MobileAcceptanceTests: XCTestCase {
         wait("login-account")
         let username = try secret(accountKey), password = try secret(passwordKey)
         replaceText("login-account", with: username)
-        XCTAssertTrue(element("login-account").value as? String == username, "Account input must complete")
+        let complete=XCTNSPredicateExpectation(predicate:NSPredicate{_,_ in self.element("login-account").value as? String == username},object:element("login-account"))
+        let entered=XCTWaiter.wait(for:[complete],timeout:5) == .completed
+        if !entered {screenshot("account-input-incomplete");print("NATIVE_INPUT_LENGTH",(element("login-account").value as? String)?.count ?? -1,username.count)}
+        XCTAssertTrue(entered,"Account input must complete")
         replaceText("login-password", with: password)
-        for key in ["return", "Return", "done", "Done", "完成", "换行"] where app.keyboards.buttons[key].exists {
-            app.keyboards.buttons[key].tap(); break
-        }
+        element("login-password").typeText("\n")
         tap("login-privacy")
         if persistent { tap("login-remember") }
         XCTAssertTrue(element("login-submit").isEnabled, "Native consent and input validation must enable submit")
-        tap("login-submit"); wait(destination)
+        tap("login-submit"); wait(destination); dismissPasswordOffer()
         if persistent && destination == "home-bottom-nav" {
-            app.terminate(); app.launch(); open(""); wait(destination)
+            app.terminate(); app.launch(); open(""); wait(destination); dismissPasswordOffer()
         }
     }
     func screenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot()); attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+    func dismissPasswordOffer() {
+        let system=XCUIApplication(bundleIdentifier:"com.apple.springboard")
+        for owner in [app,system] {
+            for label in ["以后","Not Now","Later"] {
+                let button=owner.buttons[label]
+                if button.exists && button.isHittable {button.tap();return}
+            }
+        }
+        // Some iOS remote password sheets are absent from the app's AX tree.
+        // Identify the live sheet and unique Later text with Apple Vision;
+        // derive the tap from the current screenshot instead of fixed coordinates.
+        let picture=app.screenshot()
+        guard let cg=picture.image.cgImage else{return}
+        let request=VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages=["zh-Hans","en-US"]
+        guard (try? VNImageRequestHandler(cgImage:cg).perform([request])) != nil else{return}
+        let texts=(request.results ?? []).compactMap{item -> (String,CGRect)? in
+            guard let text=item.topCandidates(1).first?.string else{return nil};return (text,item.boundingBox)
+        }
+        guard texts.contains(where:{$0.0.contains("保存密码")||$0.0.contains("Save Password")}) else{return}
+        let targets=texts.filter{["以后","Not Now","Later"].contains($0.0.trimmingCharacters(in:.whitespacesAndNewlines))}
+        guard targets.count==1 else{return}
+        let box=targets[0].1
+        let attachment=XCTAttachment(screenshot:picture);attachment.name="verified-password-offer-later";attachment.lifetime = .keepAlways;add(attachment)
+        app.coordinate(withNormalizedOffset:CGVector(dx:box.midX,dy:1-box.midY)).tap()
+        print("NATIVE_PASSWORD_OFFER","verified-live-title-and-later-text")
     }
     func faultControl(_ action: String) throws {
         var request=URLRequest(url:URL(string:"http://127.0.0.1:9206/__closure/"+action)!)
@@ -61,6 +106,12 @@ final class MobileAcceptanceTests: XCTestCase {
         URLSession.shared.dataTask(with:request){_,response,_ in responseCode=(response as? HTTPURLResponse)?.statusCode ?? 0;done.signal()}.resume()
         XCTAssertEqual(done.wait(timeout:.now()+10),.success)
         XCTAssertEqual(responseCode,204)
+    }
+    func readFaultState() throws -> [String:Any] {
+        let done=DispatchSemaphore(value:0);var body:Data?
+        URLSession.shared.dataTask(with:URL(string:"http://127.0.0.1:9206/__closure/state")!){data,_,_ in body=data;done.signal()}.resume()
+        XCTAssertEqual(done.wait(timeout:.now()+5),.success)
+        return try JSONSerialization.jsonObject(with:body ?? Data()) as? [String:Any] ?? [:]
     }
     func testRevokedSessionReturnsToOwnedTask() throws {
         app.terminate();app.launch();open("");try login()
@@ -84,6 +135,50 @@ final class MobileAcceptanceTests: XCTestCase {
         wait("job-status");tap("chatbot-settings");tap("delivery-management-toggle")
         XCTAssertTrue(app.staticTexts["受控本地交付夹具：未执行模型生成或生产部署"].waitForExistence(timeout:30))
         screenshot("controlled-delivery-returned-to-same-task")
+    }
+    func testLatePreviousAccount401KeepsReplacementSession() throws {
+        app.terminate();open("login");wait("login-account");try login()
+        open("app-detail/"+(try secret("MAESTRO_APP_ID")));wait("job-status")
+        open("chatbot");wait("create-prompt")
+        replaceText("create-prompt",with:"account-a-private-draft")
+        XCTAssertEqual(element("create-prompt").value as? String,"account-a-private-draft")
+        open("notifications");wait("notification-"+(try secret("MAESTRO_JOB_ID")))
+        try faultControl("arm")
+        open("settings")
+        XCTAssertTrue(app.staticTexts["正在读取账号…"].waitForExistence(timeout:10))
+        // Use the ordinary public login route while A's real request stays pending.
+        // No internal fixture or injected token is used for the account switch.
+        open("login");wait("login-account");dismissPasswordOffer()
+        let other=try secret("MAESTRO_OTHER_USERNAME")
+        replaceText("login-account",with:other)
+        replaceText("login-password",with:try secret("MAESTRO_OTHER_PASSWORD"))
+        element("login-password").typeText("\n")
+        tap("login-privacy");tap("login-remember")
+        tap("login-submit")
+        let deadline=Date().addingTimeInterval(8)
+        while Date()<deadline {
+            if (try readFaultState()["replacementStatus"] as? Int) == 200 {break}
+            Thread.sleep(forTimeInterval:0.05)
+        }
+        XCTAssertEqual(try readFaultState()["replacementStatus"] as? Int,200,"Native replacement bearer must be used before old response release")
+        try faultControl("release")
+        wait("home-bottom-nav");dismissPasswordOffer()
+        XCTAssertEqual(try readFaultState()["upstreamStatus"] as? Int,401,"Old native request must actually return 401")
+        open("settings")
+        XCTAssertTrue(app.staticTexts["当前账号："+other].waitForExistence(timeout:30))
+        screenshot("replacement-session-survived-late-401")
+        open("app-gallery");wait("product-folder-created");tap("products-actions-open");tap("products-app-list-toggle")
+        XCTAssertTrue(app.staticTexts["这个文件夹还没有应用"].waitForExistence(timeout:30))
+        open("chatbot");wait("create-prompt")
+        let bDraft=element("create-prompt").value as? String ?? ""
+        XCTAssertTrue(bDraft.isEmpty || bDraft=="在这里输入你的问题……", "B cannot inherit A draft")
+        XCTAssertFalse(element("last-app").exists,"B cannot inherit A last app")
+        open("notifications")
+        XCTAssertTrue(app.staticTexts["暂无任务更新"].waitForExistence(timeout:30))
+        XCTAssertFalse(element("notification-"+(try secret("MAESTRO_JOB_ID"))).exists)
+        try login()
+        open("chatbot");wait("create-prompt")
+        XCTAssertEqual(element("create-prompt").value as? String,"account-a-private-draft")
     }
     func testAuthAndNavigation() throws {
         app.terminate(); app.launch()

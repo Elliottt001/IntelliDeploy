@@ -33,7 +33,7 @@ def make_server(root,port,upstream='http://127.0.0.1:9202'):
     if private.stat().st_mode&0o077:raise ValueError('Private credentials required')
     credentials=json.loads(private.read_text());manifest=json.loads((root/'manifest.json').read_text())
     engine=create_engine(os.environ['DATABASE_URL']);release=threading.Event();lock=threading.Lock()
-    state={'armed':False,'held':False,'released':False,'upstreamStatus':None}
+    state={'armed':False,'held':False,'released':False,'upstreamStatus':None,'replacementStatus':None}
     def save():
         path=root/'fault-state.json';path.write_text(json.dumps(state)+'\n');path.chmod(0o600)
     def revoke():
@@ -55,7 +55,7 @@ def make_server(root,port,upstream='http://127.0.0.1:9202'):
                     return self.respond(200,payload)
                 if self.command!='POST':return self.respond(405,b'{}')
                 if path=='/__closure/arm':
-                    with lock:state.update(armed=True,held=False,released=False,upstreamStatus=None);release.clear();save()
+                    with lock:state.update(armed=True,held=False,released=False,upstreamStatus=None,replacementStatus=None);release.clear();save()
                 elif path in {'/__closure/revoke','/__closure/release'}:
                     revoke()
                     if path.endswith('/release'):
@@ -74,6 +74,8 @@ def make_server(root,port,upstream='http://127.0.0.1:9202'):
             headers={k:v for k,v in self.headers.items() if k.lower() in {'authorization','content-type','accept','x-operation-id'}}
             try:
                 response=httpx.request(self.command,upstream+self.path,headers=headers,content=body,timeout=30,follow_redirects=False)
+                if response.status_code==200 and is_owned_request(path,authorization,credentials.get('otherUsername','')):
+                    with lock:state['replacementStatus']=200;save()
                 if held:
                     with lock:state['upstreamStatus']=response.status_code;state['armed']=False;save()
                 self.respond(response.status_code,response.content,response.headers.get('Content-Type','application/json'))

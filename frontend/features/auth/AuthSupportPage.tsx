@@ -9,7 +9,7 @@ export default function AuthSupportPage({title,children}:{title:string}&PropsWit
  return <AppBackground insets={insets}><Stack.Screen options={{headerShown:false}}/>
   <KeyboardAvoidingView style={{flex:1}} behavior={Platform.OS==='ios'?'padding':undefined}>
    <View style={{flexDirection:'row',alignItems:'center',gap:12,paddingTop:Math.max(44,insets.top)}}>
-    <CircleAction icon="back" accessibilityLabel="返回" onPress={()=>router.canGoBack()?router.back():router.replace('/login')}/><Text testID="support-title" accessibilityRole="header" style={[supportStyles.title,{flex:1,minWidth:0}]}>{title}</Text>
+    <CircleAction testID="support-back" icon="back" accessibilityLabel="返回" onPress={()=>router.canGoBack()?router.back():router.replace('/login')}/><Text testID="support-title" accessibilityRole="header" style={[supportStyles.title,{flex:1,minWidth:0}]}>{title}</Text>
    </View>
    <ScrollView testID="support-scroll" style={{flex:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingTop:20,paddingBottom:insets.bottom+24}}>
     <GlassCard style={{padding:20,gap:16}}>{children}</GlassCard>
