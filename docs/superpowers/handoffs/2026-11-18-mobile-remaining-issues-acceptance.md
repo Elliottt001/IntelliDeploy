@@ -40,14 +40,15 @@ Android 使用本轮专用 `intellideploy_mobile_remaining` / emulator-5580 / AP
 | 通知已读、收藏/最近空态 | PASS | PASS | 通知原生兼容缺陷修复后操作 |
 | 系统公开分享取消 | PASS | PASS | 不选择联系人、不发送，不显示成功提示 |
 | 最终启动导航修复后的 20 分钟 | PASS | PASS | 五次后台与一次进程重启 |
-| 登录失效后回原受控任务 | NOT_RUN | PASS | Android 使用独立 C 的真实 auth_version 撤销及原生重登 |
-| 迟到旧账号 401、完整交付链接返回 | NOT_RUN | NOT_RUN | 客户端回归不冒充完整原生证据 |
+| 登录失效后回原受控任务 | PASS | PASS | iOS 续验使用本轮真实 auth_version 撤销、重登并恢复原 queued job；Android 既有结果保留 |
+| 迟到旧账号 401 | PASS | PASS | 内部原生测试页，真实 HTTP 401、SecureStore 新会话保留和 B 应用隔离；普通 iOS UI 尝试的失败保留 |
+| 受控交付浏览器回调并返回同任务 | PASS | PASS | Safari / Chrome、真实一次性身份交换 200、重放 409、原生返回同一受控交付任务 |
 
 原生 UI 读取/触达验证不等于实际听取 VoiceOver/TalkBack 音频。失败截图、原始原因和后续修复均保留在本轮证据目录。
 
 ## 性能与资源边界
 
-iOS Animation Hitches 明确不支持当前模拟器；Metal 显示表属于宿主显示，目标 app 的 presented handler 为零。Android FrameTimeline 为零；SurfaceFlinger actualPresentTime 三次采样分别 0/20/30 事件，未达到连续 10 秒，且 buffer fence 不证明 compositor 变换帧完整性。两平台显示 FPS / p95 / 最长帧门槛保留 `NOT_RUN`。
+iOS Animation Hitches 明确不支持当前模拟器；Metal 显示表属于宿主显示，目标 app 的 presented handler 为零。旧 Android 探测的 FrameTimeline 为零；续验修正 Perfetto 配置读取方式后已取得应用关联的真实呈现事件。旧 SurfaceFlinger actualPresentTime 三次采样分别 0/20/30 事件，未达到连续 10 秒，且 buffer fence 不证明 compositor 变换帧完整性。续验三轮 Debug 发现流往返 trace 的实际范围和限制见 [续验交接](2026-11-19-mobile-closure-acceptance.md)。完整场景、连续动效窗口和两平台显示性能门槛仍保留 `NOT_RUN`。
 
 独立内部光学包实际采集 6 场景 × 5 进度，共 30 图；31 次捕获吞吐约 2.2287 次/秒。静态 10 秒新增 capture/composition/RAF 均为 0。该结果仅验证内部光学/静态行为；不是显示 FPS，也不是普通产品全部场景三轮 before/after 验收。原先被系统确认框遮挡的失败采集单独保留。
 
@@ -93,3 +94,5 @@ Mailpit 1.34.0 固定 digest，仅回环 18025/19125；必须 STARTTLS，验证�
 本轮API9202/9204、Metro8087/8088和专用Mailpit已停止；专用Android AVD已关闭，字体恢复1.0、Gboard手写设置删除以恢复原null；iOS原设备恢复large字体，新建独立模拟器关闭。保留已有用户服务、原设计包与原五个未跟踪原生输出。私密凭据和日志只在本轮受限目录，不提交；本轮邮件CA/服务器私钥已移除，独立模拟器的临时Metro地址已恢复；测试库最终契约检查会按现有fixture清理测试数据，重跑原生时须新建run目录并重新prepare，不能复用旧账号状态。
 
 完整证据目录：`.superpowers/sdd/2026-11-18-mobile-remaining-issues/tasks-9-16/`。整体 `mobile_acceptance_complete=false`，平台 `release_ready=false`。尚未取得的显示帧、完整源属性和逐项原生验收保留在plan，不能把本轮代码/测试收尾写成“剩余问题全部验收通过”。没有push、MR、远端CI或独立reviewer。
+
+2026-11-19 追加续验：证据根 `.superpowers/sdd/2026-11-19-mobile-closure/`；原生撤销、迟到 401 和受控交付返回已补齐。源属性及完整显示性能验收未关闭，详见 [续验交接](2026-11-19-mobile-closure-acceptance.md)。

@@ -873,7 +873,7 @@ node frontend/scripts/run-native-acceptance.mjs --device "$MOBILE_IOS_DEVICE" --
 
 `MOBILE_IOS_DEVICE` 从Task9实际设备记录设置；全部点击、输入、返回由runner执行，失败截图和AX树自动保存。
 - [ ] **Step 3: 自动测试持久/内存会话、401、账号B和legacy迁移。** 记住我登录→terminate→launch验证恢复；退出→不勾选登录→terminate→launch验证回登录。切B后延迟A响应不能清B或泄漏A草稿/通知。401用本run token版本变更在受控API中产生，保留safe next与草稿。Legacy迁移用独立internal fixture屏幕通过真实exchange获取token、只写其旧AsyncStorage并清本测试SecureStore；再安装普通构建保留sandbox，验证迁移与后续退出。fixture凭证通过原生输入/env交给runner，不编进EXPO_PUBLIC bundle。
-- [ ] **Step 4: 自动验证冷/温深链与真实系统确认。** Maestro openLink 到settings/公开post/受保护app-detail；系统确认出现时依据AX树定位“打开/Open”并点击，然后断言最终route内容。匿名详情登录后回原app，不允许外部next。浏览器打开受控delivery回到app后是同一job；分享取消无成功提示，不能发布私有内容。
+- [x] **Step 4: 自动验证冷/温深链与真实系统确认。** Maestro openLink 到settings/公开post/受保护app-detail；系统确认出现时依据AX树定位“打开/Open”并点击，然后断言最终route内容。匿名详情登录后回原app，不允许外部next。浏览器打开受控delivery回到app后是同一job；分享取消无成功提示，不能发布私有内容。
 - [x] **Step 5: 自动执行系统字号、键盘、安全区和无障碍树验证。** 在专用模拟器通过系统设置的AX元素把字号调到1.3/1.6对应档，记录app实际fontScale；跑短屏/多行输入、privacy底部、长通知和列表。逐控件检查label/state/点击区与focus顺序，装饰不进入交互树；没有真实读屏音频证据时不称“已听取VoiceOver”，只记录自动AX验证。完成后恢复本轮修改的系统字号。
 - [x] **Step 6: 20分钟稳定性自动循环与实测修复。** 正常动效循环导航/展开/滚动/输入，每轮记录；五轮后台/前台和一次进程重启，监测Metal/Hermes/OOM、crash和资源趋势。发现问题先保存重现步骤、补对应失败测试、修真实根因，再仅复跑受影响流程及其稳定性检查。
 - [x] **Step 7: 提交流程及实际修复。** 提交信息 `test(mobile): verify native iOS interaction session and deep links`；acceptance-ios保留每一步实际结果，build PASS不可代替touch PASS。
@@ -1087,3 +1087,5 @@ git status --short
 - 发现上一轮 P0/P1 后残留的注册、设置、分享禁用断言；更新为实际统一登录和可操作入口，保留数据/权限/点击区验证。
 - Task 8 补充原账号识别、原子条件清除凭证及大小写兼容，避免恢复账号 A 清掉当前 B 或新会话。服务端标准 Retry-After 与 CORS 暴露同步客户端/OpenAPI。
 - Reviewer 自审为本 agent Inline 复核，未称为独立审查，未启动 subagent。
+
+2026-11-19 续验：Task 12 的剩余凭证撤销、迟到旧账号 401 和受控浏览器交付返回已有原生证据；Step 4 已闭环。Step 3 的底层原生故障补验通过，完整普通 UI 变体及旧草稿/通知断言不凭内部页结果代签，仍保持未勾选。迟到 401 使用内部原生测试页、真实 transport/SecureStore；普通 UI 尝试的失败保留。显示帧和完整源属性门槛仍未勾选，详细结果见 [2026-11-19 续验交接](../handoffs/2026-11-19-mobile-closure-acceptance.md)。
