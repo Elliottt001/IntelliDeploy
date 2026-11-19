@@ -605,3 +605,14 @@ test("unmount removes native listeners, stops animation, and ignores late access
 
   expect(progress.setValue).not.toHaveBeenCalled();
 });
+
+test('native profiling records an active source-motion span rather than frame callbacks',()=>{
+ vi.stubEnv('EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE','1');
+ const measure=vi.spyOn(performance,'measure');
+ const harness=renderHookHarness(motion());
+ try{
+  act(()=>harness.api.start());expect(measure).not.toHaveBeenCalled();
+  act(()=>native.store.animations.at(-1)!.complete?.({finished:true}));
+  expect(measure).toHaveBeenCalledWith(expect.stringContaining('mobile-source-motion/846:3544/849:3608'),expect.objectContaining({start:expect.any(Number),end:expect.any(Number)}));
+ }finally{harness.unmount();vi.unstubAllEnvs();measure.mockRestore();}
+});

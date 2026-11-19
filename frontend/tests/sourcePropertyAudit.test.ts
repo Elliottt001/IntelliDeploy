@@ -29,3 +29,8 @@ test('empty coverage or one unresolved visible node cannot certify a complete so
  expect(summarizePropertyCoverage([{sourceId:'owned',status:'PASS'},{sourceId:'missing',status:'INCOMPLETE'}]).status).toBe('INCOMPLETE');
  expect(summarizePropertyCoverage([{sourceId:'owned',status:'PASS'}]).status).toBe('PASS');
 });
+test('measured DOM opacity overrides a matching renderer input instead of certifying the input alone',()=>{
+ const raw={guid:{sessionID:2,localID:1},type:'VECTOR',opacity:0.5};
+ const group={sourceId:'2:1',kind:'group',properties:{opacity:0.5},actualStyle:{opacity:'1'}};
+ expect(compareNodeObservations(raw,[group])).toMatchObject({status:'FAIL',mismatched:['opacity'],measuredProperties:['opacity']});
+});

@@ -72,7 +72,7 @@ function multiply(a: SourceMatrix, b: SourceMatrix): SourceMatrix {
   };
 }
 
-export function sourceBox(frameId: string, nodeId: string): SourceBox {
+export function sourceTransform(frameId: string, nodeId: string): SourceMatrix {
   const leaf = sourceNode(nodeId);
   const chain: SourceMatrix[] = [];
   let current = leaf;
@@ -84,7 +84,12 @@ export function sourceBox(frameId: string, nodeId: string): SourceBox {
     current = sourceNode(guid(current.parentIndex.guid));
   }
 
-  const matrix = chain.reduce(multiply, identity);
+  return chain.reduce(multiply, identity);
+}
+
+export function sourceBox(frameId: string, nodeId: string): SourceBox {
+  const leaf = sourceNode(nodeId);
+  const matrix = sourceTransform(frameId, nodeId);
   const width = leaf.size?.x ?? 0;
   const height = leaf.size?.y ?? 0;
   const points = [

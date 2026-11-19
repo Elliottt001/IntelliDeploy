@@ -4,8 +4,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { mobileEvidence, mobileApprovedFrameIds } from '../design/mobileEvidence';
-import { sourceAspects, summarizeSourceAcceptance } from '../scripts/summarize-mobile-source-acceptance.mjs';
-import { sourceBox, sourceNode } from '../tests/figmaSource';
+import { sourceAspects, summarizeSourceAcceptance, bindMeasuredSourcePath } from '../scripts/summarize-mobile-source-acceptance.mjs';
+import { sourceBox, sourceNode, sourceTransform } from '../tests/figmaSource';
 import { effectSupport } from '../design/sourceEffectSupport';
 import { installMobileSourceFixtures } from './sourceAssertions';
 import { makeVisualApp, visualJobStates, visualPrompt, visualRankingPublications } from './mobileVisualFixtures';
@@ -135,6 +135,9 @@ async function sample(page: Page) {
     });
     const painted = await Promise.all(Array.from(document.querySelectorAll('svg path,svg stop,svg filter,svg mask,svg clipPath,svg linearGradient,svg radialGradient')).map(async element => ({
       tag: element.tagName, attributes: Object.fromEntries(Array.from(element.attributes).map(a => [a.name, a.value])),
+      isDefinition: Boolean(element.closest('defs')),
+      effectiveOpacity: (()=>{let value=Number(getComputedStyle(element).fillOpacity);for(let p:Element|null=element;p;p=p.parentElement)value*=Number(getComputedStyle(p).opacity);return value;})(),
+      effectiveVisible: presentation(element).effectiveVisible,
       sourceOwner: element.closest('[data-source-node], [data-source-group]')?.getAttribute('data-source-node')
         ?? element.closest('[data-source-node], [data-source-group]')?.getAttribute('data-source-group'),
       screenMatrix: element instanceof SVGGraphicsElement ? (() => { const m = element.getScreenCTM(); return m ? [m.a, m.b, m.c, m.d, m.e, m.f] : null; })() : null,
@@ -151,6 +154,8 @@ async function sample(page: Page) {
         sourceId:element.getAttribute('data-source-node')??element.getAttribute('data-source-group'),
         properties:JSON.parse(element.getAttribute('data-source-properties')??element.getAttribute('data-source-geometry')??element.getAttribute('data-source-text')??'{}'),
         kind:element.hasAttribute('data-source-properties')?'group':element.hasAttribute('data-source-text')?'text':'geometry',
+        parentSourceId:(()=>{const parent=element.parentElement?.closest('[data-source-node],[data-source-group],[data-source-smart-id]');return parent?.getAttribute('data-source-node')??parent?.getAttribute('data-source-group')??parent?.getAttribute('data-source-smart-id')??null;})(),
+        siblingSourceIds:(()=>{const parent=element.parentElement?.closest('[data-source-node],[data-source-group]');if(!parent)return [];return Array.from(parent.querySelectorAll('[data-source-node],[data-source-group]')).filter(child=>child.parentElement?.closest('[data-source-node],[data-source-group]')===parent).map(child=>child.getAttribute('data-source-node')??child.getAttribute('data-source-group'));})(),
         actualAttributes:Object.fromEntries(Array.from(element.attributes).filter(a=>!a.name.startsWith('data-source')).map(a=>[a.name,a.value])),
         actualStyle:{opacity:getComputedStyle(element).opacity,transform:getComputedStyle(element).transform,visibility:getComputedStyle(element).visibility},
       })),
@@ -284,16 +289,21 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       // Some existing SVG renderers do not emit source-node attributes. Bind
       // their actual painted commands to the original frame inventory instead
       // of requiring a tag. Ambiguous candidates and unmatched paths stay visible.
-      const sourcePaths = new Map<string, Array<{nodeId: string; kind: string; path: string; nodeBox: ReturnType<typeof sourceBox>}>>();
+      const sourcePaths = new Map<string, Array<{nodeId:string;kind:string;path:string;nodeBox:ReturnType<typeof sourceBox>;screenMatrix:number[];geometryIndex:number;fillRule:string;solidPaints:Array<{color:string;effectiveOpacity:number}>}>>();
       for (const raw of rawNodes) for (const [kind, geometries] of Object.entries({ fill: raw.fillGeometry ?? [], stroke: raw.strokeGeometry ?? [], glyph: raw.derivedTextData?.glyphs ?? [] })) {
-        for (const g of geometries as Array<{commandsBlob: number}>) {
+        for (const [geometryIndex,g] of (geometries as Array<{commandsBlob:number;windingRule?:string;position?:{x:number;y:number};fontSize?:number}>).entries()) {
           const path = sourcePath(document.blobs[g.commandsBlob]), key = pathKey(path), nodeId = guid(raw.guid);
-          if (key) sourcePaths.set(key, [...(sourcePaths.get(key) ?? []), { nodeId, kind, path, nodeBox: sourceBox(frameId, nodeId) }]);
+          const m=sourceTransform(frameId,nodeId);
+          const screenMatrix=kind==='glyph'&&g.position&&g.fontSize!==undefined?[m.m00*g.fontSize,m.m10*g.fontSize,-m.m01*g.fontSize,-m.m11*g.fontSize,m.m00*g.position.x+m.m01*g.position.y+m.m02,m.m10*g.position.x+m.m11*g.position.y+m.m12]:[m.m00,m.m10,m.m01,m.m11,m.m02,m.m12];
+          let inheritedOpacity=1;let current:Record<string,any>|undefined=raw;
+          while(current){inheritedOpacity*=current.opacity??1;if(guid(current.guid)===frameId)break;current=current.parentIndex?.guid?nodes.get(guid(current.parentIndex.guid)):undefined;}
+          const solidPaints=(kind==='fill'?raw.fillPaints:kind==='stroke'?raw.strokePaints:[])?.filter((p:Record<string,any>)=>p.type==='SOLID'&&p.visible!==false).map((p:Record<string,any>)=>{const c=p.color??p.authoredColor;return {color:'#'+[c.r??c.c0,c.g??c.c1,c.b??c.c2].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase(),effectiveOpacity:inheritedOpacity*(p.opacity??1)*(c.a??c.c3??1)};})??[];
+          if (key) sourcePaths.set(key, [...(sourcePaths.get(key) ?? []), { nodeId,kind,path,nodeBox:sourceBox(frameId,nodeId),screenMatrix,geometryIndex,fillRule:g.windingRule==='ODD'?'evenodd':'nonzero',solidPaints }]);
         }
       }
-      const runtimeSourcePathMatches = reference.painted.filter(p => p.tag === 'path' && p.attributes.d).map(p => ({
+      const runtimeSourcePathMatches = reference.painted.filter(p => p.tag === 'path' && p.attributes.d && !p.isDefinition).map(p => ({
         actual: p, candidates: sourcePaths.get(pathKey(p.attributes.d)) ?? [],
-        placementCheck: 'NOT_RUN', fullPaintStackCheck: 'NOT_RUN',
+        ...bindMeasuredSourcePath({actual:p,candidates:sourcePaths.get(pathKey(p.attributes.d))??[]}),fullPaintStackCheck:'INCOMPLETE',
       }));
       record.runtime = { viewports: snapshots, runtimeSourcePathMatches, responses };
       // Compare actual runtime paths against original raw commands. Missing

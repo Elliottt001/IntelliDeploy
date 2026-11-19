@@ -5,6 +5,9 @@ const frames=()=>Array.from({length:721},(_,i)=>({presentedAtMs:i*1000/60}));
 test('a full synthetic 60Hz trace passes arithmetic only',()=>expect(summarizeDisplayedFrames(frames(),identity)).toMatchObject({status:'PASS',fps:60,samples:721}));
 test('capture cadence cannot become display FPS',()=>expect(summarizeDisplayedFrames(frames(),{...identity,source:'capture-callback'})).toMatchObject({status:'NOT_RUN',fps:null}));
 test('missing events remain not run',()=>expect(summarizeDisplayedFrames([],identity).status).toBe('NOT_RUN'));
+test('a trace with lost sequences cannot pass frame acceptance',()=>{
+ expect(summarizeDisplayedFrames(frames(),{...identity,dataLossStats:[{name:'traced_buf_incremental_sequences_dropped',value:1}]})).toMatchObject({status:'NOT_RUN',fps:null});
+});
 test('a displayed hitch fails unchanged limits',()=>{
  const events=frames().map((event,i)=>({presentedAtMs:event.presentedAtMs+(i>=360?120:0)}));
  expect(summarizeDisplayedFrames(events,identity)).toMatchObject({status:'FAIL'});

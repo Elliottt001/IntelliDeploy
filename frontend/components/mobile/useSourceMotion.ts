@@ -27,6 +27,7 @@ type MediaQueryHandle = {
 };
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+let profilingInstance = 0;
 
 export type SourceMotionLifecycle = {
   onActiveChange?: (active: boolean) => void;
@@ -57,6 +58,10 @@ export function useSourceMotion(motion: SourceMotion | null, lifecycle?: SourceM
   const completionRef = useRef<(() => void) | null>(null);
   const generationRef = useRef(0);
   const activeRef = useRef(false);
+  const traceRef = useRef<{start:number;name:string}|null>(null);
+  const traceIdentity = useRef(0);
+  const motionRef = useRef(motion);
+  motionRef.current = motion;
   const lifecycleRef = useRef(lifecycle);
   lifecycleRef.current = lifecycle;
   const [reducedMotion, setReducedMotion] = useState(() => {
@@ -70,6 +75,20 @@ export function useSourceMotion(motion: SourceMotion | null, lifecycle?: SourceM
   const setActive = useCallback((active: boolean) => {
     if (activeRef.current === active) return;
     activeRef.current = active;
+    // These native User Timing spans only delimit source work. Presented
+    // frames must still come from compositor trace events, never this hook.
+    if (Platform.OS !== 'web' && process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE === '1') {
+      if(active && animationRef.current){
+        if(!traceIdentity.current)traceIdentity.current=++profilingInstance;
+        traceRef.current={start:performance.now(),name:`mobile-source-motion/${motionRef.current?.nodeId??'none'}/${motionRef.current?.targetNodeId??'none'}/${traceIdentity.current}`};
+      }else if(!active && traceRef.current){
+        const trace=traceRef.current;traceRef.current=null;
+        const end=performance.now();
+        performance.measure(trace.name,{start:trace.start,end});
+        console.info('MOBILE_SOURCE_SPAN '+JSON.stringify({name:trace.name,startMs:trace.start,endMs:end,clock:'react-native-monotonic'}));
+        performance.clearMeasures(trace.name);
+      }
+    }
     lifecycleRef.current?.onActiveChange?.(active);
   }, []);
 
