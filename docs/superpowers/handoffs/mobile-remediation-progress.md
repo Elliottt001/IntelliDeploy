@@ -113,3 +113,24 @@ Deliverable: `mobile-remediation-v1-candidate`, contractHash=`d484325d145a5eb9a3
 Receipts: `T0.2-red.log` preserves7 runnable assertion failures; `T0.2-green.log`7 PASS; `T0.2-unit-full.log`463 PASS/3 skipped; `T0.2-typecheck.log`exit0. `node frontend/scripts/mobile-remediation-contract.mjs --check --output <private-root>/T0.2/contract-check.json` returned referenceStatus PASS, status REVIEW_REQUIRED, exit2 as required. No unresolved test FAIL; runtime dimensions remain NOT_RUN. `release_ready=false`.
 
 Staged review/commit scope: only T0.2's three new files plus this append, commit message `docs(mobile): version acceptance contract`. T0.1 entry and all existing product/config/native/lock/visual WIP and old thresholds remain unchanged. T0.3 may consume the preserved source requirements for an offline ledger, not pending-review runtime policy; T0.4 must refuse runtime evidence/collection until required human and controlled-environment/package/tool prerequisites exist.
+
+## T0.3 - 2026-11-21
+
+BASE=ec73864e765a122b329d3c811ddd7162ab30bfcc; owner=current inline executor. Allowed scope: new motion-ledger script, runtime/motionRecipes, regression test, motion-decisions document and this append. Existing product WIP/source data/Job logic unchanged. Execution stays local read-only tooling, no build/device/API/database/install. Contract reference integrity PASS; no pending runtime approvals consumed.
+
+Ledger sourceStatus PASS, overall REVIEW_REQUIRED/exit2;98 complete tuples/98 exact recipes,93 formal-frame ancestors/5 internal Symbols,12 unresolved target rows. Per-tuple decisions and review prerequisites are in mobile-remediation-motion-decisions.md. Frozen recipes preserve duration/delay/curve; overshoot1.1776099371172466 at25% is tested. Product timer admission rejects prototype Job progression; real changed snapshots admit visual recipes only. No product animation migration or semantic approval occurs here.
+
+| Dimension | Status / scope |
+| --- | --- |
+| unit | PASS:7 targeted;86 files/470 full-suite PASS;3 DTO skipped/NOT_RUN |
+| function | Ledger/recipe rejection tool PASS; native/API business function NOT_RUN |
+| visual | NOT_RUN; source/design/historical integrity PASS, review not signed |
+| motion | NOT_RUN; numeric recipe regression PASS is not native trajectory evidence; touch/Job semantics REVIEW_REQUIRED |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN; no approved installed package/device/actual display trace |
+| stability | NOT_RUN; no20min/lifecycle/restart evidence |
+| typecheck | PASS, exit0 |
+
+Private root remains /private/tmp/intellideploy-remediation-T0.2-4-v7NuKE. Initial6 assertion RED ->6 GREEN; semantic follow-up RED1 -> final7 GREEN. T0.3-semantic-red.log preserves failure of known business states being generic navigation. Final targeted7 PASS, full T0.3-full.log470 PASS/3 skipped, typecheck exit0. CLI T0.3/motion-ledger-semantic.json is source PASS/REVIEW_REQUIRED/exit2. Node24 CLI emits MODULE_TYPELESS_PACKAGE_JSON warning for native TS import; no package/dependency change made to suppress it. No unresolved unit FAIL; historical2 PASS/24 FAIL unchanged.
+
+Snapshot T0.3/source-manifest-final.json:847 inputs/sourceHash60ac8fd92f1238cfc764a1d9f729b43751fea3d3db9d3aee0fe434942686072a; package hashes null/NOT_RUN. Review/stage only four new task files plus this append, independent commit docs(mobile): bind source motion behaviors. T0.4 may implement offline verifier/registry; actual collection and runtime consumers await per-tuple/policy approvals, confirmed local/BOE environment, private credentials, matching source/package/loaded bundle and calibrated actual-device tools. release_ready=false; no T0.5 authorization.
