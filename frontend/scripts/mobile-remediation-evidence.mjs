@@ -1,12 +1,239 @@
-import {existsSync, lstatSync, readFileSync} from 'node:fs';
+import {chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {setTimeout as delay} from 'node:timers/promises';
 import {dirname, isAbsolute, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {acceptanceContract, approvalValid, checkContract, repositoryRoot, sha256, writePrivateReceipt} from './mobile-remediation-contract.mjs';
 import {snapshot} from './mobile-remediation-snapshot.mjs';
+import {runAcceptance} from './run-native-acceptance.mjs';
 
 const kinds = ['function', 'visual', 'motion', 'performance', 'stability'];
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const taskValid = task => /^T[0-7]\.[1-6]$/.test(task ?? '');
+const percentile = (values, ratio) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * ratio) - 1];
+export function parseFrameTimelineCsv(csv) {
+  const lines = csv.trim().split(/\r?\n/);
+  if (lines.shift() !== '"display_frame_token","presented_ns","deadline_ns"') return {status: 'INVALID', rows: []};
+  const rows = [];
+  for (const line of lines.filter(Boolean)) {
+    const fields = line.split(',');
+    if (fields.length !== 3 || fields.some(value => !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) return {status: 'INVALID', rows: []};
+    const [display_frame_token, presented_ns, deadline_ns] = fields.map(Number);
+    rows.push({display_frame_token, presented_ns, deadline_ns});
+  }
+  return {status: rows.length ? 'DECODED' : 'NOT_RUN', rows};
+}
+export function analyzePresentation(input) {
+  const result = (status, reason, extra = {}) => ({status, reason, ...extra, release_ready: false});
+  const expectedSource = input.platform === 'android' ? 'android-frame-timeline' : 'ios-instruments-presentation';
+  if (!['android', 'ios'].includes(input.platform) || input.source !== expectedSource) return result('INVALID', 'Actual presentation source required');
+  if (input.clockVerified !== true || !Array.isArray(input.dataLossStats)) return result('NOT_RUN', 'Clock alignment and loss query required');
+  if (input.dataLossStats.some(row => !Number.isFinite(row.value) || row.value !== 0)) return result('INVALID', 'Trace lost data');
+  if (!digest(input.traceHash) || !Number.isFinite(input.refreshHz) || input.refreshHz <= 0) return result('INVALID', 'Trace/refresh identity missing');
+  const frames = new Map();
+  for (const row of input.rows ?? []) {
+    if (![row.display_frame_token, row.presented_ns, row.deadline_ns].every(Number.isSafeInteger) || row.presented_ns < 0 || row.deadline_ns < 0) return result('INVALID', 'Invalid actual display row');
+    const previous = frames.get(row.display_frame_token);
+    if (previous && (previous.presented_ns !== row.presented_ns || previous.deadline_ns !== row.deadline_ns)) return result('INVALID', 'Conflicting display token');
+    frames.set(row.display_frame_token, row);
+  }
+  const rows = [...frames.values()].sort((a, b) => a.presented_ns - b.presented_ns);
+  if (rows.some((row, i) => i && row.presented_ns === rows[i - 1].presented_ns)) return result('INVALID', 'Duplicate presentation timestamp');
+  const segments = input.activeSegments ?? [];
+  let activityMs = 0, end = -Infinity;
+  for (const segment of segments) {
+    if (![segment.startMs, segment.endMs].every(Number.isFinite) || segment.startMs < 0 || segment.endMs <= segment.startMs || segment.startMs < end) return result('INVALID', 'Invalid/overlapping active windows');
+    end = segment.endMs; activityMs += segment.endMs - segment.startMs;
+  }
+  if (activityMs < 10000 || rows.length < 2) return result('NOT_RUN', 'Ten seconds real activity and actual presentation rows required');
+  const intervals = [], activeRows = [];
+  let sampledNs = 0;
+  for (const segment of segments) {
+    const selected = rows.filter(row => row.presented_ns / 1e6 >= segment.startMs && row.presented_ns / 1e6 <= segment.endMs);
+    if (selected.length < 2) return result('NOT_RUN', 'Active window has no actual display intervals');
+    activeRows.push(...selected);
+    sampledNs += selected.at(-1).presented_ns - selected[0].presented_ns;
+    for (let i = 1; i < selected.length; i++) intervals.push((selected[i].presented_ns - selected[i - 1].presented_ns) / 1e6);
+  }
+  const sampledMs = sampledNs / 1e6;
+  if (sampledMs < 10000) return result('NOT_RUN', 'Actual active interval coverage below ten seconds');
+  let late = 0, run = 0, consecutiveLateFrames = 0;
+  for (const row of activeRows) {
+    if (row.presented_ns > row.deadline_ns) { late++; run++; consecutiveLateFrames = Math.max(consecutiveLateFrames, run); } else run = 0;
+  }
+  const latencies = [];
+  for (const row of input.inputRows ?? []) {
+    if (![row.injected_ns, row.first_visual_ns].every(Number.isSafeInteger) || row.injected_ns < 0 || row.first_visual_ns < row.injected_ns) return result('INVALID', 'Invalid native input/first visual clock');
+    latencies.push((row.first_visual_ns - row.injected_ns) / 1e6);
+  }
+  return result('READY_FOR_VERIFICATION', 'Arithmetic only, not native acceptance', {activityMs, sampledMs, samples: frames.size,
+    metrics: {fps: intervals.length * 1000 / sampledMs, p95Ms: percentile(intervals, .95), maxMs: Math.max(...intervals),
+      missedDeadlineRatio: late / activeRows.length, consecutiveLateFrames, inputP95Ms: latencies.length ? percentile(latencies, .95) : null, inputMaxMs: latencies.length ? Math.max(...latencies) : null},
+    requiredConditions: ['Calibrated raw trace adapter and device/package/loaded bundle identity', 'Clock-aligned native input/first visual proof', 'Matching independent scope and human contract approval']});
+}
+export function androidProcessorPlan({processor, trace, appId, layerName}) {
+  if (!isAbsolute(processor ?? '') || !processor.endsWith('.py') || !isAbsolute(trace ?? '') || !/^[a-zA-Z0-9_.]+$/.test(appId ?? '')
+    || typeof layerName !== 'string' || !layerName.startsWith(`TX - ${appId}/`) || /['"\r\n\\]/.test(layerName)) throw Error('Invalid approved Android processor target');
+  const sql = `SELECT DISTINCT a.display_frame_token,d.ts+d.dur AS presented_ns,e.ts+e.dur AS deadline_ns FROM actual_frame_timeline_slice a JOIN process p ON p.upid=a.upid JOIN actual_frame_timeline_slice d ON a.display_frame_token=d.display_frame_token AND d.surface_frame_token IS NULL JOIN expected_frame_timeline_slice e ON e.display_frame_token=d.display_frame_token AND e.surface_frame_token IS NULL WHERE p.name='${appId}' AND a.layer_name='${layerName}' AND a.present_type IN ('Early Present','On-time Present','Late Present') AND d.present_type IN ('Early Present','On-time Present','Late Present') AND d.dur>=0 ORDER BY presented_ns`;
+  const queries = [{role: 'presentation', sql}, {role: 'loss', sql: "SELECT name,value FROM stats WHERE severity='data_loss' AND value>0"},
+    {role: 'clock', sql: 'SELECT clock_id,ts-clock_value AS offset_ns FROM clock_snapshot ORDER BY clock_id,ts'}];
+  return {queries: queries.map(query => ({...query, executable: 'python3', args: [processor, 'query', trace, query.sql]})), status: 'NOT_RUN', reason: 'Plan only; processor/layer/clock calibration and execution approval required'};
+}
+export function compileScenarioInput({scenario, appId, platform}) {
+  const empty = (status, reason) => ({status, reason, commands: [], flow: null, flowHash: null});
+  if (!scenario || !/^[a-zA-Z0-9_.]+$/.test(appId ?? '') || !scenario.platforms?.includes(platform)) return empty('INVALID', 'Invalid scenario/platform/appId');
+  if (scenario.toolOnly) return empty('NOT_RUN', 'Tool-only scenario cannot drive App input');
+  const registered = loadScenarioRegistry().scenarios.find(row => row.name === scenario.name && row.task === scenario.task);
+  if (!registered || scenario.repeat !== registered.repeat || !scenario.actions?.length || scenario.actions.some(action => !registered.actions.some(allowed => JSON.stringify(allowed) === JSON.stringify(action)))) return empty('INVALID', 'Unregistered input, repetition or source testID');
+  if (registered.completeInputRequired || scenario.completeInputRequired) return empty('NOT_RUN', 'Composite scenario requires calibrated complete input; atomic actions cannot substitute');
+  const commands = scenario.actions.map(action => action.kind === 'openLink' ? {openLink: action.uri}
+    : action.kind === 'swipe' ? {swipe: {from: {id: action.id}, direction: action.direction, duration: action.durationMs}}
+    : {[action.kind]: {id: action.id}});
+  const repeated = [{repeat: {times: scenario.repeat, commands}}];
+  const flow = `appId: ${JSON.stringify(appId)}\nname: ${JSON.stringify(`${scenario.task} ${scenario.name} controlled input`)}\n---\n${repeated.map(command => `- ${JSON.stringify(command)}`).join('\n')}\n`;
+  return {status: 'REVIEW_REQUIRED', reason: 'Generated input does not approve complete action/data/timing coverage', commands: repeated, flow, flowHash: sha256(flow)};
+}
+export function capturePlan({platform, device, process, appId, durationMs, runDirectory, traceId, tools}) {
+  if (!['android', 'ios'].includes(platform) || !/^[A-Za-z0-9-]+$/.test(device ?? '') || !/^[A-Za-z0-9_.-]+$/.test(process ?? '')
+    || !/^[A-Za-z0-9_.]+$/.test(appId ?? '') || !/^[A-Za-z0-9-]+$/.test(traceId ?? '') || !isAbsolute(runDirectory ?? '')
+    || !Number.isInteger(durationMs) || durationMs < 10000 || durationMs > 1800000) throw Error('Invalid controlled capture scope');
+  const remoteTrace = `/data/local/tmp/intellideploy-remediation-${traceId}.pftrace`;
+  const trace = resolve(runDirectory, platform === 'android' ? 'display.pftrace' : 'hitches.trace');
+  const flow = resolve(runDirectory, 'input.yaml');
+  const steps = platform === 'android' ? [
+    {role: 'trace-start', executable: tools.adb, args: ['-s', device, 'shell', 'perfetto', '--background-wait', '--txt', '-c', '-', '-o', remoteTrace]},
+    {role: 'input', flow},
+    {role: 'trace-wait', durationMs},
+    {role: 'trace-pull', executable: tools.adb, args: ['-s', device, 'pull', remoteTrace, trace]},
+  ] : [
+    {role: 'trace-record', executable: tools.xcrun, args: ['xctrace', 'record', '--template', 'Animation Hitches', '--device', device, '--attach', process, '--time-limit', `${Math.ceil(durationMs / 1000)}s`, '--output', trace]},
+    {role: 'input', flow},
+    {role: 'trace-export', executable: tools.xcrun, args: ['xctrace', 'export', '--input', trace, '--toc', '--output', resolve(runDirectory, 'hitches-toc.xml')]},
+  ];
+  return {status: 'PLANNED_NOT_RUN', steps, trace, flow, remoteTrace: platform === 'android' ? remoteTrace : null, durationMs,
+    requiredConditions: ['Approved environment/package/input and calibrated actual-device tools', 'Preinstalled running target; no build/install/start permitted']};
+}
+export function validateInstalledProbe(probe, env, pkg) {
+  const keys = ['packageHash', 'sourceHash', 'embeddedJsHash', 'loadedBundleHash'];
+  const valid = probe?.synthetic === false && probe.deviceType === 'physical' && probe.device === env.serial && probe.appId === env.appId
+    && probe.platform === env.platform && probe.process === env.process && probe.environment === env.environment && probe.apiTarget === env.target
+    && keys.every(key => digest(probe[key]) && probe[key] === pkg[key]) && probe.sourceHash === pkg.buildSourceHash && probe.loadedBundleHash === pkg.embeddedJsHash;
+  return {status: valid ? 'VALIDATED_IDENTITY' : 'INVALID', reason: valid ? 'Installed app identity only, not runtime acceptance' : 'Actual installed source/bundle/device/API target differs from approval'};
+}
+export function reviewCollectionPrerequisites(check, ledger) {
+  const contract = acceptanceContract();
+  if (check.contractHash !== contract.contractHash || ledger.contractHash !== contract.contractHash || ledger.sourceStatus !== 'PASS'
+    || ledger.rows?.length !== 98 || new Set(ledger.rows.map(row => row.sourceKey)).size !== 98 || ledger.rows.some(row => !contract.requiredMotions.includes(row.sourceKey))) return {status: 'INVALID', reason: 'Exact contract/tuple identity mismatch'};
+  const contractCheck = checkContract(contract, {approvals: check.approvals ?? check.contract?.approvals});
+  if (contractCheck.status === 'FAIL') return {status: 'INVALID', reason: 'Contract references changed'};
+  if (contractCheck.status !== 'APPROVED') return {status: 'REVIEW_REQUIRED', reason: 'Missing bound contract approval evidence'};
+  for (const row of ledger.rows) {
+    const review = ledger.approvals?.find(item => item.sourceKey === row.sourceKey);
+    if (!review || review.recipeKey !== `source:${row.sourceKey}` || !review.resolvedBehavior || review.resolvedBehavior === 'UNRESOLVED'
+      || !review.touchTrigger || review.drivesJobCompletion !== false || !approvalValid(review.approval, contract.contractHash, `motion:${row.sourceKey}`)) return {status: 'REVIEW_REQUIRED', reason: 'Per-tuple source/touch/business approval incomplete'};
+  }
+  return {status: 'APPROVED', reason: 'Review prerequisites only, not device/function acceptance'};
+}
+function calibratedCollection(options, gate) {
+  const refuse = (status, reason, requiredConditions) => ({...gate, status, reason, requiredConditions});
+  let calibration;
+  try { calibration = JSON.parse(privateFile(options.runRoot, 'T0.4/calibration.json')); }
+  catch (error) { return refuse(error.code === 'ENOENT' ? 'NOT_RUN' : 'INVALID', 'Actual device calibration absent or invalid', ['Provide private T0.4/calibration.json']); }
+  const env = JSON.parse(privateFile(options.runRoot, 'approved-environment.json'));
+  const source = JSON.parse(privateFile(options.runRoot, 'source-manifest.json'));
+  const contract = acceptanceContract();
+  const reviews = reviewCollectionPrerequisites(JSON.parse(privateFile(options.runRoot, 'T0.2/contract-check.json')), JSON.parse(privateFile(options.runRoot, 'T0.3/motion-ledger.json')));
+  if (reviews.status !== 'APPROVED') return refuse(reviews.status, reviews.reason, ['Full bound contract and per-tuple review evidence, not global status labels']);
+  if (!approvalValid(calibration.approval, contract.contractHash, `tool-calibration:${env.platform}`) || calibration.sourceHash !== source.sourceHash
+    || calibration.device !== options.device || calibration.appId !== env.appId || calibration.platform !== env.platform) return refuse('REVIEW_REQUIRED', 'Calibration approval/source/device scope missing or stale', ['Human actual-device calibration bound to tool/schema/source/device hashes']);
+  const scenario = loadScenarioRegistry().scenarios.find(row => row.name === options.scenario);
+  const input = compileScenarioInput({scenario, appId: env.appId, platform: env.platform});
+  if (!input.flow || !approvalValid(env.inputApprovals?.[options.scenario], contract.contractHash, `input:${options.task}:${options.scenario}`)
+    || env.inputApprovals[options.scenario].flowHash !== input.flowHash) return refuse('REVIEW_REQUIRED', 'Complete task input not approved', ['Approved exact generated input hash plus complete task data/action overlay']);
+  const requiredTools = env.platform === 'android' ? ['adb', 'maestro', 'processor', 'identityProbe'] : ['xcrun', 'maestro', 'presentationExporter', 'identityProbe'];
+  const tools = {};
+  for (const name of requiredTools) {
+    const tool = calibration.tools?.[name];
+    try {
+      if (!tool || !isAbsolute(tool.path) || !digest(tool.hash) || lstatSync(tool.path).isSymbolicLink() || sha256(readFileSync(tool.path)) !== tool.hash
+        || (name === 'identityProbe' && tool.mode !== 'READ_ONLY_NATIVE_IDENTITY_NO_API')) throw Error('Unverified tool');
+      tools[name] = tool.path;
+    } catch { return refuse('NOT_RUN', `Calibrated ${name} unavailable`, [`Provide existing approved ${name} path/hash; do not install implicitly`]); }
+  }
+  // No guessed iOS XML schema or target layer: calibration must be actual.
+  if (env.platform === 'ios' && (!calibration.templates?.includes('Animation Hitches') || !digest(calibration.presentationSchemaHash))) return refuse('NOT_RUN', 'iOS actual presentation export schema absent', ['Calibrated iOS actual presentation exporter and schema']);
+  if (env.platform === 'android' && (!calibration.layerName?.startsWith(`TX - ${env.appId}/`) || calibration.clockId !== 3)) return refuse('NOT_RUN', 'Android target layer/clock not calibrated', ['Actual app/display layer and boot-clock calibration']);
+  return {...gate, status: 'READY_FOR_COLLECTION', reason: 'Prerequisites only; actual probes and evidence still required', requiredConditions: [],
+    prepared: {env, tools, calibration, scenario, flow: input.flow, flowHash: input.flowHash}};
+}
+export async function collectEvidence(options) {
+  let gate = collectionPreflight(options);
+  const dimensions = Object.fromEntries(kinds.map(kind => [kind, 'NOT_RUN']));
+  const commandsExecuted = [];
+  if (gate.status !== 'READY_FOR_COLLECTION') return {...gate, dimensions, commandsExecuted};
+  const {env, tools, calibration, scenario, flow, flowHash} = gate.prepared;
+  const runId = randomUUID();
+  const directory = resolve(options.runRoot, options.task, options.device, `round-${options.round}`, runId);
+  mkdirSync(directory, {recursive: true, mode: 0o700});
+  const durationMs = Math.max(30000, scenario.windows.continuousMs ?? 0);
+  const plan = capturePlan({platform: env.platform, device: options.device, process: env.process, appId: env.appId,
+    durationMs, runDirectory: directory, traceId: runId, tools});
+  writeFileSync(plan.flow, flow, {mode: 0o600, flag: 'wx'});
+  const inputHashes = {flow: flowHash, environment: sha256(privateFile(options.runRoot, 'approved-environment.json')), calibration: sha256(privateFile(options.runRoot, 'T0.4/calibration.json'))};
+  const run = (executable, args, input) => {
+    // Re-check all approvals/source immediately before each side effect.
+    gate = collectionPreflight(options);
+    if (gate.status !== 'READY_FOR_COLLECTION' || inputHashes.environment !== sha256(privateFile(options.runRoot, 'approved-environment.json'))
+      || inputHashes.calibration !== sha256(privateFile(options.runRoot, 'T0.4/calibration.json'))) throw Error('Scope changed');
+    const result = spawnSync(executable, args, {input, encoding: 'utf8', timeout: Math.max(60000, durationMs + 30000), maxBuffer: 16 * 1024 * 1024});
+    commandsExecuted.push({executable, args, exitCode: result.status});
+    if (result.status !== 0) throw Error('Controlled command failed');
+    return result.stdout;
+  };
+  try {
+    const probePath = resolve(directory, 'identity-before.json');
+    run(tools.identityProbe, ['--device', options.device, '--app-id', env.appId, '--output', probePath]);
+    const probe = JSON.parse(privateFile(directory, 'identity-before.json'));
+    const pkg = JSON.parse(privateFile(options.runRoot, 'package-manifest.json'));
+    if (validateInstalledProbe(probe, env, pkg).status !== 'VALIDATED_IDENTITY') throw Error('Installed/loaded/API identity mismatch');
+    if (env.platform === 'ios') {
+      // Concurrent Instruments startup cannot be guessed from sleeps. The
+      // calibrated exporter must provide target startup/presentation evidence.
+      return {...gate, prepared: undefined, status: 'NOT_RUN', reason: 'iOS recording readiness handshake must be calibrated on the target', requiredConditions: ['Actual iOS recorder readiness and clock/export handshake'], dimensions, commandsExecuted, runId};
+    }
+    const config = readFileSync(resolve(repositoryRoot, 'frontend/native-tests/android/remediation-frame-timeline.pbtxt'), 'utf8').replace(/duration_ms: \d+/, `duration_ms: ${durationMs}`);
+    const started = Date.now();
+    const start = plan.steps.find(step => step.role === 'trace-start');
+    const tracePid = run(start.executable, start.args, config).trim();
+    if (!/^\d+$/.test(tracePid)) throw Error('Perfetto startup not confirmed');
+    gate = collectionPreflight(options);
+    if (gate.status !== 'READY_FOR_COLLECTION') throw Error('Scope changed before input');
+    const nativeResult = await runAcceptance({device: options.device, flow: plan.flow, output: resolve(directory, 'native-input'), runRoot: options.runRoot, maestro: tools.maestro});
+    commandsExecuted.push({role: 'native-input', flowHash, exitCode: nativeResult.exitCode});
+    await delay(Math.max(0, durationMs + 1000 - (Date.now() - started)));
+    const pull = plan.steps.find(step => step.role === 'trace-pull');
+    run(pull.executable, pull.args);
+    chmodSync(plan.trace, 0o600);
+    const queries = androidProcessorPlan({processor: tools.processor, trace: plan.trace, appId: env.appId, layerName: calibration.layerName});
+    for (const query of queries.queries) {
+      const csv = run(query.executable, query.args);
+      writeFileSync(resolve(directory, `${query.role}.csv`), csv, {mode: 0o600, flag: 'wx'});
+    }
+    run(tools.identityProbe, ['--device', options.device, '--app-id', env.appId, '--output', resolve(directory, 'identity-after.json')]);
+    const after = JSON.parse(privateFile(directory, 'identity-after.json'));
+    if (validateInstalledProbe(after, env, pkg).status !== 'VALIDATED_IDENTITY') throw Error('Loaded/API identity changed during collection');
+    const receipt = {status: 'NOT_RUN', reason: 'Raw trace/input collected; independent native activity, API, visual/motion reviews and three-round verification required',
+      scope: {task: options.task, scenario: options.scenario, device: options.device, round: options.round}, runId, directory, dimensions, commandsExecuted, inputHashes,
+      evidenceHashes: ['display.pftrace', 'presentation.csv', 'loss.csv', 'clock.csv', 'identity-before.json', 'identity-after.json'].map(path => ({path, hash: sha256(privateFile(directory, path))})), release_ready: false};
+    for (const kind of kinds) writePrivateReceipt(resolve(directory, kind, 'manifest.json'), {...receipt, kind});
+    return receipt;
+  } catch {
+    const receipt = {status: 'INVALID', reason: 'Controlled collection/probe failed; partial evidence retained privately', requiredConditions: ['Inspect private partial raw evidence; retry a new run without overwriting'], dimensions, commandsExecuted, runId, release_ready: false};
+    writePrivateReceipt(resolve(directory, 'collection-failure.json'), receipt);
+    return receipt;
+  }
+}
 export function statusExitCode(status) {
   return status === 'PASS' ? 0 : ['FAIL', 'INVALID'].includes(status) ? 1 : ['NOT_RUN', 'REVIEW_REQUIRED'].includes(status) ? 2 : 1;
 }
@@ -97,6 +324,7 @@ export function verifyEvidence(manifest, options = {}) {
         total += segment.endMs - segment.startMs; end = segment.endMs;
       }
       if (total < 10000) return result('NOT_RUN', 'Less than ten seconds real activity', ['At least10s effective activity each round']);
+      if (round.activeSegments.some(segment => !manifest.artifacts.some(artifact => artifact.hash === segment.inputEvidenceHash && artifact.role === 'native-activity'))) return result('INVALID', 'Native activity hash is not a matching raw input artifact');
     }
   }
   if (kind === 'stability' && (!manifest.continuousSegment || manifest.continuousSegment.durationMs < 1200000
@@ -144,7 +372,7 @@ export function collectionPreflight(options = {}) {
   requiredConditions.push(...row.requiredConditions);
   if (check.status !== 'APPROVED' || ledger.status !== 'APPROVED') return result('REVIEW_REQUIRED', 'Contract and per-tuple semantics await approval; no runtime consumption');
   requiredConditions.push('Actual target testID visibility and installed-package probe', 'Calibrated Android app/display FrameTimeline processor or iOS Instruments adapter', 'Approved complete task input overlay and native activity windows');
-  return result('NOT_RUN', 'Device collection adapter not calibrated; no command executed');
+  return calibratedCollection(options, result('NOT_RUN', 'Device collection adapter not calibrated; no command executed'));
 }
 function argumentsFor(argv, allowed) {
   const values = {};
@@ -171,7 +399,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       writePrivateReceipt(args.output, result);
     } else if (mode === 'collect') {
       const args = argumentsFor(process.argv.slice(3), ['--task', '--scenario', '--device', '--round', '--run-root']);
-      result = collectionPreflight({task: args.task, scenario: args.scenario, device: args.device, round: Number(args.round), runRoot: args['run-root']});
+      result = await collectEvidence({task: args.task, scenario: args.scenario, device: args.device, round: Number(args.round), runRoot: args['run-root']});
       // Unique per-device/round receipts; no existing index or failed run replaced.
       if (!taskValid(args.task) || !/^[A-Za-z0-9-]+$/.test(args.device) || ![1, 2, 3].includes(Number(args.round)) || !isAbsolute(args['run-root'])) throw Error('Unsafe output scope');
       writePrivateReceipt(resolve(args['run-root'], args.task, args.device, `round-${args.round}`, `collection-${Date.now()}.json`), result);

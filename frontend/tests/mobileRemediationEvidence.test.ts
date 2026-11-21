@@ -3,7 +3,7 @@ import {chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSyn
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
-import {sha256} from '../scripts/mobile-remediation-contract.mjs';
+import {acceptanceContract, sha256} from '../scripts/mobile-remediation-contract.mjs';
 
 const path = resolve('scripts/mobile-remediation-evidence.mjs');
 const api = existsSync(path) ? await import(path) : {
@@ -140,4 +140,98 @@ test('production or unknown target and wrong device are rejected even with every
   }
   save('approved-environment.json', {status: 'APPROVED', approvedBy: 'test', approvedAt: '2026-11-21', environment: 'local', target: 'http://127.0.0.1:8000', targetApprovalHash: h, allowedScenarios: ['tool-calibration'], serial: 'other-device', platform: 'android'});
   expect(api.collectionPreflight(args)).toMatchObject({status: 'INVALID', reason: expect.stringContaining('device'), commandsExecuted: []});
+});
+
+const analyze = (input: Record<string, unknown>) => api.analyzePresentation?.(input) ?? {status: 'NOT_RUN'};
+const rawFrames = () => Array.from({length: 601}, (_, i) => ({display_frame_token: i + 1, presented_ns: Math.round(i * 1e9 / 60), deadline_ns: Math.round(i * 1e9 / 60)}));
+const numericInput = () => ({source: 'android-frame-timeline', platform: 'android', rows: rawFrames(), refreshHz: 60,
+  clockVerified: true, dataLossStats: [], traceHash: h, activeSegments: [{startMs: 0, endMs: 10000}],
+  inputRows: [{injected_ns: 1000000000, first_visual_ns: 1050000000}]});
+test('raw adapter uses actual display tokens once, with independent input timing and no runtime PASS', () => {
+  const result = analyze({...numericInput(), rows: [...rawFrames(), rawFrames()[0]]});
+  expect(result).toMatchObject({status: 'READY_FOR_VERIFICATION', samples: 601, metrics: {fps: 60, maxMs: expect.any(Number), inputP95Ms: 50, inputMaxMs: 50, missedDeadlineRatio: 0}});
+  expect(result.status).not.toBe('PASS');
+});
+test('the adapter separates idle intervals and catches a real active hitch without averaging rounds', () => {
+  const rows = rawFrames().map((r, i) => ({...r, presented_ns: r.presented_ns + (i >= 300 ? 120000000 : 0)}));
+  const result = analyze({...numericInput(), rows, activeSegments: [{startMs: 0, endMs: 10120}]});
+  expect(result.metrics).toBeDefined();
+  expect(result.metrics.maxMs).toBeGreaterThan(100);
+  expect(analyze({...numericInput(), activeSegments: [{startMs: 0, endMs: 9999}]}).status).toBe('NOT_RUN');
+});
+test('conflicting display timestamps, data loss and unknown iOS presentation source are refused', () => {
+  expect(analyze({...numericInput(), rows: [...rawFrames(), {...rawFrames()[0], presented_ns: 1}]}).status).toBe('INVALID');
+  expect(analyze({...numericInput(), dataLossStats: [{name: 'lost', value: 1}]}).status).toBe('INVALID');
+  expect(analyze({...numericInput(), platform: 'ios', source: 'CADisplayLink'}).status).toBe('INVALID');
+});
+test('Android processor invocation joins actual SurfaceFlinger presentation for the approved exact target layer', () => {
+  const plan = api.androidProcessorPlan?.({processor: '/private/tmp/approved-processor.py', trace: '/private/tmp/trace.pftrace', appId: identity.appId, layerName: 'TX - cn.elliotttzhang.intellideploy/MainActivity#1'}) ?? {queries: []};
+  expect(plan.queries.length).toBeGreaterThan(0);
+  expect(plan.queries[0].sql).toContain('d.ts+d.dur AS presented_ns');
+  expect(plan.queries[0].sql).toContain('d.surface_frame_token IS NULL');
+  expect(plan.queries[0].sql).toContain("a.layer_name='TX - cn.elliotttzhang.intellideploy/MainActivity#1'");
+  expect(plan.queries.some((q: {sql: string}) => q.sql.includes("severity='data_loss'"))).toBe(true);
+  expect(plan.queries.some((q: {sql: string}) => q.sql.includes('clock_snapshot'))).toBe(true);
+});
+test('registered actions compile to a private Maestro document without start/build/install/unknown API commands', () => {
+  const scenario = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'home-cards');
+  const result = api.compileScenarioInput?.({scenario, appId: identity.appId, platform: 'android'}) ?? {commands: []};
+  expect(result.commands.length).toBeGreaterThan(0);
+  expect(result.commands[0].repeat.times).toBe(3);
+  expect(result.commands[0].repeat.commands[0]).toEqual({tapOn: {id: 'home-card-store'}});
+  expect(result.flowHash).toBe(sha256(result.flow));
+  expect(JSON.stringify(result.commands)).not.toMatch(/launchApp|clearState|stopApp|install|http:/);
+});
+test('tool-only and unregistered source-ID actions cannot generate product input', () => {
+  const tool = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'tool-calibration');
+  expect(api.compileScenarioInput?.({scenario: tool, appId: identity.appId, platform: 'android'})?.status).toBe('NOT_RUN');
+  const home = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'home-cards');
+  expect(api.compileScenarioInput?.({scenario: {...home, actions: [{kind: 'tapOn', id: 'invented', source: 'features/home/MobileHome.tsx'}]}, appId: identity.appId, platform: 'android'})?.status).toBe('INVALID');
+});
+test('collection gate remains closed without calibrated tools and cannot be bypassed by a runner override', async () => {
+  const controlled = realpathSync(mkdtempSync(resolve(root, 'no-calibration-')));
+  const result = await api.collectEvidence?.({task: 'T0.4', scenario: 'tool-calibration', device: 'controlled-device', round: 1, runRoot: controlled});
+  expect(result).toMatchObject({status: 'NOT_RUN', commandsExecuted: [], dimensions: {function: 'NOT_RUN', visual: 'NOT_RUN', motion: 'NOT_RUN', performance: 'NOT_RUN', stability: 'NOT_RUN'}});
+});
+test('Android capture plan binds serial and temporary trace, preserves input flow and never builds or installs', () => {
+  const plan = api.capturePlan?.({platform: 'android', device: 'controlled-device', process: '123', appId: identity.appId,
+    durationMs: 30000, runDirectory: root, traceId: 'unit-scope', tools: {adb: '/private/tmp/adb', processor: '/private/tmp/processor.py', maestro: '/private/tmp/maestro'}});
+  expect(plan).toMatchObject({status: 'PLANNED_NOT_RUN', remoteTrace: '/data/local/tmp/intellideploy-remediation-unit-scope.pftrace'});
+  expect(plan.steps.find((step: {role: string}) => step.role === 'trace-start').args).toEqual(['-s', 'controlled-device', 'shell', 'perfetto', '--background-wait', '--txt', '-c', '-', '-o', '/data/local/tmp/intellideploy-remediation-unit-scope.pftrace']);
+  expect(JSON.stringify(plan.steps)).not.toMatch(/assemble|install|launch|http:/);
+});
+test('the installed app actual API target must match approval before any input can run', () => {
+  const env = {serial: 'controlled-device', appId: identity.appId, platform: 'android', process: '123', environment: 'local', target: 'http://127.0.0.1:8000'};
+  const pkg = {...identity, device: 'controlled-device'};
+  const probe = {...identity, process: '123', device: 'controlled-device', synthetic: false, environment: 'local', apiTarget: env.target};
+  const validate = (p: unknown) => api.validateInstalledProbe?.(p, env, pkg) ?? {status: 'NOT_RUN'};
+  expect(validate({...probe, apiTarget: 'https://production.example.invalid'}).status).toBe('INVALID');
+  expect(validate({...probe, synthetic: true}).status).toBe('INVALID');
+  expect(validate({...probe, loadedBundleHash: 'a'.repeat(64)}).status).toBe('INVALID');
+  expect(validate(probe).status).toBe('VALIDATED_IDENTITY');
+});
+test('global APPROVED labels cannot replace full contract and per-tuple approval evidence', () => {
+  const contract = acceptanceContract();
+  const ledger = {status: 'APPROVED', contractHash: contract.contractHash, sourceStatus: 'PASS', rows: contract.requiredMotions.map((sourceKey: string) => ({sourceKey}))};
+  const review = (l: unknown) => api.reviewCollectionPrerequisites?.({status: 'APPROVED', contractHash: contract.contractHash}, l) ?? {status: 'NOT_RUN'};
+  expect(review(ledger).status).toBe('REVIEW_REQUIRED');
+  expect(review({...ledger, rows: [...ledger.rows.slice(1), ledger.rows[1]]}).status).toBe('INVALID');
+});
+test('processor CSV parser rejects missing display deadline schema rather than inventing frame metrics', () => {
+  const parse = (csv: string) => api.parseFrameTimelineCsv?.(csv) ?? {status: 'NOT_RUN', rows: []};
+  expect(parse('"display_frame_token","presented_ns","deadline_ns"\n1,16666667,16666667\n2,33333334,33333334\n')).toEqual({status: 'DECODED', rows: [{display_frame_token: 1, presented_ns: 16666667, deadline_ns: 16666667}, {display_frame_token: 2, presented_ns: 33333334, deadline_ns: 33333334}]});
+  expect(parse('"fps"\n60\n').status).toBe('INVALID');
+  expect(parse('"display_frame_token","presented_ns","deadline_ns"\n').status).toBe('NOT_RUN');
+});
+test('native activity may not cite a missing artifact or borrow the trace hash as input proof', () => {
+  const rounds = [1, 2, 3].map(round => ({round, activeSegments: [{startMs: 0, endMs: 10000, origin: 'native-input', inputEvidenceHash: h}]}));
+  expect(api.verifyEvidence(receipt({rounds, contractHash: acceptanceContract().contractHash}), opts).status).toBe('INVALID');
+});
+test('an action whitelist cannot authorize arbitrary repeat counts', () => {
+  const home = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'home-cards');
+  expect(api.compileScenarioInput({scenario: {...home, repeat: 1000000}, appId: identity.appId, platform: 'android'}).status).toBe('INVALID');
+});
+test('incomplete composite input cannot be replaced by atomic actions', () => {
+  const home = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'home-cards');
+  expect(api.compileScenarioInput({scenario: {...home, completeInputRequired: true}, appId: identity.appId, platform: 'android'})).toMatchObject({status: 'NOT_RUN', commands: [], flow: null});
 });
