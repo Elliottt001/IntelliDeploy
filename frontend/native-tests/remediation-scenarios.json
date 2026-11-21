@@ -1,0 +1,2037 @@
+{
+  "schema": 1,
+  "contractHash": "d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891",
+  "motionSourceHash": "bbf0028c032eb5302264955b68e7145524cfc946023274e6145c7049a50a96e4",
+  "calibrationStatus": "NOT_RUN",
+  "notes": [
+    "Atomic actions use existing testIDs; they do not by themselves cover complete scenario acceptance.",
+    "Approved task-specific overlay, testID/device probing and native activity evidence required before running.",
+    "Tool-only scenarios never launch an App. Registry does not authorize collection."
+  ],
+  "scenarios": [
+    {
+      "name": "provenance",
+      "task": "T0.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": true,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Offline tool regression only; no product runtime claim"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-1",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "contract",
+      "task": "T0.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": true,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Offline tool regression only; no product runtime claim"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-1",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "motion-ledger",
+      "task": "T0.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": true,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Offline tool regression only; no product runtime claim"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-1",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "tool-calibration",
+      "task": "T0.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": true,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Offline tool regression only; no product runtime claim"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-1",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "baseline",
+      "task": "T0.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
+        "20min continuous,5 foreground/background cycles and independent restart for stability",
+        "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-2",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "safety",
+      "task": "T0.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
+        "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-3",
+      "sourceSet": "sourceKeys-2"
+    },
+    {
+      "name": "navigation-click",
+      "task": "T1.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Preinstalled authenticated product app; all17 routes including deep-links/back",
+        "Ready/capture failure,25/50% interruption,reverse,double tap need task-specific approved input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-4",
+      "sourceSet": "sourceKeys-3"
+    },
+    {
+      "name": "navigation-stack",
+      "task": "T1.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Preinstalled authenticated product app; all17 routes including deep-links/back",
+        "Ready/capture failure,25/50% interruption,reverse,double tap need task-specific approved input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-4",
+      "sourceSet": "sourceKeys-3"
+    },
+    {
+      "name": "navigation-live",
+      "task": "T1.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Preinstalled authenticated product app; all17 routes including deep-links/back",
+        "Ready/capture failure,25/50% interruption,reverse,double tap need task-specific approved input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-4",
+      "sourceSet": "sourceKeys-3"
+    },
+    {
+      "name": "navigation-capture",
+      "task": "T1.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Preinstalled authenticated product app; all17 routes including deep-links/back",
+        "Ready/capture failure,25/50% interruption,reverse,double tap need task-specific approved input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-4",
+      "sourceSet": "sourceKeys-3"
+    },
+    {
+      "name": "navigation-integration",
+      "task": "T1.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Preinstalled authenticated product app; all17 routes including deep-links/back",
+        "Ready/capture failure,25/50% interruption,reverse,double tap need task-specific approved input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-4",
+      "sourceSet": "sourceKeys-3"
+    },
+    {
+      "name": "auxiliary-accessibility",
+      "task": "T1.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "material-circle",
+      "task": "T2.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "text-header",
+      "task": "T2.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "background-login",
+      "task": "T2.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "ordinary-shells",
+      "task": "T2.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "material-focus",
+      "task": "T2.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "login-common-integration",
+      "task": "T2.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "motion-control",
+      "task": "T3.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Reverse/interruption/overshoot/high-frequency recording and concurrent JS-load input approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-6",
+      "sourceSet": "sourceKeys-5"
+    },
+    {
+      "name": "home-identity",
+      "task": "T3.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Authenticated controlled user, long username, real latest posts",
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-7",
+      "sourceSet": "sourceKeys-6"
+    },
+    {
+      "name": "home-cards",
+      "task": "T3.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Authenticated controlled user, long username, real latest posts",
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-7",
+      "sourceSet": "sourceKeys-6"
+    },
+    {
+      "name": "home-cloud-avatar",
+      "task": "T3.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Authenticated controlled user, long username, real latest posts",
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-7",
+      "sourceSet": "sourceKeys-6"
+    },
+    {
+      "name": "home-backdrop",
+      "task": "T3.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Authenticated controlled user, long username, real latest posts",
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-7",
+      "sourceSet": "sourceKeys-6"
+    },
+    {
+      "name": "home-integration",
+      "task": "T3.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Authenticated controlled user, long username, real latest posts",
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-7",
+      "sourceSet": "sourceKeys-6"
+    },
+    {
+      "name": "store-carousel",
+      "task": "T4.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real controlled catalog/search/favorites/long ranking/pagination, not synthetic completion",
+        "Empty/error/busy/snap/anchor task-specific overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-8",
+      "sourceSet": "sourceKeys-7"
+    },
+    {
+      "name": "store-ranking",
+      "task": "T4.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real controlled catalog/search/favorites/long ranking/pagination, not synthetic completion",
+        "Empty/error/busy/snap/anchor task-specific overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-8",
+      "sourceSet": "sourceKeys-7"
+    },
+    {
+      "name": "community-rail",
+      "task": "T4.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real public posts/details, long body/expired cover/pagination/reactions",
+        "Diagonal intent/body-scroll/avatar/reaction reverse input overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-9",
+      "sourceSet": "sourceKeys-8"
+    },
+    {
+      "name": "community-feed",
+      "task": "T4.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real public posts/details, long body/expired cover/pagination/reactions",
+        "Diagonal intent/body-scroll/avatar/reaction reverse input overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-9",
+      "sourceSet": "sourceKeys-8"
+    },
+    {
+      "name": "market-rendering",
+      "task": "T4.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real public posts/details, long body/expired cover/pagination/reactions",
+        "Diagonal intent/body-scroll/avatar/reaction reverse input overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-9",
+      "sourceSet": "sourceKeys-8"
+    },
+    {
+      "name": "market-integration",
+      "task": "T4.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real public posts/details, long body/expired cover/pagination/reactions",
+        "Diagonal intent/body-scroll/avatar/reaction reverse input overlay approved"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-9",
+      "sourceSet": "sourceKeys-8"
+    },
+    {
+      "name": "chat-conversation",
+      "task": "T5.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
+        "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-3",
+      "sourceSet": "sourceKeys-2"
+    },
+    {
+      "name": "mibo-states",
+      "task": "T5.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
+        "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-3",
+      "sourceSet": "sourceKeys-2"
+    },
+    {
+      "name": "chat-input-draft",
+      "task": "T5.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
+        "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-3",
+      "sourceSet": "sourceKeys-2"
+    },
+    {
+      "name": "workspace-integration",
+      "task": "T5.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
+        "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-3",
+      "sourceSet": "sourceKeys-2"
+    },
+    {
+      "name": "product-folder",
+      "task": "T5.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real controlled created apps/favorites/recent/notifications with private IDs",
+        "Scroll-to targets unresolved: approval required; long lists/unavailable and reverse evidence"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-10",
+      "sourceSet": "sourceKeys-9"
+    },
+    {
+      "name": "library-notifications",
+      "task": "T5.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Real controlled created apps/favorites/recent/notifications with private IDs",
+        "Scroll-to targets unresolved: approval required; long lists/unavailable and reverse evidence"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-10",
+      "sourceSet": "sourceKeys-9"
+    },
+    {
+      "name": "font-startup",
+      "task": "T6.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
+        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-5",
+      "sourceSet": "sourceKeys-4"
+    },
+    {
+      "name": "image-decode",
+      "task": "T6.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "design-runtime",
+      "task": "T6.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "bundle-startup",
+      "task": "T6.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "focus-polling",
+      "task": "T6.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "resource-lifecycle",
+      "task": "T6.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "native-decision",
+      "task": "T7.1",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "native-probe",
+      "task": "T7.2",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
+        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "Native A/B probe requires separately approved alternative and matching source/material scope"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-11",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "full-design",
+      "task": "T7.3",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
+        "20min continuous,5 foreground/background cycles and independent restart for stability",
+        "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-2",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "full-performance",
+      "task": "T7.4",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
+        "20min continuous,5 foreground/background cycles and independent restart for stability",
+        "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-2",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "full-stability",
+      "task": "T7.5",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
+        "20min continuous,5 foreground/background cycles and independent restart for stability",
+        "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-2",
+      "sourceSet": "sourceKeys-1"
+    },
+    {
+      "name": "final-integration",
+      "task": "T7.6",
+      "platforms": [
+        "android",
+        "ios"
+      ],
+      "toolOnly": false,
+      "repeat": 3,
+      "requiredConditions": [
+        "Explicit local/BOE environment/device/input approval",
+        "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
+        "20min continuous,5 foreground/background cycles and independent restart for stability",
+        "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"
+      ],
+      "windows": {
+        "minimumActiveMs": 10000,
+        "idleSeparate": true,
+        "rounds": 3,
+        "continuousMs": 1200000,
+        "foregroundBackgroundCycles": 5,
+        "independentRestart": true
+      },
+      "inputStatus": "REVIEW_REQUIRED",
+      "coverageStatus": "NOT_RUN",
+      "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
+      "actionSet": "actions-2",
+      "sourceSet": "sourceKeys-1"
+    }
+  ],
+  "actionSets": {
+    "actions-1": [
+      {
+        "kind": "assertVisible",
+        "id": "mobile-home",
+        "source": "features/home/MobileHome.tsx"
+      }
+    ],
+    "actions-2": [
+      {
+        "kind": "assertVisible",
+        "id": "mobile-home",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-products",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-products",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-community",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-community",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-profile",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-profile",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-suggestions",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "home-question",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-store",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-community",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-products",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-home",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-mibo-open",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://settings"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://privacy"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://login"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "login-account",
+        "source": "screens/login/LoginScreen.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "login-privacy",
+        "source": "screens/login/LoginScreen.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-settings",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-settings",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://store"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "store-search",
+        "source": "features/store/StoreScreen.tsx"
+      },
+      {
+        "kind": "swipe",
+        "id": "store-carousel",
+        "source": "features/store/PublicationCarousel.tsx",
+        "direction": "LEFT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "tapOn",
+        "id": "store-category-open",
+        "source": "features/store/StoreScreen.tsx",
+        "template": "store-${control.key}-open"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://store/ranking"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://community"
+      },
+      {
+        "kind": "swipe",
+        "id": "community-source-drag-responder",
+        "source": "features/community/DiscoveryCard.tsx",
+        "direction": "LEFT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "swipe",
+        "id": "community-source-drag-responder",
+        "source": "features/community/DiscoveryCard.tsx",
+        "direction": "RIGHT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "tapOn",
+        "id": "community-control-search",
+        "source": "features/community/DiscoveryCard.tsx",
+        "template": "community-control-${key}"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://chatbot"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "create-prompt",
+        "source": "features/chatbot/CreateWorkspaceView.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://notifications"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://app-gallery"
+      },
+      {
+        "kind": "tapOn",
+        "id": "product-folder-created",
+        "source": "features/products/ProductFolder.tsx",
+        "template": "product-folder-${id}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "product-folder-created",
+        "source": "features/products/ProductFolder.tsx",
+        "template": "product-folder-${id}"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://library/favorites"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://library/recent"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://notifications"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "mobile-home",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-mibo-open",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      }
+    ],
+    "actions-3": [
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://chatbot"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "create-prompt",
+        "source": "features/chatbot/CreateWorkspaceView.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://notifications"
+      }
+    ],
+    "actions-4": [
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-store",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-community",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-products",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "bottom-nav-home",
+        "source": "components/mobile/BottomNav.tsx",
+        "template": "bottom-nav-${item.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-mibo-open",
+        "source": "features/home/MobileHome.tsx"
+      }
+    ],
+    "actions-5": [
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://settings"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://privacy"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://login"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "login-account",
+        "source": "screens/login/LoginScreen.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "login-privacy",
+        "source": "screens/login/LoginScreen.tsx"
+      }
+    ],
+    "actions-6": [
+      {
+        "kind": "tapOn",
+        "id": "home-settings",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-settings",
+        "source": "features/home/MobileHome.tsx"
+      }
+    ],
+    "actions-7": [
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-products",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-products",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-community",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-community",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-profile",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-profile",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-suggestions",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "home-question",
+        "source": "features/home/MobileHome.tsx"
+      }
+    ],
+    "actions-8": [
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://store"
+      },
+      {
+        "kind": "assertVisible",
+        "id": "store-search",
+        "source": "features/store/StoreScreen.tsx"
+      },
+      {
+        "kind": "swipe",
+        "id": "store-carousel",
+        "source": "features/store/PublicationCarousel.tsx",
+        "direction": "LEFT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "tapOn",
+        "id": "store-category-open",
+        "source": "features/store/StoreScreen.tsx",
+        "template": "store-${control.key}-open"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://store/ranking"
+      }
+    ],
+    "actions-9": [
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://community"
+      },
+      {
+        "kind": "swipe",
+        "id": "community-source-drag-responder",
+        "source": "features/community/DiscoveryCard.tsx",
+        "direction": "LEFT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "swipe",
+        "id": "community-source-drag-responder",
+        "source": "features/community/DiscoveryCard.tsx",
+        "direction": "RIGHT",
+        "durationMs": 1000
+      },
+      {
+        "kind": "tapOn",
+        "id": "community-control-search",
+        "source": "features/community/DiscoveryCard.tsx",
+        "template": "community-control-${key}"
+      }
+    ],
+    "actions-10": [
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://app-gallery"
+      },
+      {
+        "kind": "tapOn",
+        "id": "product-folder-created",
+        "source": "features/products/ProductFolder.tsx",
+        "template": "product-folder-${id}"
+      },
+      {
+        "kind": "tapOn",
+        "id": "product-folder-created",
+        "source": "features/products/ProductFolder.tsx",
+        "template": "product-folder-${id}"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://library/favorites"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://library/recent"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://notifications"
+      }
+    ],
+    "actions-11": [
+      {
+        "kind": "assertVisible",
+        "id": "mobile-home",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-mibo-open",
+        "source": "features/home/MobileHome.tsx"
+      },
+      {
+        "kind": "openLink",
+        "uri": "intellideploy://"
+      },
+      {
+        "kind": "tapOn",
+        "id": "home-card-store",
+        "source": "features/home/MobileHome.tsx",
+        "template": "home-card-${card.key}"
+      }
+    ]
+  },
+  "sourceSets": {
+    "sourceKeys-1": [
+      "[\"188:16337\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"188:16805\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"188:16806\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"266:21193\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"266:21194\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"266:21221\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"266:21248\",\"268:24331\",\"ON_HOVER\",\"NAVIGATE\",\"268:22904\"]",
+      "[\"266:21339\",\"268:24332\",\"ON_HOVER\",\"NAVIGATE\",\"268:23238\"]",
+      "[\"266:21373\",\"268:24333\",\"ON_HOVER\",\"NAVIGATE\",\"268:23572\"]",
+      "[\"266:21480\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21480/248:20524\",\"268:24335\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"266:21493\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21500\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21507\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:22898\",\"268:24334\",\"ON_HOVER\",\"NAVIGATE\",\"268:23906\"]",
+      "[\"268:22950\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:22951\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:22978\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23006\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"268:23013\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23099\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23147\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23189\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23284\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23285\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23312\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23347\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23426\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23427\",\"825:5826\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23433\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23481\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23523\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23618\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23619\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23646\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23681\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23767\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23789\",\"825:6803\",\"ON_CLICK\",\"NAVIGATE\",\"168:6358\"]",
+      "[\"268:23815\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23857\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23952\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23953\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23980\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:24015\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24101\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24149\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24191\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26353\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26439\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26487\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26529\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26760\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"280:26959\",\"382:202\",\"ON_CLICK\",\"SCROLL_TO\",null]",
+      "[\"280:26962\",\"386:137\",\"ON_CLICK\",\"NAVIGATE\",\"380:147\"]",
+      "[\"380:190\",\"382:201\",\"ON_CLICK\",\"SCROLL_TO\",null]",
+      "[\"380:196\",\"386:138\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"825:5828\",\"825:5844\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5849\",\"825:5867\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5869\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5887\",\"825:6693\",\"DRAG\",\"NAVIGATE\",\"825:6452\"]",
+      "[\"825:6080\",\"825:6099\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6100\",\"825:6119\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6133\",\"825:6152\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6153\",\"825:6170\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6434\",\"825:6451\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6488\",\"825:6694\",\"DRAG\",\"NAVIGATE\",\"168:6358\"]",
+      "[\"825:6491\",\"825:6099\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6532\",\"825:6119\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6588\",\"825:6170\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6606\",\"825:6152\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6640\",\"825:6451\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6672\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:6884\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"825:6984\",\"825:6784\",\"ON_CLICK\",\"NAVIGATE\",\"270:25363\"]",
+      "[\"845:3503\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"845:3539\",\"852:4336\",\"ON_CLICK\",\"NAVIGATE\",\"846:3544\"]",
+      "[\"846:3544\",\"852:4337\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3608\"]",
+      "[\"846:3568\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3608\",\"852:4338\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3705\"]",
+      "[\"849:3632\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3705\",\"852:4339\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3794\"]",
+      "[\"849:3729\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3794\",\"852:4340\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3883\"]",
+      "[\"849:3818\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3883\",\"852:4341\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3972\"]",
+      "[\"849:3907\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3972\",\"852:4342\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4061\"]",
+      "[\"849:3996\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4061\",\"852:4343\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4150\"]",
+      "[\"852:4085\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4150\",\"852:4364\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4391\"]",
+      "[\"852:4174\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4415\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"248:20538\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"228:19794\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"228:19793\",\"228:19805\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19791\"]",
+      "[\"228:19791\",\"228:19807\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19792\"]",
+      "[\"228:19792\",\"228:19808\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19794\"]"
+    ],
+    "sourceKeys-2": [
+      "[\"845:3503\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"845:3539\",\"852:4336\",\"ON_CLICK\",\"NAVIGATE\",\"846:3544\"]",
+      "[\"846:3544\",\"852:4337\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3608\"]",
+      "[\"846:3568\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3608\",\"852:4338\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3705\"]",
+      "[\"849:3632\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3705\",\"852:4339\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3794\"]",
+      "[\"849:3729\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3794\",\"852:4340\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3883\"]",
+      "[\"849:3818\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3883\",\"852:4341\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"849:3972\"]",
+      "[\"849:3907\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3972\",\"852:4342\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4061\"]",
+      "[\"849:3996\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4061\",\"852:4343\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4150\"]",
+      "[\"852:4085\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4150\",\"852:4364\",\"AFTER_TIMEOUT\",\"NAVIGATE\",\"852:4391\"]",
+      "[\"852:4174\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4415\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]"
+    ],
+    "sourceKeys-3": [
+      "[\"188:16337\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"188:16805\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"266:21193\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"266:21480/248:20524\",\"268:24335\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"268:22950\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23006\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"268:23284\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23426\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23427\",\"825:5826\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23618\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23789\",\"825:6803\",\"ON_CLICK\",\"NAVIGATE\",\"168:6358\"]",
+      "[\"268:23952\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"280:26962\",\"386:137\",\"ON_CLICK\",\"NAVIGATE\",\"380:147\"]",
+      "[\"380:196\",\"386:138\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"825:5828\",\"825:5844\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5849\",\"825:5867\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5869\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:6672\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:6984\",\"825:6784\",\"ON_CLICK\",\"NAVIGATE\",\"270:25363\"]",
+      "[\"845:3503\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"845:3539\",\"852:4336\",\"ON_CLICK\",\"NAVIGATE\",\"846:3544\"]",
+      "[\"846:3568\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3632\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3729\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3818\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3907\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"849:3996\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4085\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4174\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"852:4415\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]"
+    ],
+    "sourceKeys-4": [
+      "[\"248:20538\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"228:19794\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"228:19793\",\"228:19805\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19791\"]",
+      "[\"228:19791\",\"228:19807\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19792\"]",
+      "[\"228:19792\",\"228:19808\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19794\"]"
+    ],
+    "sourceKeys-5": [
+      "[\"266:21480\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21493\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21500\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21507\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23013\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23099\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23147\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23189\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23347\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23433\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23481\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23523\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23681\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23767\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23815\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23857\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24015\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24101\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24149\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24191\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26353\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26439\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26487\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26529\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26760\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"825:6884\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"248:20538\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"228:19794\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"228:19793\",\"228:19805\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19791\"]",
+      "[\"228:19791\",\"228:19807\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19792\"]",
+      "[\"228:19792\",\"228:19808\",\"AFTER_TIMEOUT\",\"SWAP_STATE\",\"228:19794\"]"
+    ],
+    "sourceKeys-6": [
+      "[\"188:16337\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"188:16805\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"188:16806\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"266:21193\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"266:21194\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"266:21221\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"266:21248\",\"268:24331\",\"ON_HOVER\",\"NAVIGATE\",\"268:22904\"]",
+      "[\"266:21339\",\"268:24332\",\"ON_HOVER\",\"NAVIGATE\",\"268:23238\"]",
+      "[\"266:21373\",\"268:24333\",\"ON_HOVER\",\"NAVIGATE\",\"268:23572\"]",
+      "[\"266:21480\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21480/248:20524\",\"268:24335\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"266:21493\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21500\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"266:21507\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:22898\",\"268:24334\",\"ON_HOVER\",\"NAVIGATE\",\"268:23906\"]",
+      "[\"268:22950\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:22951\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:22978\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23006\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6258\"]",
+      "[\"268:23013\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23099\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23147\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23189\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23284\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23285\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23312\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23347\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23426\",\"268:24337\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23427\",\"825:5826\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"268:23433\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23481\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23523\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23618\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23619\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23646\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:23681\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23767\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23789\",\"825:6803\",\"ON_CLICK\",\"NAVIGATE\",\"168:6358\"]",
+      "[\"268:23815\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23857\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:23952\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]",
+      "[\"268:23953\",\"188:16753\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"268:23980\",\"188:17009\",\"ON_PRESS\",\"NAVIGATE\",\"188:16759\"]",
+      "[\"268:24015\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24101\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24149\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"268:24191\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26353\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26439\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26487\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26529\",\"248:20540\",\"ON_HOVER\",\"SWAP_STATE\",\"248:20537\"]",
+      "[\"270:26760\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]"
+    ],
+    "sourceKeys-7": [
+      "[\"270:26760\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"825:6884\",\"228:19806\",\"ON_CLICK\",\"SWAP_STATE\",\"228:19793\"]",
+      "[\"825:6984\",\"825:6784\",\"ON_CLICK\",\"NAVIGATE\",\"270:25363\"]"
+    ],
+    "sourceKeys-8": [
+      "[\"825:5869\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5887\",\"825:6693\",\"DRAG\",\"NAVIGATE\",\"825:6452\"]",
+      "[\"825:6080\",\"825:6099\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6100\",\"825:6119\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6133\",\"825:6152\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6153\",\"825:6170\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6434\",\"825:6451\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6488\",\"825:6694\",\"DRAG\",\"NAVIGATE\",\"168:6358\"]",
+      "[\"825:6491\",\"825:6099\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6532\",\"825:6119\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6588\",\"825:6170\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6606\",\"825:6152\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6640\",\"825:6451\",\"ON_HOVER\",\"NAVIGATE\",\"188:16287\"]",
+      "[\"825:6672\",\"825:5885\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]"
+    ],
+    "sourceKeys-9": [
+      "[\"280:26959\",\"382:202\",\"ON_CLICK\",\"SCROLL_TO\",null]",
+      "[\"280:26962\",\"386:137\",\"ON_CLICK\",\"NAVIGATE\",\"380:147\"]",
+      "[\"380:190\",\"382:201\",\"ON_CLICK\",\"SCROLL_TO\",null]",
+      "[\"380:196\",\"386:138\",\"ON_CLICK\",\"NAVIGATE\",\"168:6299\"]",
+      "[\"825:5828\",\"825:5844\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]",
+      "[\"825:5849\",\"825:5867\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]"
+    ]
+  }
+}
