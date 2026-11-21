@@ -1044,4 +1044,3 @@ Machine-readable frozen contract (contractHash is SHA-256 of JSON.stringify of t
   "contractHash": "d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891"
 }
 ```
-
