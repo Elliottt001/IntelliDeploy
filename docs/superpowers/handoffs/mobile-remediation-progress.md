@@ -90,3 +90,26 @@ git diff --check
 T0.1 source/tool deliverables are complete; product runtime/package dimensions remain explicitly NOT_RUN. Only the three allowed new files are to be staged, reviewed and committed as `test(mobile): lock remediation provenance`; exact commit is recorded in the plan-scoped ledger and reported at handoff. This entry does not complete stage 0 or authorize any next task.
 
 Before T0.2: wait for the user's explicit T0.2 instruction; re-read applicable rules/design/entry/stage plan and current WIP; re-run this snapshot to detect new bytes; consume only `sourceStatus=PASS`, never treat overall NOT_RUN/artifact null as a package identity. Keep historical FAIL/approved visual references immutable and resolve any shared-file ownership conflict. Actual device/package/API use still requires confirmed controlled environment, run-root/device/data approval, and separately authorized build/install conditions. No dependencies may be installed/upgraded without explicit permission.
+
+## T0.2 - 2026-11-21
+
+User now explicitly authorizes T0.2/T0.3/T0.4 sequentially, each with its own commit; stop after T0.4. BASE=`043d4f36a92a4d4e9fc66073b530b83c9930a65f`, owner=current inline executor. Rules, design/entry/stage plan re-read via git show; no applicable AGENTS, coding-spec index empty. Entry snapshot still matches T0.1, sourceStatus PASS, installed-package evidence NOT_RUN. Original WIP protected; only the new contract script/test/contract document and this appended entry are owned by T0.2.
+
+Private local root: `/private/tmp/intellideploy-remediation-T0.2-4-v7NuKE`. No API/device/database/build/installation operation. Execution is not approval of proposed policy. While reviews are pending, subsequent authorized tasks may only implement offline source/rejection tools; runtime consumers and actual collection remain blocked.
+
+Deliverable: `mobile-remediation-v1-candidate`, contractHash=`d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891`. Machine-readable contract lives in `mobile-remediation-acceptance-contract.md`. It freezes134 current historical references, including71 existing approved snapshot PNGs, source/reference images, legacy contracts/reports and evidence; preserved strict result is2 PASS/24 FAIL. Requires26 frames,98 full tuples,17 concrete routes,320/360/375/390/430 widths plus real Android dp/large-font/auxiliary coverage. Old exact-RGBA/pixel gates and60Hz lower line are not changed. Actual120Hz budget is1000/120ms. New deadline/late-frame/input/material/motion review fields remain null; private human approval must bind reviewer/time/scope/evidence to contractHash.
+
+| Dimension | Status / scope |
+| --- | --- |
+| unit | PASS:7 targeted;85 files /463 full-suite PASS;3 DTO cases SKIPPED/NOT_RUN |
+| function | Contract preservation/prerequisite rejection tool PASS; product native/API function NOT_RUN |
+| visual | NOT_RUN; historical-reference integrity PASS, material review REVIEW_REQUIRED |
+| motion | NOT_RUN; timing/trajectory/material semantics not auto-approved |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN; proposed performance/input gates REVIEW_REQUIRED |
+| stability | NOT_RUN |
+| typecheck | PASS, exit0 |
+
+Receipts: `T0.2-red.log` preserves7 runnable assertion failures; `T0.2-green.log`7 PASS; `T0.2-unit-full.log`463 PASS/3 skipped; `T0.2-typecheck.log`exit0. `node frontend/scripts/mobile-remediation-contract.mjs --check --output <private-root>/T0.2/contract-check.json` returned referenceStatus PASS, status REVIEW_REQUIRED, exit2 as required. No unresolved test FAIL; runtime dimensions remain NOT_RUN. `release_ready=false`.
+
+Staged review/commit scope: only T0.2's three new files plus this append, commit message `docs(mobile): version acceptance contract`. T0.1 entry and all existing product/config/native/lock/visual WIP and old thresholds remain unchanged. T0.3 may consume the preserved source requirements for an offline ledger, not pending-review runtime policy; T0.4 must refuse runtime evidence/collection until required human and controlled-environment/package/tool prerequisites exist.
