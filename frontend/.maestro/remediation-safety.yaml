@@ -1,0 +1,14 @@
+# Offline orchestration, not fault injection or runtime acceptance.
+# Requires calibrated hash-approved private input flows and local/BOE target,
+# real account/Job ownership, package identity and separate sandbox approval.
+# T0.4 refuses this incomplete composite; do not invoke the old runner directly.
+appId: ${MAESTRO_APP_ID}
+name: T0.6 controlled native safety
+---
+- {"assertTrue":"${MOBILE_SAFETY_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_SAFETY_AUTH_FLOW}"}}
+- {"runFlow":{"file":"${MOBILE_SAFETY_JOB_FLOW}"}}
+- {"runFlow":{"file":"${MOBILE_SAFETY_DRAFT_NAVIGATION_FLOW}"}}
+- {"runFlow":{"file":"${MOBILE_SAFETY_DELIVERY_FLOW}"}}
+- {"assertTrue":"${MOBILE_SANDBOX_PAYMENT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_SAFETY_SANDBOX_FLOW}"}}

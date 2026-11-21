@@ -161,6 +161,20 @@
     {
       "name": "safety",
       "task": "T0.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-safety.yaml",
+      "evidenceMapping": {
+        "unitSuite": "frontend/tests/mobileRemediationSafety.test.ts",
+        "sentinels": ["late-A401-keeps-B", "stopped-old-job-keeps-cancelled", "same-operationId-retry", "back-stack-keeps-draft", "visible-error-cancelled-state", "external-delivery-identity-boundary"],
+        "fixtureMode": "LOCAL_ORDERED_FAULTS_NOT_REAL_API",
+        "nativeFunctionStatus": "NOT_RUN",
+        "inputCalibrationStatus": "NOT_RUN",
+        "requiredNativeEvidence": ["two-account-ownership-and-late401", "real-job-cancel-resume-and-old-event", "operationId-and-server-deduplication", "draft-flush-and-keyboard-system-back", "controlled-delivery-return", "sandbox-payment-provider-signature-and-order"],
+        "sandboxPayment": {"required": true, "separateApproval": true, "status": "NOT_RUN"},
+        "scopeKeys": ["device", "platform", "round", "sourceHash", "packageHash", "embeddedJsHash", "loadedBundleHash", "contractHash", "privateAccountScopeHash", "privateJobScopeHash", "inputFlowHash"],
+        "rounds": [1, 2, 3],
+        "minimumActiveMs": 10000
+      },
       "platforms": [
         "android",
         "ios"
