@@ -234,3 +234,23 @@ Private root: /private/tmp/intellideploy-remediation-T0.4-followup-zrv0PT. T0.6-
 CLI collect T0.6/safety/round1/unapproved-device returns NOT_RUN/exit2, six private prerequisites absent, commandsExecuted=[]; no device/network/business command executed. Direct Maestro/native five-dimension verification remains NOT_RUN for missing controlled conditions, not replaced by empty receipts. T0.6-source-final.json:854 inputs/sourceHash2938e5847cda69a72f9f64064bad05f204db11e97f168c49be0b1a766c51c386, artifactHash=null; existing product WIP protected. Only these four task-owned files/hunks reviewed and staged for test(mobile): guard safety boundaries. release_ready=false.
 
 Stop after this commit: T0.7/T0.8 cancelled; no stage exit, next stage, merge/push/build/install or dependency change. T0.4 calibration, T0.5 real before capture and T0.6 native/sandbox acceptance remain incomplete NOT_RUN, not phase-complete PASS. To resume runtime work, supply controlled local/BOE target/accounts/Job/data/serial/process/refresh/package/source/loaded bundle and human contract/tuple/complete-flow approvals; separately approve sandbox merchant/payment/real delivery and any required controlled build/install. Existing tooling must be identified/calibrated without implicit installation. Preserve raw failures and use new scoped runs, not overwrites.
+
+## T0.4 Physical-Device Preflight - 2026-11-21
+
+User requested actual completion of T0.4 calibration, T0.5 before collection and T0.6 native safety. BASE=0ebc2ad, branch main; previous commits are local partial deliverables, not completion of those three runtime tasks. This follow-up performed read-only host/device discovery only. No implementation was attempted, so no new TDD cycle or unit result is claimed.
+
+Current `/Users/bytedance/Library/Android/sdk/platform-tools/adb devices -l` exited0 with an empty device list (local adb daemon started on tcp5037). `xcrun xcdevice list` exited0: no physical iPhone/iPad, only simulators and the host Mac. The Mac is not a mobile physical-device substitute. No device shell, App launch, profiler recording, install/build, API/database/payment/deployment operation executed. Physical calibration cannot begin without connecting an explicitly controlled mobile target.
+
+`whence -p maestro trace_processor trace_processor_shell xcrun` found only /usr/bin/xcrun; default /Users/bytedance/.maestro/bin/maestro is absent. This is a PATH/default-location result, not a claim that no tool exists anywhere. No dependency or tool installed. Search of /private/tmp to depth3 found no approved-environment.json; a private approved run root elsewhere must be supplied, not guessed. Existing source WIP unstaged hash89e4d942489588475ea6288611d59d516b709366be2be902284f694b336a4269 is unchanged and the index was empty at entry.
+
+| Dimension | Current Follow-Up Status |
+| --- | --- |
+| unit | NOT_RUN; earlier local PASS retained as history, not new evidence |
+| function | NOT_RUN; controlled mobile/API/two-account/Job target unavailable |
+| visual | NOT_RUN; no native device capture |
+| motion | NOT_RUN; no native device trajectory/input capture |
+| simulation performance | NOT_RUN; simulators were listed, not measured |
+| real-device performance | NOT_RUN; zero connected Android/iOS phones |
+| stability | NOT_RUN; no physical continuous/lifecycle/restart capture |
+
+Required next input: connect and authorize the first controlled physical Android or iOS phone; supply its serial/UDID, existing matching preinstalled embedded package evidence and a private MOBILE_RUN_ROOT with confirmed local/BOE target/account/Job/data and approvals. Identify existing input/profiler tools by path. Final all-device coverage still requires all specified device classes. Build/install/tool installation and sandbox merchant/payment/real delivery remain separately authorized operations. T0.4 remains unfinished; T0.5/T0.6 runtime consumers remain unstarted in this follow-up. No completion or runtime PASS signed; release_ready=false. This record is blocker evidence, not a substitute deliverable.
