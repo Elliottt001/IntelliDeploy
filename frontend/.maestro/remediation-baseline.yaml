@@ -1,0 +1,14 @@
+# Offline orchestrator only. Private full-scenario input files must be calibrated
+# and hash-approved first. This file neither establishes cold start nor authorizes
+# device/API access. T0.4 currently refuses this incomplete composite scenario.
+appId: ${MAESTRO_APP_ID}
+name: T0.5 controlled before baseline
+---
+- {"assertTrue":"${MOBILE_BASELINE_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_BASELINE_COLD_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"cold","BASELINE_ROUND":"1"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_COLD_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"cold","BASELINE_ROUND":"2"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_COLD_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"cold","BASELINE_ROUND":"3"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_WARM_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"warm","BASELINE_ROUND":"1"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_WARM_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"warm","BASELINE_ROUND":"2"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_WARM_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_BOOT_MODE":"warm","BASELINE_ROUND":"3"}}}
+- {"runFlow":{"file":"${MOBILE_BASELINE_STABILITY_FLOW}","env":{"BASELINE_PHASE":"before","BASELINE_CONTINUOUS_MS":"1200000","BASELINE_LIFECYCLE_CYCLES":"5","BASELINE_INDEPENDENT_RESTART_REQUIRED":"true"}}}

@@ -186,3 +186,26 @@ This remains **partial actual-device calibration**, not a completed T0.4 runtime
 Private root: /private/tmp/intellideploy-remediation-T0.4-followup-zrv0PT. Adapter assertion RED6, collector RED2, native-target/review/CSV/input-hash RED regressions and final arbitrary-repeat/composite-coverage assertion RED logs retained. composite-final.log33 PASS; review-source-full.log503 PASS/3 skipped; review-typecheck.logexit0. Bare full run review-full.log failed18 tests across sourceControlMotion/sourceCubicTravelBound/sourceEffects/sourceGlassModel/sourceMotionCurve/sourceMotionEvidence because INTELLIDEPLOY_FIGMA_SOURCE was absent; read-only source-enabled rerun resolves all18. Earlier receipts are not overwritten. Collection refusal remains NOT_RUN/exit2/commandsExecuted=[] with absent private prerequisites. No unresolved final unit FAIL; runtime evidence is absent, not PASS. release_ready=false.
 
 Ruling: only independent local T0.5/T0.6 preparation and refusal/sentinel regressions may proceed. They cannot consume this partial calibration or pending human approvals as runtime PASS. Real before-baseline and native safety remain blocked until controlled source/package/loaded bundle, local/BOE target/data/device, exact complete inputs and actual Android/iOS adapters are calibrated. No dependencies installed and no guessed native exporter supplied. Review/stage only these task-owned hunks; independent follow-up commit, no existing WIP included.
+
+## T0.5 - 2026-11-21
+
+BASE=a4e1bf9. **Partial local baseline preparation; actual before capture NOT_RUN.** Only new baseline orchestration/record document, baseline registry row and this append. No product fixes, activity-definition changes, implicit launch/build/install or old partial-PASS substitution.42 product aliases plus separate safety prerequisite preserve26/98/17/all widths and large-font. mobile-remediation-baseline.md records per-boot-mode/per-round absence and exact prerequisites.
+
+Cold/warm orchestration dispatches independent1/2/3 rounds and separate20min/lifecycle/restart input references. Those private full-scenario inputs are absent; T0.4 must still calibrate their resolver/transitive hashes/boot probes. completeInputRequired closes the atomic-input substitute path with NOT_RUN. YAML guard is not authorization. Registry evidence mapping requires per-round10s activity, inactive-trace retention, cold/warm isolation, real ordered contentHash and visible dynamic inputs. No source span or fixture metric is converted to real presentation. All cost shares UNKNOWN without correlated trace. Actual observations/manifests are not fabricated.
+
+| Dimension | Status / scope |
+| --- | --- |
+| unit | PASS:private runnable baseline consumer RED->GREEN;13 metrics tests;87 files/503 full PASS;3 DTO skipped/NOT_RUN |
+| function | Offline orchestration/registry refusal PASS; real native/API baseline NOT_RUN |
+| visual | NOT_RUN; all-frame/native screenshots and local material review absent |
+| motion | NOT_RUN; continuous trajectory/keyframes/touch-Job approval absent |
+| simulation performance | NOT_RUN; metrics fixture is not simulator measurement |
+| real-device performance | NOT_RUN; zero before rounds collected |
+| stability | NOT_RUN;20min thermal/resources/five lifecycle cycles/restart absent |
+| typecheck | PASS, exit0 |
+
+Private root remains /private/tmp/intellideploy-remediation-T0.4-followup-zrv0PT. baseline-regression.mjs uses real compileScenarioInput/loadScenarioRegistry and consumes JSON-YAML orchestrator commands; T0.5-red.log preserved REVIEW_REQUIRED versus required NOT_RUN for incomplete input, T0.5-green.log PASS. T0.5-metrics.log13 PASS; T0.5-full.log503 PASS/3 skipped; T0.5-typecheck.logexit0. Plan Files do not permit modifying existing nativePerformanceMetrics.test.ts; retained its existing GREEN and used private regression for added mapping/refusal. Maestro orchestration itself NOT_RUN, not unit-certified execution. No unresolved unit FAIL; historical2 PASS/24 FAIL unchanged.
+
+CLI collect T0.5/baseline/round1/unapproved-device produced NOT_RUN/exit2 with six absent private prerequisite files and commandsExecuted=[]; no device/network access. Direct runner and native five-dimension verification NOT_RUN due to missing source-bound installed package/device/data/complete input/calibration, not substituted with empty-manifest results. T0.5-source.json:852 inputs/sourceHash392e13d795de663f6b010d0417abc322f4646bd995af53cb5bede5ec995999bb, artifactHash=null. Original product WIP unchanged. Review/stage only four allowed task artifacts/hunks for test(mobile): capture scoped baseline. release_ready=false.
+
+T0.6 may now add local safety sentinels under current authorization. It cannot consume a nonexistent full before-baseline or partial T0.4 as real function/performance PASS. Native safety needs the same confirmed local/BOE/device/package/complete-input/calibration conditions plus real two-account/Job/operation evidence; sandbox merchant/payment/real delivery needs separate explicit approval. No stage exit unlocked.

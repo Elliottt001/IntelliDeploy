@@ -108,6 +108,29 @@
     {
       "name": "baseline",
       "task": "T0.5",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-baseline.yaml",
+      "evidenceMapping": {
+        "phase": "before",
+        "bootModes": ["cold", "warm"],
+        "rounds": [1, 2, 3],
+        "minimumActiveMs": 10000,
+        "preserveInactiveTrace": true,
+        "contentHashRequired": true,
+        "dynamicInputVisibleRequired": true,
+        "scopeKeys": ["scenario", "device", "platform", "round", "bootMode", "sourceHash", "packageHash", "embeddedJsHash", "loadedBundleHash", "contentHash", "contractHash"],
+        "subscenarios": [
+          "navigation-click", "navigation-stack", "navigation-live", "navigation-capture", "navigation-integration", "auxiliary-accessibility",
+          "material-circle", "text-header", "background-login", "ordinary-shells", "material-focus", "login-common-integration", "motion-control",
+          "home-identity", "home-cards", "home-cloud-avatar", "home-backdrop", "home-integration", "store-carousel", "store-ranking",
+          "community-rail", "community-feed", "market-rendering", "market-integration", "chat-conversation", "mibo-states", "chat-input-draft", "workspace-integration",
+          "product-folder", "library-notifications", "font-startup", "image-decode", "design-runtime", "bundle-startup", "focus-polling", "resource-lifecycle",
+          "native-decision", "native-probe", "full-design", "full-performance", "full-stability", "final-integration"
+        ],
+        "costShares": "UNKNOWN_WITHOUT_CORRELATED_TRACE",
+        "nativeStatus": "NOT_RUN",
+        "inputCalibrationStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"
