@@ -237,6 +237,18 @@
     {
       "name": "navigation-stack",
       "task": "T1.2",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regressions": ["frontend/tests/nativeRootNavigation.test.ts", "frontend/tests/sourceRouteNativeBoundary.test.tsx"],
+        "inputs": ["login-next-once", "account-A-B-stack-owner", "settings-origin-back", "public-share-detail", "android-system-back", "ios-edge-back"],
+        "routeFiles": 16,
+        "concreteRouteBehaviors": 17,
+        "nativeFunctionStatus": "NOT_RUN",
+        "gestureStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-17-route-deep-link-and-return-overlay", "two-account-native-isolation", "platform-system-gesture-recording", "native-source-and-product-review", "three-actual-presentation-rounds", "20min-lifecycle-stability"]
+      },
       "platforms": [
         "android",
         "ios"

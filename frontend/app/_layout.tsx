@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import {useLinkingURL} from 'expo-linking';
 import { ActivityIndicator, LogBox, Platform, View } from 'react-native';
 import { isPublicPath,nativeProtectedLinkPath } from '../features/navigation/routePolicy';
+import {nativeTransitionPolicy} from '../features/navigation/nativeTransitionPolicy';
 import { authAPI } from '../services/api';
 import { mobileFontAssets } from '../theme/fonts';
 
@@ -17,6 +18,8 @@ if (Platform.OS !== 'web') {
 export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
+  const lastPath = useRef(pathname), transitionOrigin = useRef(pathname);
+  if(lastPath.current!==pathname){transitionOrigin.current=lastPath.current;lastPath.current=pathname;}
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [sessionGeneration,setSessionGeneration] = useState(0);
@@ -120,11 +123,17 @@ export default function RootLayout() {
     <BackdropCaptureProvider><View style={{ flex: 1 }}>
       <SourceRouteTransition key={sessionGeneration} currentPath={pathname}><Stack
         screenLayout={renderBackdropScreen}
-        screenOptions={{
-          animation: 'none', // The source presentation owns slide/SMART timing on native too.
-          headerStyle: { backgroundColor: '#4A90D9' },
-          headerTintColor: '#fff',
-          headerTitleStyle: { fontWeight: '600' },
+        screenOptions={({route})=>{
+          const target=route.name==='index'?'/':route.name==='community/index'?'/community':'/'+route.name;
+          const policy=nativeTransitionPolicy(transitionOrigin.current,target);
+          return {
+            // Special pairs keep one presentation owner until the live adapter takes over.
+            animation: Platform.OS==='web'||policy.needsLiveAdapter?'none':policy.animation,
+            gestureEnabled: true,
+            headerStyle: { backgroundColor: '#4A90D9' },
+            headerTintColor: '#fff',
+            headerTitleStyle: { fontWeight: '600' },
+          };
         }}
       >
         <Stack.Protected guard={Platform.OS === 'web' || isAuthenticated}>

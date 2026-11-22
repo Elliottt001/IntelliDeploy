@@ -3,6 +3,7 @@ import {createElement} from 'react';
 const capture=vi.hoisted(()=>({make:vi.fn()}));
 vi.mock('@shopify/react-native-skia',()=>({makeImageFromView:capture.make,Canvas:()=>null,Image:()=>null}));
 import {captureRoutePresentation,RouteSnapshotView} from '../components/mobile/sourceRouteSnapshot.native';
+import {compileScenarioInput,loadScenarioRegistry} from '../scripts/mobile-remediation-evidence.mjs';
 test('native route snapshot uses the actual view ref and explicit image ownership without offscreen GPU resources',async()=>{
  const image={dispose:vi.fn()},ref={current:{measureInWindow:(done:Function)=>done(0,0,430,932)} as any};capture.make.mockResolvedValueOnce(image);
  const snapshot=await captureRoutePresentation(ref);expect(capture.make).toHaveBeenLastCalledWith(ref);
@@ -34,4 +35,8 @@ test('a captured image from a replaced view is disposed before publication',asyn
  const pending=captureRoutePresentation(ref);await vi.waitFor(()=>expect(capture.make).toHaveBeenCalledTimes(1));
  ref.current=null;complete(image);
  expect(await pending).toBeNull();expect(image.dispose).toHaveBeenCalledTimes(1);
+});
+test('atomic taps do not cover all native stack routes, account isolation or system return input',()=>{
+ const scenario=loadScenarioRegistry().scenarios.find((row:{name:string})=>row.name==='navigation-stack');
+ expect(compileScenarioInput({scenario,appId:'cn.elliotttzhang.intellideploy',platform:'android'})).toMatchObject({status:'NOT_RUN',commands:[],flow:null});
 });

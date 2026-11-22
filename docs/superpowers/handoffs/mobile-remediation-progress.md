@@ -279,3 +279,26 @@ Private local root: `/private/tmp/intellideploy-remediation-T1.1-3-CSNyhY`. Entr
 Receipts: `T1.1-red.log` records a fixture Platform.select error, not behavior RED. `T1.1-assertion-red.log` contains six genuine readiness failures and two incomplete Home fixture failures; Home mock corrected without weakening assertions. `T1.1-home-red.log` restores only the two original task gates and proves both real Home clicks fail with [] vs ['/chatbot']; removing those gates yields GREEN. `T1.1-mapping-red.log` proves atomic registry input wrongly supplies a partial flow; complete-input requirement yields NOT_RUN. Final `T1.1-reviewed-final.log`:14 PASS, `T1.1-full-final.log`:520 PASS/3 SKIPPED, `T1.1-typecheck-final.log`:exit0, `git diff --check`:exit0. No unresolved final unit/typecheck FAIL. DTO skips require INTELLIDEPLOY_DTO_PYTHON; historical strict2 PASS/24 FAIL and all previous receipts remain unchanged. release_ready=false.
 
 Staged self-review and independent commit: `fix(mobile): decouple route clicks from capture`, only allowed task files/own hunk and this append; exact commit recorded in the plan ledger/handoff. T1.1 is IMPLEMENTED with runtime NOT_RUN, not seven-dimensional PASS. T1.2 may consume the proven local immediate callback boundary under the user's serial authorization; native stack/gesture/visual/performance claims still require an approved matching package, controlled accounts/data/device, calibrated tools and independent reviews. No automatic T1.4 or stage exit.
+
+## T1.2 - 2026-11-22
+
+BASE/T1.1 commit=`6926bae9276c3936b584b2a2c8339aa4f9d1cdbd`; inline owner=current executor, same planning/private-root/authorization as T1.1. Local immediate-navigation boundary is GREEN; prior native/device gates remain NOT_RUN. Only root presentation options, new nativeTransitionPolicy, two specified regressions, navigation-stack registry row and this append are task-owned. Auth bootstrap, sessionGeneration, Stack.Protected, pending native next and public/private routePolicy are unchanged. Existing WIP remains unstaged; source-byte check after T1.1 confirms848 non-task input rows unchanged and reconstructing the four authorized Home removals in memory restores exact entry Home bytes. A raw unstaged diff hash changed because staged Home blob IDs/hunk line offsets changed, not because WIP was overwritten.
+
+Implemented ordinary native-stack default animations/return gestures, Web animation:none preserved. Source-backed special pairs carry exact MotionRecipe identity and needsLiveAdapter; installed native-stack docs confirm default durations/custom curves are not fully configurable. Such pairs temporarily keep one legacy presentation owner, not simultaneous native/source full-page animations. Known pairs: Home/Chatbot and return-home from Chatbot/products/community. Unknown source targets and same-page states are not guessed. Existing settings support back still uses retained router origin, not an invented home target. Gesture/system-back execution is not simulated by these boundary tests.
+
+Final source receipt `T1.2-source-final.json`:855 inputs/sourceStatus PASS/sourceHash `4b99624ca66b8ab367d7803f3e2382f819061d1cfe69c16ebb787233f7e3d833`; artifact/build/loaded-bundle null/NOT_RUN. No device, API/database, build/install/dependency, production operation or snapshot update ran.
+
+| Dimension | Status / scope |
+| --- | --- |
+| unit | PASS:16 targeted;88 files/531 full PASS;3 DTO SKIPPED/NOT_RUN |
+| function | Local root/guard/next/account-owner/settings-back boundary PASS; native Android system-back/iOS edge-back/real API NOT_RUN |
+| visual | NOT_RUN: no native start/end/source-product review |
+| motion | NOT_RUN: special adapter needed; platform defaults do not certify source curves |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN: matching package/device/display/input evidence absent |
+| stability | NOT_RUN: no20min/five lifecycle cycles/independent restart |
+| typecheck | PASS:exit0 |
+
+`T1.2-red.log`:two runnable assertions, ordinary iOS/Android animation none vs required default. `T1.2-green.log`:7 PASS. `T1.2-mapping-red.log`:one assertion failure proving incomplete atomic taps still generate a partial navigation-stack flow; completeInputRequired yields NOT_RUN/zero commands. Final `T1.2-final.log`:16 PASS, `T1.2-full.log`:531 PASS/3 DTO skipped, `T1.2-typecheck.log`:exit0. No unresolved local test/typecheck FAIL. All historical results retained, release_ready=false.
+
+Independent staged self-review/commit: `feat(mobile): restore native stack transitions`. T1.2 is IMPLEMENTED, runtime dimensions NOT_RUN. T1.3 consumes exact recipes and the user-approved `164:6118 -> /chatbot` route; it must keep stale completion/session cancellation and non-scaled native text. No other unresolved semantic approval is implied. Remaining native visual/motion/performance/stability conditions must be verified before stage exit; no T1.4 authorization.
