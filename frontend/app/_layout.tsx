@@ -1,4 +1,4 @@
-import { SourceRouteTransition } from '../components/mobile/SourceRouteTransition';
+import { SourceRouteTransition,type LiveRouteOwner } from '../components/mobile/SourceRouteTransition';
 import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mobile/glass/BackdropCaptureProvider';
 import '../global.css';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -19,6 +19,7 @@ export default function RootLayout() {
   const router = useRouter();
   const pathname = usePathname();
   const lastPath = useRef(pathname), transitionOrigin = useRef(pathname);
+  const liveRouteOwner=useRef<LiveRouteOwner|null>(null);
   if(lastPath.current!==pathname){transitionOrigin.current=lastPath.current;lastPath.current=pathname;}
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -121,14 +122,16 @@ export default function RootLayout() {
 
   return (
     <BackdropCaptureProvider><View style={{ flex: 1 }}>
-      <SourceRouteTransition key={sessionGeneration} currentPath={pathname}><Stack
+      <SourceRouteTransition key={sessionGeneration} currentPath={pathname} onOwnershipChange={(owner,scope)=>{if(owner||liveRouteOwner.current?.owner===scope)liveRouteOwner.current=owner;}}><Stack
         screenLayout={renderBackdropScreen}
         screenOptions={({route})=>{
           const target=route.name==='index'?'/':route.name==='community/index'?'/community':'/'+route.name;
           const policy=nativeTransitionPolicy(transitionOrigin.current,target);
+          const owner=liveRouteOwner.current;
+          const livePair=!!owner&&((owner.from===transitionOrigin.current&&owner.to===target)||(owner.to===transitionOrigin.current&&owner.from===target));
           return {
-            // Special pairs keep one presentation owner until the live adapter takes over.
-            animation: Platform.OS==='web'||policy.needsLiveAdapter?'none':policy.animation,
+            // Without an installed live owner, cold/direct routes retain platform fallback.
+            animation: Platform.OS==='web'||(policy.needsLiveAdapter&&livePair)?'none':policy.animation,
             gestureEnabled: true,
             headerStyle: { backgroundColor: '#4A90D9' },
             headerTintColor: '#fff',

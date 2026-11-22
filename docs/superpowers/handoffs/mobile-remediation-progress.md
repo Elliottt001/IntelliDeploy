@@ -329,3 +329,24 @@ RED receipts preserved: `T1.3-red.log` five real snapshot/native-driver/per-fram
 Final receipts: `T1.3-acceptance-unit.log`48 PASS; `T1.3-acceptance-full.log`549 PASS/3 skipped; `T1.3-acceptance-typecheck.log`exit0. The prescribed single-file run is retained in `T1.3-prescribed-final.log`. No unresolved final unit/typecheck FAIL. Independent staged review/commit message `feat(mobile): animate live route elements`; task status IMPLEMENTED, not all-dimension PASS. Historical strict2 PASS/24 FAIL, previous NOT_RUN and release_ready=false remain unchanged.
 
 Next prerequisites: wait for user's next-task instruction; do not start T1.4 or stage exit. Before runtime acceptance supply controlled mobile serial/UDID, matching embedded package/source/loaded bundle, local/BOE accounts/data/Job and private approved run root, calibrated existing input/display tools, source/product visual and continuous/interrupted/repeated-motion review. Build/install/dependency work still needs separate explicit authorization. Unadapted pairs retain platform fallback and their source-motion acceptance remains NOT_RUN.
+
+## T1.2 Review Correction / T1.1-T1.3 Handoff - 2026-11-22
+
+Task commits: T1.1=`6926bae9276c3936b584b2a2c8339aa4f9d1cdbd`; T1.2 primary=`6428bfe41d9ca206ea2d1326d2d85e3358a35b8f`; T1.3=`c6ac553ac6315a9f47df95a59f60b85724435d7b`. This T1.2 corrective commit has parent T1.3 and consumes its scoped LiveRouteOwner callback; only root, nativeRootNavigation regression and this append are staged. Unadapted products/community returns and cold/direct routes keep platform animation unless the actual live owner owns that pair. Older owner cleanup cannot clear a replacement owner. Auth bootstrap, guards, next/deep-link and business route policy remain unchanged.
+
+TDD evidence remains in the private receipt root: T1.2-fallback-red.log (2 FAIL/11 PASS), T1.2-ownership-red.log (2 FAIL/13 PASS), then GREEN. Fresh close verification: T1.2-followup-close-targeted.log=48 PASS across4 navigation files (root15/live14); T1.2-followup-close-full-source.log=89 files/549 PASS/3 DTO SKIPPED; T1.2-followup-close-typecheck.log=exit0. The first close full run omitted INTELLIDEPLOY_FIGMA_SOURCE and failed18 source checks (514 PASS/20 skipped); that FAIL is preserved in T1.2-followup-close-full.log. Re-running with the existing local design package resolves those environment failures without code changes. No unresolved final local unit/typecheck FAIL; historical strict2 PASS/24 FAIL remains unchanged.
+
+Fresh T1.2-followup-close-source.json has857 inputs/sourceStatus PASS and the same sourceHash `c85d56ad76054a91c908628be0af0907414131aac32c7265beea13f8a256f15c`; all input bytes/modes match the reviewed T1.3 commit-ready receipt. Snapshot exits2 for missing package/artifact evidence, not source failure. Original WIP remains unstaged, including both HOME_CARD_INPUT trace hunks. Team TS coding spec query returned an empty index; security hooks were read and applied. Only local tests/typecheck/read-only source identity and metadata queries ran in this close; no device, API/database, build/install, dependency or production operation.
+
+| Dimension | Final local handoff status for T1.1-T1.3 |
+| --- | --- |
+| unit | PASS:48 navigation; full549 PASS/3 DTO SKIPPED |
+| function | Local controller/root/business-boundary PASS; actual native/controlled API NOT_RUN |
+| visual | NOT_RUN: native screenshots/source-product/local material human review absent |
+| motion | NOT_RUN: native playback/continuous reversal/intermediate-shape human review absent |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN: approved matching embedded package/device/three input-display rounds absent |
+| stability | NOT_RUN:20min continuous/five lifecycle cycles/independent restart evidence absent |
+| typecheck | PASS:exit0 |
+
+T1.1-T1.3 are IMPLEMENTED, not runtime-approved; release_ready=false. Read-only navigation reviewer reported no remaining concrete findings in reviewed scope. RN Animated native-driver source-curve continuation remains provisional pending native motion approval. Stop here: T1.4 and stage exit require the user's next instruction; source-only work does not unlock a failed visual/safety consumer. Runtime acceptance still requires controlled device serial/UDID, matching package/source/bundle, local/BOE accounts/data/Job, private approved run root and existing calibrated tools. Build/install/dependency authorization is separate.

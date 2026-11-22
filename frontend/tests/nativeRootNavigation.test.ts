@@ -4,13 +4,13 @@ import {act,createElement,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {afterEach,beforeEach} from 'vitest';
 const host = vi.hoisted(()=>({platform:'ios',path:'/store',url:null as string|null,token:null as string|null,
- listener:null as null|((token:string|null)=>void),options:null as any,replacements:[] as unknown[],mounts:0,unmounts:0,stack:['/store','/settings']}));
+ listener:null as null|((token:string|null)=>void),options:null as any,replacements:[] as unknown[],mounts:0,unmounts:0,stack:['/store','/settings'],ownershipChange:null as null|((owner:any,scope:object)=>void)}));
 vi.mock('react-native',async()=>({...await vi.importActual<any>('react-native-web'),Platform:{get OS(){return host.platform;},select:(values:any)=>values[host.platform]??values.default},LogBox:{ignoreLogs(){}}}));
 vi.mock('expo-font',()=>({useFonts:()=>[true]}));
 vi.mock('expo-linking',()=>({useLinkingURL:()=>host.url}));
 vi.mock('../theme/fonts',()=>({mobileFontAssets:{}}));
 vi.mock('../services/api',()=>({authAPI:{getToken:async()=>host.token,subscribe:(listener:any)=>{host.listener=listener;return()=>{host.listener=null;};}}}));
-vi.mock('../components/mobile/SourceRouteTransition',()=>({SourceRouteTransition:({children}:any)=>{useEffect(()=>{host.mounts++;return()=>{host.unmounts++;};},[]);return children;}}));
+vi.mock('../components/mobile/SourceRouteTransition',()=>({SourceRouteTransition:({children,onOwnershipChange}:any)=>{host.ownershipChange=onOwnershipChange;useEffect(()=>{host.mounts++;return()=>{host.unmounts++;};},[]);return children;}}));
 vi.mock('../components/mobile/glass/BackdropCaptureProvider',()=>({BackdropCaptureProvider:({children}:any)=>children,renderBackdropScreen:({children}:any)=>children}));
 vi.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 vi.mock('../components/mobile',()=>({AppBackground:({children}:any)=>children,GlassCard:({children}:any)=>children,CircleAction:({onPress,testID}:any)=>createElement('button',{'data-testid':testID,onClick:onPress},'back')}));
@@ -25,7 +25,7 @@ import AuthSupportPage from '../features/auth/AuthSupportPage';
 import {nativeTransitionPolicy} from '../features/navigation/nativeTransitionPolicy';
 import {navigateMobileRoute} from '../features/navigation/nativeRootNavigation';
 const roots=new Set<ReturnType<typeof createRoot>>();
-beforeEach(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;host.platform='ios';host.path='/store';host.url=null;host.token=null;host.options=null;host.listener=null;host.replacements=[];host.mounts=0;host.unmounts=0;});
+beforeEach(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;host.platform='ios';host.path='/store';host.url=null;host.token=null;host.options=null;host.listener=null;host.replacements=[];host.mounts=0;host.unmounts=0;host.ownershipChange=null;});
 afterEach(()=>{act(()=>roots.forEach(root=>root.unmount()));roots.clear();document.body.innerHTML='';});
 async function mount(){const element=document.createElement('div');document.body.append(element);const root=createRoot(element);roots.add(root);await act(async()=>root.render(createElement(RootLayout)));return{element,root};}
 function options(name:string){return typeof host.options==='function'?host.options({route:{name,params:{}}}):host.options;}
@@ -77,4 +77,19 @@ test('special policy identifies exact source recipes without claiming default SM
  expect(nativeTransitionPolicy('/chatbot','/')).toEqual({animation:'default',needsLiveAdapter:true,recipeKey:'source:["845:3503","392:4025","ON_CLICK","NAVIGATE","266:21147"]'});
  expect(nativeTransitionPolicy('/store','/settings')).toEqual({animation:'default',needsLiveAdapter:false,recipeKey:null});
  expect(nativeTransitionPolicy('/chatbot','/community/shared')).toEqual({animation:'default',needsLiveAdapter:false,recipeKey:null});
+});
+test.each(['/app-gallery','/community'])('unadapted %s return retains platform fallback rather than disabling all motion',async origin=>{
+ host.token='A';host.path=origin;await mount();
+ expect(options('index').animation).toBe('default');
+ expect(nativeTransitionPolicy(origin,'/').needsLiveAdapter).toBe(true);
+});
+test('cold or direct-router representative navigation keeps platform fallback without an installed live owner',async()=>{
+ host.token='A';host.path='/';await mount();expect(options('chatbot').animation).toBe('default');
+});
+test('only the actual live owner suppresses duplicate platform animation and old-scope cleanup cannot clear it',async()=>{
+ host.token='A';host.path='/';await mount();const owner={},older={};
+ act(()=>host.ownershipChange?.({owner,from:'/',to:'/chatbot'},owner));
+ expect(options('chatbot').animation).toBe('none');
+ act(()=>host.ownershipChange?.(null,older));expect(options('chatbot').animation).toBe('none');
+ act(()=>host.ownershipChange?.(null,owner));expect(options('chatbot').animation).toBe('default');
 });
