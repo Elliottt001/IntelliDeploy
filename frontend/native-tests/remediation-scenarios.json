@@ -347,6 +347,24 @@
     {
       "name": "navigation-integration",
       "task": "T1.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-navigation.yaml",
+      "evidenceMapping": {
+        "regressions": ["sourceRouteImmediateNavigation", "nativeRootNavigation", "liveRouteTransition", "presentationCache", "nativeAuxiliaryTouchBoundary"],
+        "routes": ["/", "/login", "/register", "/password-recovery", "/privacy", "/settings", "/store", "/store/ranking", "/community", "/community/:id", "/chatbot", "/app-detail/:id", "/app-gallery", "/library/favorites", "/library/recent", "/notifications", "/billing"],
+        "sourceNavigationSet": "ALL_NAVIGATE_TUPLES_FROM_T0.3_WITH_APPROVED_SEMANTICS",
+        "sourceBindingScope": "CANONICAL98_SUPERSET_INCLUDES_ALL65_NAVIGATE_TUPLES_NOT_RUNTIME_APPROVAL",
+        "collectionInterfaceStatus": "BLOCKED_T0.4_COMPLETE_INPUT_CONSUMER_NOT_IMPLEMENTED",
+        "unresolvedMappings": "REVIEW_REQUIRED_EXCEPT_APPROVED_164:6118_TO_CHATBOT",
+        "rounds": [1, 2, 3],
+        "inputs": ["cold-warm-ready-false", "capture-failure", "every-route-system-back", "deep-links-next-account-isolation", "25-50-percent-reverse-interrupt-double-tap", "input-scroll-parallel"],
+        "scopeKeys": ["sourceHash", "packageHash", "embeddedJsHash", "loadedBundleHash", "device", "platform", "round", "bootMode", "route", "sourceTuple", "inputFlowHash", "touchClock", "firstVisualFeedbackDefinition"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "inputCalibrationStatus": "NOT_RUN",
+        "requiredEvidence": ["per-route-and-per-approved-source-tuple-receipt", "three-clock-aligned-touch-display-rounds", "native-system-back-and-keyboard", "source-product-visual-and-continuous-motion-review", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"
@@ -370,7 +388,7 @@
       "coverageStatus": "NOT_RUN",
       "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
       "actionSet": "actions-4",
-      "sourceSet": "sourceKeys-3"
+      "sourceSet": "sourceKeys-1"
     },
     {
       "name": "auxiliary-accessibility",

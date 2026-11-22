@@ -1,0 +1,17 @@
+# Orchestrator only, not calibrated device input or runtime evidence.
+# Private child flows must cover the registry's17 routes and approved source
+# tuples, including system/edge back, auth-next isolation and parallel input.
+# No build/install/start/payment/reset is authorized by this file.
+appId: ${MAESTRO_APP_ID}
+name: T1.6 controlled navigation integration
+---
+- {"assertTrue":"${MOBILE_NAVIGATION_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_COLD_FLOW}","env":{"NAVIGATION_ROUND":"1","NAVIGATION_BOOT_MODE":"cold"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_WARM_FLOW}","env":{"NAVIGATION_ROUND":"1","NAVIGATION_BOOT_MODE":"warm"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_FAULT_BACK_INPUT_FLOW}","env":{"NAVIGATION_ROUND":"1"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_COLD_FLOW}","env":{"NAVIGATION_ROUND":"2","NAVIGATION_BOOT_MODE":"cold"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_WARM_FLOW}","env":{"NAVIGATION_ROUND":"2","NAVIGATION_BOOT_MODE":"warm"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_FAULT_BACK_INPUT_FLOW}","env":{"NAVIGATION_ROUND":"2"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_COLD_FLOW}","env":{"NAVIGATION_ROUND":"3","NAVIGATION_BOOT_MODE":"cold"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_WARM_FLOW}","env":{"NAVIGATION_ROUND":"3","NAVIGATION_BOOT_MODE":"warm"}}}
+- {"runFlow":{"file":"${MOBILE_NAVIGATION_FAULT_BACK_INPUT_FLOW}","env":{"NAVIGATION_ROUND":"3"}}}
