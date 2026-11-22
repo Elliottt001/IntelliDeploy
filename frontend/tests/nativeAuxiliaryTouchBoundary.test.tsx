@@ -10,7 +10,7 @@ vi.mock('../components/mobile/VisualPendingSection',()=>({VisualPendingSection:(
 vi.mock('../components/mobile/ErrorState',()=>({ErrorState:()=>null}));
 vi.mock('expo-router',()=>({Stack:{Screen:()=>null},useRouter:()=>({canGoBack:()=>auxiliary.canBack,back:auxiliary.back,replace:auxiliary.replace,push:vi.fn()}),useLocalSearchParams:()=>({}),useFocusEffect:(effect:any)=>useEffect(()=>auxiliary.focus?effect():undefined,[effect])}));
 vi.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:20,bottom:34,left:0,right:0})}));
-vi.mock('../components/mobile',async()=>({AppBackground:({children}:any)=>children,BrandHeader:()=>createElement('div',null,'brand'),GlassCard:({children}:any)=>children,CircleAction:({onPress,testID,accessibilityLabel,style}:any)=>createElement('button',{onClick:onPress,'data-testid':testID,'aria-label':accessibilityLabel,style},'back')}));
+vi.mock('../components/mobile',async()=>({AppBackground:({children,testID}:any)=>createElement('div',{'data-testid':testID},children),BrandHeader:()=>createElement('div',null,'brand'),GlassCard:({children}:any)=>children,CircleAction:({onPress,testID,accessibilityLabel,style}:any)=>createElement('button',{onClick:onPress,'data-testid':testID,'aria-label':accessibilityLabel,style},'back')}));
 vi.mock('../components/mobile/BrandHeader',()=>({BrandHeader:()=>createElement('div',null,'brand')}));
 vi.mock('../components/mobile/AppBackground',()=>({AppBackground:({children}:any)=>children}));
 vi.mock('react-native',async()=>{
@@ -60,7 +60,7 @@ test('privacy retains readable long text, headings and reading does not imply co
 });
 test.each([RegisterScreen,BillingScreen])('workspace auxiliary page consumes shared keyboard/back while preserving brand/navigation',async Page=>{
  const host=document.createElement('div'),root=createRoot(host);
- try{await act(async()=>root.render(createElement(Page)));expect(host.querySelector('[data-testid="support-back"]')).not.toBeNull();expect(host.querySelector('[data-testid="support-scroll"]')).not.toBeNull();expect(host.textContent).toContain('brand');expect(host.textContent).toContain('应用社区');}finally{act(()=>root.unmount());}
+ try{await act(async()=>root.render(createElement(Page)));expect(host.querySelector('[data-testid="workspace-background"]')).not.toBeNull();expect(host.querySelector('[data-testid="support-back"]')).not.toBeNull();expect(host.querySelector('[data-testid="support-scroll"]')).not.toBeNull();expect(host.textContent).toContain('brand');expect(host.textContent).toContain('应用社区');}finally{act(()=>root.unmount());}
 });
 test('atomic auxiliary taps cannot certify large-font keyboard or screen-reader ordering',()=>{
  const scenario=loadScenarioRegistry().scenarios.find((row:any)=>row.name==='auxiliary-accessibility');
