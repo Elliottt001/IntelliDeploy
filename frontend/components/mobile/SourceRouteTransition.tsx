@@ -7,6 +7,8 @@ import { captureRoutePresentation, RouteSnapshotView, measureRouteNode, type Rou
 import { sourceRouteOffsets } from './sourceRouteMotion';
 import { useSourceMotion } from './useSourceMotion';
 import {createPresentationCache,navigateFromPresentationCache,type CachedRouteTransition,type PresentationKey} from './presentationCache';
+import {LiveRouteTransition,type LiveRouteOwnershipChange} from './LiveRouteTransition.native';
+export type {LiveRouteOwner} from './LiveRouteTransition.native';
 type Navigate=(motion:SourceMotion|null,callback:()=>void,canonicalTarget?:string)=>void;
 const Context=createContext<Navigate>((_motion,callback)=>callback());
 const ReadinessContext=createContext(true);
@@ -14,7 +16,10 @@ export const useSourceRouteReady=()=>useContext(ReadinessContext);
 export const useSourceRouteTransition=()=>useContext(Context);
 type Transition={motion:SourceMotion;snapshot?:RouteSnapshot;shared?:SharedPresentation[];retained?:CachedRouteTransition;generation:number;canonicalTarget?:string};
 const routeFamily=(path?:string)=>path?.startsWith('/chatbot')?'845:3479':path==='/'?'270:26263':undefined;
-export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{currentPath?:string}>){
+export function SourceRouteTransition({children,currentPath,onOwnershipChange}:PropsWithChildren<{currentPath?:string;onOwnershipChange?:LiveRouteOwnershipChange}>){
+ return Platform.OS==='web'?<LegacySourceRouteTransition currentPath={currentPath}>{children}</LegacySourceRouteTransition>:<LiveRouteTransition currentPath={currentPath} navigationContext={Context} readinessContext={ReadinessContext} onOwnershipChange={onOwnershipChange}>{children}</LiveRouteTransition>;
+}
+function LegacySourceRouteTransition({children,currentPath}:PropsWithChildren<{currentPath?:string}>){
  const viewport=useWindowDimensions(),root=useRef<View>(null),generation=useRef(0),presentationGeneration=useRef(0),mounted=useRef(true),active=useRef<Transition|null>(null),retired=useRef<RouteSnapshot[]>([]),nodes=useRef(new Map<string,SharedNode>()),rootOrigin=useRef({x:0,y:0});
  const cache=useRef(createPresentationCache()).current,rootKey=useRef<PresentationKey|null>(null),sharedKeys=useRef(new Map<string,PresentationKey>()),layoutRevision=useRef(0),contentRevision=useRef(0),currentRoute=useRef(currentPath??'/');currentRoute.current=currentPath??'/';
  const [nodeRevision,refreshNodes]=useState(0),[presentationReady,setPresentationReady]=useState(Platform.OS==='web');

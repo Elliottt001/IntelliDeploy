@@ -274,6 +274,20 @@
     {
       "name": "navigation-live",
       "task": "T1.3",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/liveRouteTransition.test.tsx",
+        "representativePairs": ["/ -> /chatbot", "/chatbot -> /"],
+        "approvedCanonicalMapping": {"rawTarget": "164:6118", "canonicalTarget": "/chatbot", "approval": "USER_EXPLICIT_2026-11-22"},
+        "representativeSourceKeys": ["[\"188:16337\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]", "[\"266:21193\",\"180:14868\",\"ON_CLICK\",\"NAVIGATE\",\"164:6118\"]", "[\"845:3503\",\"392:4025\",\"ON_CLICK\",\"NAVIGATE\",\"266:21147\"]"],
+        "inputs": ["SMART-forward", "slide-right-forward", "slide-top-return", "25-50-percent-reverse", "stale-completion-detour", "missing-live-layout", "long-title", "background-owner-release"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "threadTraceStatus": "NOT_RUN",
+        "otherUnresolvedMappings": "REVIEW_REQUIRED",
+        "requiredEvidence": ["approved-native-input-overlay", "source-0-25-50-75-100-percent-and-continuous-reverse-review", "native-UI-thread-trace", "unscaled-native-title", "three-actual-presentation-rounds", "20min-lifecycle-stability"]
+      },
       "platforms": [
         "android",
         "ios"
