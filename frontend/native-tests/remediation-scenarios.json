@@ -375,6 +375,15 @@
     {
       "name": "auxiliary-accessibility",
       "task": "T1.5",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/nativeAuxiliaryTouchBoundary.test.tsx",
+        "inputs": ["320-large-font-keyboard", "privacy-long-text-headings", "settings-origin-back", "recovery-unavailable-service", "workspace-brand-navigation", "VoiceOver-TalkBack-order"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "screenReaderStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-large-font-keyboard-reader-overlay", "five-widths-and-Android-dp", "native-hitboxes-and-reading-order", "no-registration-reset-or-payment-without-separate-approval"]
+      },
       "platforms": [
         "android",
         "ios"

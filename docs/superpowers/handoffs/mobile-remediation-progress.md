@@ -370,3 +370,21 @@ T1.4-runnable-red.log:4 behavioral FAIL (late publication, installation leak, st
 | stability | NOT_RUN:20min/five cycles/independent restart absent |
 
 T1.4 IMPLEMENTED, release_ready=false; all raw failures/historical strict2 PASS/24 FAIL retained. T1.5 may consume local navigation safety only. Native acceptance requires approved device/package/bundle, local/BOE data/accounts/private run root and existing calibrated tools; build/install/dependency approval separate. Planned password recovery unavailable-state assumptions must be reconciled with the now-implemented current recovery flow, never revert its business implementation.
+
+## T1.5 - 2026-11-22
+
+BASE/T1.4=23baa23; same inline owner/dirty checkout/private receipts. Current AuthSupportPage/settings/privacy/recovery/register/billing sources read; no original WIP in task targets. Ruling: recovery has a real post-planning implementation; preserve it and prove service-unavailable remains an error, not revert to a fake/unimplemented page. Only support viewport/back/layout, register/billing wrapper props, specified test, auxiliary registry row and this append changed. Settings/privacy/recovery already consume support layout, so no redundant business edits. Workspace mode retains existing BrandHeader, four navigation actions, widths/styles, VisualPendingSection and all content; adds stack-origin back and bounded keyboard/scroll. Android uses height avoidance, iOS padding, automatic keyboard insets disabled to avoid a second adjustment. Existing44pt controls retained without scaling art/text.
+
+T1.5-behavior-red.log:5 real failures after repairing test Platform.select/Flow dependency mocks; fixture errors remain separately retained, not behavior RED. Added existing-service failure sentinel is baseline GREEN, not newly implemented behavior. T1.5-final.log:12 specified tests PASS; T1.5-fixed-green.log:26 support/root tests PASS before final sentinel; T1.5-final-full.log:89 files/564 PASS/3 DTO SKIPPED; T1.5-final-typecheck.log:exit0. Earlier root import regression in T1.5-green.log resolved by avoiding new default-layout WorkspacePage dependency, with no out-of-scope root-test edit. Fresh sourceHash=1d5c2680ded74255c74798793c90b625a9c9174169cd0b061deb3f75d1eff861/857;852 non-task source inputs unchanged. No remote/API/payment/reset/register/device/build/install/dependency operation; service test uses a local reject mock only.
+
+| Dimension | T1.5 status |
+| --- | --- |
+| unit | PASS:12 specified/564 full;3 DTO SKIPPED |
+| function | Local viewport configuration/back/content/unavailable-service PASS; actual native/API NOT_RUN |
+| visual | NOT_RUN:320/360/375/390/430, Android dp/large-font/keyboard native review absent |
+| motion | NOT_RUN: native keyboard/back trajectory absent |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN: approved package/device/three rounds absent |
+| stability | NOT_RUN:20min/five cycles/independent restart absent |
+
+T1.5 IMPLEMENTED, release_ready=false. Configuration tests do not certify focused-field visibility or VoiceOver/TalkBack ordering. Historical failures/thresholds retained. T1.6 may inventory local integration, not promote native acceptance or automatically repair new out-of-scope defects. Controlled runtime requirements unchanged; next stage/exit requires user's instruction.

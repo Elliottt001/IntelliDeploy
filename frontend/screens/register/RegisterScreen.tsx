@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import WorkspacePage, { Action, workspaceStyles as styles } from '../../components/WorkspacePage';
+import { Action, workspaceStyles as styles } from '../../components/WorkspacePage';
+import AuthSupportPage from '../../features/auth/AuthSupportPage';
 import { GlassCard } from '../../components/mobile/GlassCard';
 import { ErrorState } from '../../components/mobile/ErrorState';
 import { VisualPendingSection } from '../../components/mobile/VisualPendingSection';
@@ -65,7 +66,7 @@ export default function RegisterScreen() {
     }
   };
 
-  return <WorkspacePage title="创建账号，开启之旅！"><VisualPendingSection label="注册" route="/register">
+  return <AuthSupportPage layout="workspace" workspaceStyles={styles} title="创建账号，开启之旅！"><VisualPendingSection label="注册" route="/register">
     <Stack.Screen options={{ headerShown: false }} />
     <GlassCard style={{ gap: 12 }}>
       <Text style={styles.text}>在这里，实现你的奇思妙想</Text>
@@ -80,5 +81,5 @@ export default function RegisterScreen() {
       <View style={styles.actions}>{['Google', 'GitHub', 'Apple'].map(provider => <Action key={provider} label={`${provider} 注册（暂未开放）`} onPress={() => {}} disabled />)}</View>
       <Text style={styles.muted}>已有账号？</Text><Action label="立即登录" onPress={() => router.push({ pathname: '/login', params: { next: safeNextPath } })} />
     </GlassCard>
-  </VisualPendingSection></WorkspacePage>;
+  </VisualPendingSection></AuthSupportPage>;
 }

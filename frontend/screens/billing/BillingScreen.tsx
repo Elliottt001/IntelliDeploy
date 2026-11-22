@@ -8,7 +8,8 @@ import { randomUUID } from 'expo-crypto';
 import type { components } from '@intellideploy/api-client';
 import { authAPI, phase1Api } from '../../services/api';
 import { readDraft, saveDraft, clearDraft } from '../../services/workspaceStorage';
-import WorkspacePage, { Action, workspaceStyles as styles } from '../../components/WorkspacePage';
+import { Action, workspaceStyles as styles } from '../../components/WorkspacePage';
+import AuthSupportPage from '../../features/auth/AuthSupportPage';
 
 type Order = components['schemas']['PaymentOrderInfo'];
 const names = { alipay: '支付宝', wechat: '微信支付', stripe: 'Stripe' };
@@ -65,7 +66,7 @@ export default function BillingScreen() {
     catch (exc) { setError(exc instanceof Error ? exc.message : '取消失败'); }
     finally { setBusy(false); }
   }
-  return <WorkspacePage title="额度与用量">
+  return <AuthSupportPage layout="workspace" workspaceStyles={styles} title="额度与用量">
     <VisualPendingSection label="额度与用量" route="/billing">
     {Boolean(error) && <ErrorState message={error} title="无法读取额度" />}
     {!data && !error && <Text style={styles.text}>正在读取额度…</Text>}
@@ -85,7 +86,7 @@ export default function BillingScreen() {
     <Action label="刷新额度" disabled={busy} onPress={() => setRevision(value => value + 1)} />
     {appId && /^[A-Za-z0-9_-]+$/.test(appId) && <Action label="返回应用并选择恢复" onPress={() => router.push({ pathname: '/app-detail/[id]', params: { id: appId } })} />}
     </VisualPendingSection>
-  </WorkspacePage>;
+  </AuthSupportPage>;
 }
 
 async function loadAccount() {
