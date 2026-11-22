@@ -350,3 +350,23 @@ Fresh T1.2-followup-close-source.json has857 inputs/sourceStatus PASS and the sa
 | typecheck | PASS:exit0 |
 
 T1.1-T1.3 are IMPLEMENTED, not runtime-approved; release_ready=false. Read-only navigation reviewer reported no remaining concrete findings in reviewed scope. RN Animated native-driver source-curve continuation remains provisional pending native motion approval. Stop here: T1.4 and stage exit require the user's next instruction; source-only work does not unlock a failed visual/safety consumer. Runtime acceptance still requires controlled device serial/UDID, matching package/source/bundle, local/BOE accounts/data/Job, private approved run root and existing calibrated tools. Build/install/dependency authorization is separate.
+
+## T1.4 - 2026-11-22
+
+User authorizes T1.4-T1.6 serially, then stop before next stage/exit approval. BASE=d96f5241a46ab04f488bb6b8f7a06ea6ccabd360; branch main/index empty; current rules, git-show design/entry/stage1 plan and current source read. No applicable AGENTS.md. Same inline owner and private receipt root; original WIP untouched. Entry sourceHash=c85d56ad76054a91c908628be0af0907414131aac32c7265beea13f8a256f15c/857 inputs, not a package hash. T1.3 runtime remains NOT_RUN; user authorizes local continuation only.
+
+Current native adapter already performs zero route snapshots, so no duplicate migration or deletion of Web/oracle capture is needed. Existing legacy native-only eager effect is unreachable from the product adapter, not a new capture consumer. Added explicit local-effect/audit scoped capture with captured/failed/stale status and idempotent release; unchanged raw snapshot entry still supports existing material/fixture callers. Cache invalidation remembers route generations, rejects older publications/revisions and releases installation-failure loans. Borrowed snapshots remain alive across cache exit. No native patch/home capture graph/oracle threshold change.
+
+T1.4-runnable-red.log:4 behavioral FAIL (late publication, installation leak, stale scope, incomplete atomic input); initial missing scoped export was only test setup, not behavior RED. T1.4-green.log:14 PASS; T1.4-full.log:89 files/556 PASS/3 DTO SKIPPED; T1.4-typecheck.log:exit0; diff check PASS. Fresh sourceHash=183a3a82fd9d6f96c92b990eeac4747c16b18f8f08b85ffe9c519be4e230c669,857 inputs;853 non-task inputs unchanged. Only cache/native snapshot/test/navigation-capture row/this append staged. No device/API/database/build/install/dependency/production operation.
+
+| Dimension | T1.4 status |
+| --- | --- |
+| unit | PASS:14 targeted/556 full;3 DTO SKIPPED |
+| function | Local capture/cache/navigation boundary PASS; actual native/controlled API NOT_RUN |
+| visual | NOT_RUN: native source/product and dynamic material review absent |
+| motion | NOT_RUN: native trajectory/input review absent |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN: matching approved package/device/three rounds absent |
+| stability | NOT_RUN:20min/five cycles/independent restart absent |
+
+T1.4 IMPLEMENTED, release_ready=false; all raw failures/historical strict2 PASS/24 FAIL retained. T1.5 may consume local navigation safety only. Native acceptance requires approved device/package/bundle, local/BOE data/accounts/private run root and existing calibrated tools; build/install/dependency approval separate. Planned password recovery unavailable-state assumptions must be reconciled with the now-implemented current recovery flow, never revert its business implementation.

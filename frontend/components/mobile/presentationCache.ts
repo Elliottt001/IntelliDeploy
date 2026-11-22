@@ -50,6 +50,7 @@ export class StalePresentationError extends Error {
 
 export function createPresentationCache(): PresentationCache {
   const entries = new Map<string, Entry>();
+  const invalidated = new Map<string, number>();
   let disposed = false;
   const releaseEntry = (entry: Entry) => {
     if (entry.disposed || entry.cacheOwned || entry.retainCount > 0) return;
@@ -68,6 +69,8 @@ export function createPresentationCache(): PresentationCache {
       }
       const id = identity(key);
       const previous = entries.get(id);
+      const older=previous&&(key.generation<previous.key.generation||(key.generation===previous.key.generation&&(key.layoutRevision<previous.key.layoutRevision||key.contentRevision<previous.key.contentRevision)));
+      if(key.generation<=(invalidated.get(key.route)??-1)||older){snapshot.dispose();return;}
       const entry: Entry = { key: { ...key }, snapshot, bounds: { ...bounds }, cacheOwned: true, retainCount: 0, disposed: false };
       entries.set(id, entry);
       if (previous) evict(previous);
@@ -89,6 +92,7 @@ export function createPresentationCache(): PresentationCache {
       };
     },
     invalidateRoute(route, generation) {
+      invalidated.set(route,Math.max(generation,invalidated.get(route)??-1));
       for (const [id, entry] of entries) {
         if (entry.key.route !== route || entry.key.generation > generation) continue;
         entries.delete(id);
@@ -145,7 +149,7 @@ export function navigateFromPresentationCache({
       shared.forEach(item => item.release());
     },
   };
-  install(transition, motion);
+  try{install(transition, motion);}catch(error){transition.release();throw error;}
   callback();
   return transition;
 }

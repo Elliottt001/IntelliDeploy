@@ -313,6 +313,15 @@
     {
       "name": "navigation-capture",
       "task": "T1.4",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/presentationCache.test.ts",
+        "inputs": ["ordinary-push-zero-root-capture", "capture-failure-release-once", "old-session-late-publication", "borrow-survives-cache-exit", "explicit-audit-capture"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-capture-fault-and-audit-overlay", "native-capture-counts-and-resource-release", "source-product-visual-review", "three-display-input-rounds", "20min-lifecycle-stability"]
+      },
       "platforms": [
         "android",
         "ios"

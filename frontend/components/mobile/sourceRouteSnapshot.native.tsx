@@ -22,6 +22,14 @@ export async function captureRoutePresentation(root:RefObject<View|null>):Promis
  let disposed=false;
  return image?{image,dispose:()=>{if(!disposed){disposed=true;image.dispose();}}}:null;
 }
+export async function captureScopedRoutePresentation(root:RefObject<View|null>,owner:{kind:'local-effect'|'audit';isCurrent():boolean}):Promise<{status:'captured'|'failed'|'stale';snapshot?:RouteSnapshot;release():void}>{
+ if(!owner.isCurrent())return {status:'stale',release(){}};
+ try{
+  const snapshot=await captureRoutePresentation(root);
+  if(!owner.isCurrent()){snapshot?.dispose();return {status:'stale',release(){}};}
+  return {status:snapshot?'captured':'failed',snapshot:snapshot??undefined,release:()=>snapshot?.dispose()};
+ }catch{return {status:owner.isCurrent()?'failed':'stale',release(){}};}
+}
 export function RouteSnapshotView({snapshot,x,y,width,height}:{snapshot:RouteSnapshot;x:number;y:number;width:number;height:number}){
  return <Canvas pointerEvents="none" accessibilityElementsHidden style={{position:'absolute',left:x,top:y,width,height}}><Image image={snapshot.image} x={0} y={0} width={width} height={height} fit="fill"/></Canvas>;
 }
