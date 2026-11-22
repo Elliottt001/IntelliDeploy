@@ -254,3 +254,28 @@ Current `/Users/bytedance/Library/Android/sdk/platform-tools/adb devices -l` exi
 | stability | NOT_RUN; no physical continuous/lifecycle/restart capture |
 
 Required next input: connect and authorize the first controlled physical Android or iOS phone; supply its serial/UDID, existing matching preinstalled embedded package evidence and a private MOBILE_RUN_ROOT with confirmed local/BOE target/account/Job/data and approvals. Identify existing input/profiler tools by path. Final all-device coverage still requires all specified device classes. Build/install/tool installation and sandbox merchant/payment/real delivery remain separately authorized operations. T0.4 remains unfinished; T0.5/T0.6 runtime consumers remain unstarted in this follow-up. No completion or runtime PASS signed; release_ready=false. This record is blocker evidence, not a substitute deliverable.
+
+## T1.1 - 2026-11-22
+
+User authorizes T1.1-T1.3 serially with separate commits, then stop; explicitly expands T1.1 to the two MobileHome readiness click gates and their regression. BASE=`8bd498013bdf5f1eeb9f710af8d8131dfa9ec4fa`, current branch `main`, empty entry index. Rules/design/entry/stage-1 plan read; no applicable AGENTS.md. Existing product WIP preserved, including the two prior HOME_CARD_INPUT trace additions in MobileHome, which are excluded from this task's staged patch. Read-only planning ref remains `docs/mobile-performance-remediation-2026-11-20@9784408`. No task-file committed changes since planning; current source separately enumerated, not inferred from HEAD.
+
+Ruling: current-checkout preservation and explicit authorization supersede skill new-worktree default; exact git-show brief and plan-scoped ledger replace absent local plan extraction. Stage-0 exit is reviewed per user; runtime NOT_RUN evidence in the prior entries is not promoted to PASS. User separately approved `164:6118 -> /chatbot` for T1.3, not other unresolved targets/hover/Job mappings.
+
+Implemented native business/decoration separation: SourceRouteAction always dispatches; CircleAction keeps only business disabled; avatar/Home remove decoration-only disabled; missing root/shared cache uses immediate callback without click capture, while valid cached decoration remains unchanged. Business callback is outside decoration catch, so business exceptions are not retried. SourceRouteAction signature and decoration readiness value stay unchanged; auth, routing targets, busy guards, capture/cache lifetime and Web source presentation are unchanged. The scenario's complete-input flag now rejects incomplete atomic navigation flows; fault/input/native review remains pending.
+
+Private local root: `/private/tmp/intellideploy-remediation-T1.1-3-CSNyhY`. Entry snapshot: 854 inputs, sourceHash `2938e5847cda69a72f9f64064bad05f204db11e97f168c49be0b1a766c51c386`. Final T1.1 snapshot: sourceStatus PASS, 854 inputs, sourceHash `2fe1d4d03b4ba2109a233aff57bc5d71f19e0f09adb669e52c878a135bf436c4`; artifact/build/embedded/loaded-bundle hashes null, NOT_RUN. This is source identity, not an installed package. Only local in-memory DOM/native-boundary regressions and source reads ran; no device/API/database/build/install/network/production operation, dependency change or screenshot baseline update.
+
+| Dimension | Status / scope |
+| --- | --- |
+| unit | PASS: targeted 14; full frontend 88 files / 520 PASS / 3 DTO cases SKIPPED |
+| function | Local native-boundary/controller regression PASS; actual native/real API function NOT_RUN |
+| visual | NOT_RUN: no native source/product screenshot or local-difference human review |
+| motion | NOT_RUN: no native trajectory/timing/interruption evidence; fallback differences await T1.3 |
+| simulation performance | NOT_RUN: no simulator performance operation |
+| real-device performance | NOT_RUN: no confirmed device/matching controlled embedded package/three display rounds |
+| stability | NOT_RUN: no 20min continuous/five lifecycle cycles/independent restart |
+| typecheck | PASS: exit 0 |
+
+Receipts: `T1.1-red.log` records a fixture Platform.select error, not behavior RED. `T1.1-assertion-red.log` contains six genuine readiness failures and two incomplete Home fixture failures; Home mock corrected without weakening assertions. `T1.1-home-red.log` restores only the two original task gates and proves both real Home clicks fail with [] vs ['/chatbot']; removing those gates yields GREEN. `T1.1-mapping-red.log` proves atomic registry input wrongly supplies a partial flow; complete-input requirement yields NOT_RUN. Final `T1.1-reviewed-final.log`:14 PASS, `T1.1-full-final.log`:520 PASS/3 SKIPPED, `T1.1-typecheck-final.log`:exit0, `git diff --check`:exit0. No unresolved final unit/typecheck FAIL. DTO skips require INTELLIDEPLOY_DTO_PYTHON; historical strict2 PASS/24 FAIL and all previous receipts remain unchanged. release_ready=false.
+
+Staged self-review and independent commit: `fix(mobile): decouple route clicks from capture`, only allowed task files/own hunk and this append; exact commit recorded in the plan ledger/handoff. T1.1 is IMPLEMENTED with runtime NOT_RUN, not seven-dimensional PASS. T1.2 may consume the proven local immediate callback boundary under the user's serial authorization; native stack/gesture/visual/performance claims still require an approved matching package, controlled accounts/data/device, calibrated tools and independent reviews. No automatic T1.4 or stage exit.

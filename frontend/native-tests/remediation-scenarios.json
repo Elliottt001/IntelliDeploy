@@ -201,6 +201,17 @@
     {
       "name": "navigation-click",
       "task": "T1.1",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/sourceRouteImmediateNavigation.test.tsx",
+        "inputs": ["cold-layout-ready-false", "capture-reject", "missing-shared-layout", "business-disabled", "double-click-busy", "home-mibo-avatar", "home-mibo-open"],
+        "assertions": ["same-JS-turn-once", "no-click-capture-retry", "business-disabled-preserved", "busy-no-duplicate-request"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "inputFlowStatus": "REVIEW_REQUIRED",
+        "requiredEvidence": ["approved-cold-and-capture-fault-input-overlay", "native-touch-feedback", "source-and-product-visual-review", "continuous-motion-trajectory", "three-actual-presentation-rounds", "20min-lifecycle-stability"]
+      },
       "platforms": [
         "android",
         "ios"

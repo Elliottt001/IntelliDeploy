@@ -41,13 +41,18 @@ export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{
    if(!motion || (!motion.transition?.startsWith('SLIDE_')&&motion.transition!=='SMART_ANIMATE')){release();callback();return;}
    api.cancel();
    if(Platform.OS!=='web'){
-     if(!rootKey.current)throw new Error('Route presentation is not ready');
-     const selected=motion.transition==='SMART_ANIMATE'?[...nodes.current.values()].map(node=>{const key=sharedKeys.current.get(node.key);if(!key)throw new Error(`Missing shared route presentation: ${node.key}`);return key;}):[];
-     const old=active.current;
-     navigateFromPresentationCache({cache,rootKey:rootKey.current,sharedKeys:selected,motion,install:retained=>{
-       const shared=motion.transition==='SMART_ANIMATE'?retained.shared.map((item,index)=>{const key=selected[index];const node=nodes.current.get(key.nodeKey)!;return {...node,snapshot:item.snapshot,bounds:item.bounds};}):undefined;
-       const next:Transition={motion:{...motion},snapshot:motion.transition==='SMART_ANIMATE'?undefined:retained.root.snapshot,shared,retained,generation:expected,canonicalTarget};active.current=next;setProgress(0);setTransition(next);retire(old);
-     },callback});
+     // Readiness belongs to the optional decoration, never the business action.
+     try{
+       if(!rootKey.current)throw new Error('Missing optional presentation');
+       const selected=motion.transition==='SMART_ANIMATE'?[...nodes.current.values()].map(node=>{const key=sharedKeys.current.get(node.key);if(!key)throw new Error('Missing optional shared presentation');return key;}):[];
+       const old=active.current;
+       navigateFromPresentationCache({cache,rootKey:rootKey.current,sharedKeys:selected,motion,install:retained=>{
+         const shared=motion.transition==='SMART_ANIMATE'?retained.shared.map((item,index)=>{const key=selected[index];const node=nodes.current.get(key.nodeKey)!;return {...node,snapshot:item.snapshot,bounds:item.bounds};}):undefined;
+         const next:Transition={motion:{...motion},snapshot:motion.transition==='SMART_ANIMATE'?undefined:retained.root.snapshot,shared,retained,generation:expected,canonicalTarget};active.current=next;setProgress(0);setTransition(next);retire(old);
+       },callback:()=>{}});
+     }catch{release();}
+     // Outside the decoration catch: a business exception must not be retried.
+     callback();
      return;
    }
    const capture=async()=>{
@@ -82,4 +87,4 @@ export function SourceRouteTransition({children,currentPath}:PropsWithChildren<{
  </View></SharedRouteContext.Provider></ReadinessContext.Provider></Context.Provider>;
 }
 
-export function SourceRouteAction({motion,onPress,canonicalTarget,children}:{motion:SourceMotion;onPress:()=>void;canonicalTarget?:string;children:(onPress:()=>void,ready:boolean)=>ReactNode}){const navigate=useSourceRouteTransition();const ready=useSourceRouteReady();return children(()=>{if(ready)navigate(motion,onPress,canonicalTarget);},ready);}
+export function SourceRouteAction({motion,onPress,canonicalTarget,children}:{motion:SourceMotion;onPress:()=>void;canonicalTarget?:string;children:(onPress:()=>void,ready:boolean)=>ReactNode}){const navigate=useSourceRouteTransition();const ready=useSourceRouteReady();return children(()=>navigate(motion,onPress,canonicalTarget),ready);}
