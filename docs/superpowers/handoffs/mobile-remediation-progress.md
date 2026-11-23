@@ -1062,3 +1062,22 @@ Revalidated source-enabled unit (109 files / 690 passing / 3 existing skips), ty
 ### T5.4 UI pose completion on main
 
 Supersedes the partial status above. Native ProductFolderScene uses the existing authored spring through usePlatformMotion (including interruption/reversal) and builds the ordered Skia draw tree on content/layout revision, not on presented frames. The UI worklets update numeric matrices, transformed clip, shader uniforms/blur, opacity and viewport sizes from the same shared progress. Preview initial paths are still produced only when visible content/font changes; Web keeps its SVG animation. CPU tests verify bound endpoint and midpoint matrices, overshoot and world-uniform shape, static ordered raster parity and mocked image loan lifecycle. Source motion recipe verification preserves the known authored tuple; unresolved scroll targets are not guessed. Source-enabled full suite 109 files, 691 passing / 3 existing skips; typecheck PASS. No native shader/pixel parity or runtime performance inferred: native function, visual, motion, simulated and real-device performance and stability NOT_RUN. No stage exit, no T6, release_ready=false.
+
+## 2026-11-23 T6.1 Font loading by usage (offline delivery)
+
+Base `7dde7009`; planning `9784408`; clean at entry, task-owned paths only. Local source baseline `aa63ccff250cf520f7e5c399b9f45de37c9a65ace36deff9c06ec6a985838321`; final `52369cf88f6a93cccdf01aff9e21ce44c67d96d5f6bad9d8f34136caa69cfa6f`. Snapshot source PASS; package/build/embedded/loaded JS identity NOT_RUN (null).
+
+The boot gate loads the six existing login/shared faces, no longer loads unused Thin, and defers the Mibo-only 2.0 Medium to chatbot and app-detail screen layout. Both gates allow text through on load error; workspace content is not mounted with provisional metrics while the face is pending. Auth/session and native screen focus inputs remain intact. Moving 7.96 MiB of source Medium and omitting 8.15 MiB of source Thin from startup registration is not a memory or package-size result. No font binary/subset change. Apple TTC is system-only; exact W3/2.0 Medium redistribution evidence was not present and remains a **release blocker**; local use of unchanged existing assets is not distribution approval.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 4 expected assertions; GREEN 5 font tests and 29 navigation/auth/capture tests; source-enabled full run 109 files, 695 PASS / 3 existing skips (before the final focus-prop forwarding correction; 34 targeted assertions and typecheck rerun after it) |
+| function | PASS offline only: startup load groups, before-paint workspace gate, failure escape, text preservation including 𠮷🙂, tracked filenames and auth guards. Native glyph/keyboard/fallback function and license sign-off NOT_RUN |
+| visual | NOT_RUN: native baselines/weights/wordmark/fallback and large-font/five-width human review not available |
+| motion | NOT_RUN: no native cold-entry/workspace transition recording |
+| simulation performance | NOT_RUN: no controlled simulator + matching bundle |
+| real-device performance | NOT_RUN: no identified devices, cold/warm package or calibrated three rounds |
+| stability | NOT_RUN: no continuous 20-min/five cycles/separate restart evidence |
+| typecheck | PASS |
+
+Private RED/GREEN, full and source receipts: `/private/tmp/intellideploy-stage6-nMNz4l`. A runner mock lacking Platform.select initially failed on a newly reached import; equivalent explicit OS selection preserves the typography families and the existing auth assertions pass. Historical source/visual failures unchanged; `release_ready=false`. T6.2 may proceed with independent offline image/lifecycle work; it does not consume unreleased font assets or claim their native acceptance.

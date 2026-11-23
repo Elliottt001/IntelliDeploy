@@ -6,15 +6,8 @@ export const mobileFontFamilies = {
   bodyL3: 'AlibabaPuHuiTiRegularL3',
   medium: 'AlibabaPuHuiTiMedium',
   emphasis: 'AlibabaPuHuiTiSemiBold',
-  pingFang: Platform.select({
-    ios: 'PingFang SC',
-    web: 'PingFang SC',
-    default: 'AlibabaPuHuiTiRegular',
-  }),
-  inter: Platform.select({
-    web: 'Inter, sans-serif',
-    default: 'AlibabaPuHuiTiRegular',
-  }),
+  pingFang: Platform.OS === 'ios' || Platform.OS === 'web' ? 'PingFang SC' : 'AlibabaPuHuiTiRegular',
+  inter: Platform.OS === 'web' ? 'Inter, sans-serif' : 'AlibabaPuHuiTiRegular',
 } as const;
 
 export const mobileTypography = {
@@ -39,3 +32,8 @@ export const mobileTypography = {
     lineHeight: 19,
   },
 } as const;
+
+// Medium is used by the authored Mibo thinking state in both workspace routes.
+export function fontUseForScreen(screen: string): 'workspace' | undefined {
+  return screen === 'chatbot' || screen === 'app-detail/[id]' ? 'workspace' : undefined;
+}

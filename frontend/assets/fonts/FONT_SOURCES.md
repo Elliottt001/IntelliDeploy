@@ -42,3 +42,21 @@ font software and is governed by the applicable Apple software license.
 Do not redistribute it separately unless the project has the necessary
 rights. On Apple platforms, prefer the system `PingFang SC` family instead
 of bundling this file.
+
+## Mobile runtime and release gate
+
+The login/shared startup set keeps W3 plus Alibaba PuHuiTi 3.0 Light,
+Regular, Regular L3, SemiBold and Bold. The two workspace routes load their
+Mibo-specific 2.0 Medium face on demand. Thin has no runtime family consumer;
+its existing source file remains tracked. These are load groups, not evidence
+that unchecked font assets are absent from a produced package.
+
+The existing 2.0 Medium font identifies Alibaba (China) and Alibaba Design /
+Hanyi Fonts. W3 identifies Zojitype and Cai Weijun. The repository has no
+separate embedding/redistribution grant for these exact files. Retain the
+existing unmodified faces for local parity work; block distribution pending
+review of the original applicable rights. Do not bundle the local Apple TTC,
+or assume commercial use automatically authorizes modification or sublicensing.
+No subsets or font binaries were generated, added, or edited. The unchanged
+faces and platform fallback retain access to the original character coverage;
+rare ideographs, emoji and fallback baselines still need native review.

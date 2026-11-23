@@ -3,13 +3,35 @@ import { BackdropCaptureProvider, renderBackdropScreen } from '../components/mob
 import '../global.css';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type PropsWithChildren } from 'react';
 import {useLinkingURL} from 'expo-linking';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { isPublicPath,nativeProtectedLinkPath } from '../features/navigation/routePolicy';
 import {nativeTransitionPolicy} from '../features/navigation/nativeTransitionPolicy';
 import { authAPI } from '../services/api';
-import { mobileFontAssets } from '../theme/fonts';
+import { mobileFontAssets as criticalFontAssets, pageFontAssets } from '../theme/fonts';
+import { fontUseForScreen } from '../theme/typography';
+
+function FontLoading() {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFF3FF' }}>
+      <ActivityIndicator color="#7C62FF" size="large" />
+    </View>
+  );
+}
+
+function PageFonts({ use, children }: PropsWithChildren<{ use: keyof typeof pageFontAssets }>) {
+  const [loaded, error] = useFonts(pageFontAssets[use]);
+  // Don't lay out text with provisional metrics. If the face fails, the native
+  // text system / CSS font stack can lay out the same text with fallback faces.
+  return loaded || error ? children : <FontLoading />;
+}
+
+const renderScreen: NonNullable<ComponentProps<typeof Stack>['screenLayout']> = (props) => {
+  const { route, children } = props;
+  const use = fontUseForScreen(route.name);
+  return renderBackdropScreen({ ...props, children: use ? <PageFonts use={use}>{children}</PageFonts> : children });
+};
 
 export default function RootLayout() {
   const router = useRouter();
@@ -22,7 +44,8 @@ export default function RootLayout() {
   const [sessionGeneration,setSessionGeneration] = useState(0);
   const previousToken = useRef<string|null>(null);
   const nativeURL=useLinkingURL();
-  const [fontsLoaded] = useFonts(mobileFontAssets);
+  const [fontsLoaded, fontError] = useFonts(criticalFontAssets);
+  const fontsReady = fontsLoaded || Boolean(fontError);
   const pendingNativeLink=useRef(Platform.OS==='web'?null:nativeProtectedLinkPath(nativeURL));
   const lastAuthRedirect=useRef<string|null>(null);
   useEffect(()=>{
@@ -70,7 +93,7 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (isCheckingAuth || !fontsLoaded) {
+    if (isCheckingAuth || !fontsReady) {
       return;
     }
     if(isAuthenticated){
@@ -95,31 +118,20 @@ export default function RootLayout() {
     if (!isAuthenticated) {
       router.replace({ pathname: '/login', params: { next: pathname } });
     }
-  }, [isAuthenticated, isCheckingAuth, pathname, router,nativeURL,fontsLoaded]);
+  }, [isAuthenticated, isCheckingAuth, pathname, router,nativeURL,fontsReady]);
 
   const isPublicRoute = isPublicPath(pathname);
   const shouldShowAuthOverlay = isCheckingAuth && !isPublicRoute;
 
 
-  if (!fontsLoaded || isCheckingAuth) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#EFF3FF',
-        }}
-      >
-        <ActivityIndicator color="#7C62FF" size="large" />
-      </View>
-    );
+  if (!fontsReady || isCheckingAuth) {
+    return <FontLoading />;
   }
 
   return (
     <BackdropCaptureProvider><View style={{ flex: 1 }}>
       <SourceRouteTransition key={sessionGeneration} currentPath={pathname} onOwnershipChange={(owner,scope)=>{if(owner||liveRouteOwner.current?.owner===scope)liveRouteOwner.current=owner;}}><Stack
-        screenLayout={renderBackdropScreen}
+        screenLayout={renderScreen}
         screenOptions={({route})=>{
           const target=route.name==='index'?'/':route.name==='community/index'?'/community':'/'+route.name;
           const policy=nativeTransitionPolicy(transitionOrigin.current,target);

@@ -1367,8 +1367,9 @@
       "repeat": 3,
       "requiredConditions": [
         "Explicit local/BOE environment/device/input approval",
-        "Approved auxiliary/account/system setup; no registration/reset/payment execution",
-        "All widths/large-font/a11y/Reduce Motion/Transparency;100-character input needs approved private input overlay"
+        "Cold/warm login and authenticated home, then first workspace entry and return; log font groups, failure and first interaction against the same loaded package",
+        "Approved private overlay for CJK/rare ideographs/emoji, five widths and large font; compare native baseline/weight/wordmark and fallback on both platforms",
+        "Review exact bundled-face redistribution rights and verify Apple PingFang is system-only before package distribution"
       ],
       "windows": {
         "minimumActiveMs": 10000,
