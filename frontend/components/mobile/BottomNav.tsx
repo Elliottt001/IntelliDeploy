@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   type FigmaEffectEvidence,
-  type FigmaPaintEvidence,
   figmaComponentEvidence,
 } from '../../design/figmaComponentEvidence';
 import {
@@ -18,6 +17,7 @@ import { mobileFontFamilies } from '../../theme/typography';
 import { MobileIcon } from './CircleAction';
 import {FigmaText} from './FigmaText';
 import {bottomNavRenderEvidence as source} from '../../design/bottomNavRenderEvidence';
+import {ordinaryShellMaterialRecipes} from '../../design/runtime/materialRecipes';
 
 type BottomNavProps = {
   active: MobileNavKey;
@@ -41,22 +41,13 @@ function toRgba(color?: string, opacity = 1) {
 
 export function BottomNav({ active, onNavigate, testID }: BottomNavProps) {
   const shell = figmaComponentEvidence.bottomNav;
-  const surfaceFills = shell.surfaceFills as readonly FigmaPaintEvidence[] | undefined;
-  const surfaceStrokes =
-    shell.surfaceStrokes as readonly FigmaPaintEvidence[] | undefined;
+  const materialRecipe=ordinaryShellMaterialRecipes.bottomNav;
   const surfaceEffects =
     shell.surfaceEffects as readonly FigmaEffectEvidence[] | undefined;
   const shadow = (surfaceEffects ?? []).find(
     (effect) => effect.type === 'DROP_SHADOW',
   );
-  const shellFill = (surfaceFills ?? []).find(
-    (paint) => 'color' in paint && paint.color,
-  );
-  const shellStroke = (surfaceStrokes ?? []).find(
-    (paint) => 'color' in paint && paint.color,
-  );
   const activeSize = figmaComponentEvidence.home.size.width;
-  const shellBorderWidth=shell.borderWidths?.top ?? 1.3;
 
   return (
     <View
@@ -65,11 +56,10 @@ export function BottomNav({ active, onNavigate, testID }: BottomNavProps) {
         styles.shell,
         {
           backgroundColor:
-            toRgba(shellFill?.color, shellFill?.opacity ?? 1) ??
+            toRgba(materialRecipe.tint, materialRecipe.opacity) ??
             'rgba(255, 255, 255, 0.70)',
-          borderColor: shellStroke?.color ?? '#FFFFFF',
-          borderRadius:
-            shell.cornerRadii?.topLeft ?? figmaComponentEvidence.bottomNav.size.height / 2,
+          borderColor: materialRecipe.border.color,
+          borderRadius: materialRecipe.radius,
           borderWidth: 0,
           height: figmaComponentEvidence.bottomNav.size.height,
           maxWidth: figmaComponentEvidence.bottomNav.size.width,
@@ -85,7 +75,18 @@ export function BottomNav({ active, onNavigate, testID }: BottomNavProps) {
       testID={testID}
     >
       <SourceGlassSurface sourceNodeId={shell.surfaceNodeId}/>
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill,{borderWidth:sourceSurfacePaintStyle(shell.surfaceNodeId)?0:shellBorderWidth,borderColor:shellStroke?.color??'#FFFFFF',borderRadius:shell.cornerRadii?.topLeft??27}]} />
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            borderColor: materialRecipe.border.color,
+            borderRadius: materialRecipe.radius,
+            borderWidth: materialRecipe.border.width,
+          },
+        ]}
+        testID="bottom-nav-shell-border"
+      />
       {bottomNavItems.map((item,index) => {
         const selected = item.key === active;
         const art=source.items[index];

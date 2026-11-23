@@ -539,6 +539,18 @@
     {
       "name": "ordinary-shells",
       "task": "T2.4",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/ordinaryShellMigration.test.tsx",
+        "inputs": ["migrated-shells-zero-raster", "unmigrated-shell-retains-optics", "navigation-click-and-active", "transparent-fill-and-border", "content-update-without-remount"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-ordinary-shell-input-overlay", "two-platform-card-and-navigation-source-product-review", "native-raster-scheduling-trace", "three-display-input-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

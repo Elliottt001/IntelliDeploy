@@ -37,3 +37,24 @@ export const circleActionMaterialRecipes = Object.freeze({
     border: { width: 0, color: 'transparent' },
   }),
 });
+
+export const ordinaryShellMaterialRecipes = Object.freeze({
+  glassCard: recipe({
+    id: 'glass-card-shell',
+    sourceNodeIds: ['825:6570'],
+    kind: 'decorative',
+    radius: 24,
+    tint: '#FFFFFF',
+    opacity: 0.65,
+    border: { width: 1, color: 'rgba(255, 255, 255, 0.40)' },
+  }),
+  bottomNav: recipe({
+    id: 'bottom-nav-shell',
+    sourceNodeIds: ['270:26530'],
+    kind: 'decorative',
+    radius: 44.653347,
+    tint: '#FFFFFF',
+    opacity: 0.7,
+    border: { width: 1.339601, color: '#FFFFFF' },
+  }),
+});

@@ -11,10 +11,10 @@ import {
 
 import {
   type FigmaEffectEvidence,
-  type FigmaPaintEvidence,
   figmaComponentEvidence,
 } from '../../design/figmaComponentEvidence';
 import { mobileRadii } from '../../theme/tokens';
+import { ordinaryShellMaterialRecipes } from '../../design/runtime/materialRecipes';
 
 type GlassCardProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
@@ -37,8 +37,7 @@ function toRgba(color?: string, opacity = 1) {
 
 export function GlassCard({ children, style, testID }: GlassCardProps) {
   const shell = figmaComponentEvidence.glassCard;
-  const surfaceFills = shell.surfaceFills as readonly FigmaPaintEvidence[] | undefined;
-  const surfaceStrokes = shell.surfaceStrokes as readonly FigmaPaintEvidence[] | undefined;
+  const materialRecipe = ordinaryShellMaterialRecipes.glassCard;
   const surfaceEffects =
     shell.surfaceEffects as readonly FigmaEffectEvidence[] | undefined;
   const shadow = (surfaceEffects ?? []).find(
@@ -47,17 +46,11 @@ export function GlassCard({ children, style, testID }: GlassCardProps) {
   const backdropBlur = (surfaceEffects ?? []).find(
     (effect) => effect.rawType === 'BACKGROUND_BLUR',
   );
-  const solidFill = surfaceFills?.find(
-    (paint) => paint.type === 'SOLID' && paint.color,
-  );
-  const solidStroke = surfaceStrokes?.find(
-    (paint) => paint.type === 'SOLID' && paint.color,
-  );
   const evidenceStyle: ViewProps['style'] = {
-    backgroundColor: toRgba(solidFill?.color, solidFill?.opacity),
-    borderColor: toRgba(solidStroke?.color, solidStroke?.opacity),
-    borderRadius: shell.cornerRadii?.topLeft,
-    borderWidth: shell.borderWidths?.top,
+    backgroundColor: toRgba(materialRecipe.tint, materialRecipe.opacity),
+    borderColor: materialRecipe.border.color,
+    borderRadius: materialRecipe.radius,
+    borderWidth: materialRecipe.border.width,
     minHeight: shell.size.height,
     shadowColor: shadow?.color,
     shadowOffset: shadow?.offset

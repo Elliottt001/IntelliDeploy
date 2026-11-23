@@ -569,3 +569,26 @@ GREEN: `decorativeAssets.test.ts` 2/2 PASS; asset plus registry regression 42/42
 | typecheck | PASS: exit 0 |
 
 `background-login` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection. Required next conditions are an approved local/BOE input overlay, matching embedded package/source/bundle, controlled two-platform devices, calibrated display/input trace tooling, source-product review and lifecycle evidence. `release_ready=false`; stop after T2.3 and do not enter T2.4 or stage exit without a new instruction.
+
+## T2.4 Ordinary Shell Migration - 2026-11-23
+
+BASE=`104455e`; the user explicitly authorized continuous T2.4-T2.6 execution with independent commits. Entry hashes: GlassCard `85d66f7215d798ad7494549c95849636be829d80`, BottomNav `a3e04d874258a17824d363454a348296fce34876`, SourceGlassSurface.native `414e200ab9aeb7d53e08a62e148d7eff4d8f789a`, materialRecipes `b85ef2ec57924d56a75c2941b729ca326a7f1791`, registry `a1b85707013671f799506db667e252abd125dc5e`, progress `a8398294de36603db8d62e80a1ef3e113f2c533b`. Only the two ordinary consumers, native adapter, recipe registry, specified regression/registry row and this append are owned; existing product WIP remains untouched.
+
+TDD RED proved both consumers passed no migration recipe and scheduled two source-shell Raster scenes. GREEN adds frozen `glass-card-shell` and `bottom-nav-shell` recipes from current source evidence. The native adapter recognizes only source ids listed by those decorative recipes; missing/mismatched/unmigrated ids retain `NativeFigmaScene` and paint suppression. GlassCard and BottomNav preserve business props, shadows, content and navigation; their native fill/border/radius no longer get cleared. An initial GREEN changed the BottomNav root border and the existing navigation regression failed; the final version preserves root `borderWidth=0` and its absolute visible border overlay, avoiding layout drift.
+
+Ruling: the shared Web facade is outside T2.4 Files and does not accept a native-only recipe prop. The native adapter therefore derives the explicit allowlist from the frozen ordinary-shell registry, while both consumers use the same recipes for paint. This avoids widening the cross-platform component interface or migrating any unlisted shell.
+
+Verification: targeted `ordinaryShellMigration.test.tsx` 3/3 PASS; related material/navigation/touch/registry set 83/83 PASS; full frontend 93/93 files, 590 PASS/3 existing DTO skips; typecheck PASS. No dependency, build, package, device, API, database, remote or production operation ran.
+
+| Dimension | T2.4 status |
+| --- | --- |
+| unit | PASS: 3/3 targeted; 83/83 related; full 590 PASS/3 existing DTO skips |
+| function | PASS for offline zero-Raster allowlist, legacy optics, navigation and identity assertions; native controlled scenario NOT_RUN |
+| visual | NOT_RUN: no two-platform card/navigation source-product and transparency/border human review |
+| motion | NOT_RUN: no native active/press/scroll trajectory evidence |
+| simulation performance | NOT_RUN: no approved matching simulation package/trace |
+| real-device performance | NOT_RUN: no matching package/device/calibrated three-round display/input trace |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
+| typecheck | PASS: exit 0 |
+
+`ordinary-shells` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence; local zero-Raster scheduling does not certify device composition cost or visual parity. `release_ready=false`.
