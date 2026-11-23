@@ -1019,3 +1019,20 @@ Scope blocker: only the old test's AppState mock would be needed, without changi
 Private originals and staged review: `/private/tmp/intellideploy-stage5-yOzeqg` (T5.3 RED/GREEN, consumer/selected/back/late-input, related/full/typecheck/source files). Source status PASS, package/artifact NOT_RUN with artifactHash=null; no native collect/verify attempted. No dependency/install/build/device/remote/API/database/production operation occurred. Process kill before a dirty300ms window or after failed flush can still lose unpersisted text; no zero-loss claim is made. Historical source visual FAIL retained, release_ready=false. Only this Task's files/chat-input-draft row/append are owned. Stop after T5.3; do not execute T5.4-T5.6 or stage exit. Next Task requires explicit authorization, the local unit blocker resolved or a scoped decision, refreshed source/WIP and current T2.5 material/GPU capability review; missing devices remain NOT_RUN.
 
 Final T5.3: targeted12/12, related storage/safety/evidence62/62 PASS; typecheck exit0. Exact source-enabled full run106 files PASS/1 suite FAIL,682 assertions PASS/3 existing DTO skips; failing suite is solely the RN Flow import in the unchanged old account harness. Supplemental private setup (existing original test, absolute RN AppState mock, no repository/config/assertion edits) runs both old assertions2/2 PASS; preliminary private setup resolution errors retained. Supplemental evidence is not exact committed full-suite PASS. Source-close hash `df5553e2ffe99bf819ca1e7b0be15dc58be7779a9f558b6e2fb52f6c5d89d631`,895 inputs, artifactHash=null. Seven task-owned files/hunks only; old test remains untouched, scope permission still pending. Native categories all NOT_RUN. T5.3 local implementation reviewable but full unit acceptance remains FAIL; stop and await user steering, no T5.4.
+
+## 2026-11-23 T5.3 Authorized AppState Harness Follow-up
+
+BASE `773a9bd`, main and index/tree clean at entry. User explicitly approved only adding AppState mock to chatbotAccountBoundary.test.tsx, without changing assertions. Reproduced the existing Flow-import failure before editing (private T5.3-mock-followup-red.log); added one react-native mock line providing AppState.currentState/addEventListener/remove. Removing that exact line restores the original test file byte-for-byte, independently checked. No product, test assertion, test config, dependency or other scenario changed.
+
+| Dimension | Follow-up result |
+| --- | --- |
+| unit | PASS: original account2/2 + draft12/12; exact source-enabled full107 files,684 PASS/3 existing DTO skips, exit0. This resolves the previously recorded current T5.3 full-unit FAIL; historical failed receipts remain preserved |
+| function | Original offline account replacement and draft assertions PASS; native real API/IME/keyboard function NOT_RUN |
+| visual | NOT_RUN: no controlled native/source-product/device review |
+| motion | NOT_RUN: no native trajectory evidence |
+| simulation performance | NOT_RUN: no controlled matching package/simulator/activity trace |
+| real-device performance | NOT_RUN: no physical-device/build/calibration/three-round evidence |
+| stability | NOT_RUN: no20min continuous/lifecycle/resource evidence |
+| typecheck | PASS: tsc --noEmit exit0 |
+
+Private originals: `/private/tmp/intellideploy-stage5-yOzeqg/T5.3-mock-followup-{red,green,full,typecheck}.log`; source manifest sourceStatus PASS/sourceHash `74dd3b43111d49fbff87c4f11431115b2d761141bcd742ba30f7e3ec70ec9c9a`/895 inputs, aggregate/package NOT_RUN/artifactHash=null. Review/stage scope is precisely the single mock line and this appended result; no unrelated WIP, install/build/device/remote/API/database/production operation. T5.3 local unit/typecheck blocker is resolved; runtime acceptance remains NOT_RUN and release_ready=false. Stop here; T5.4-T5.6 and stage exit remain unauthorized. Before next Task: explicit instruction, refreshed branch/source/WIP and current T2.5 capability/dependency review.

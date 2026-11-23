@@ -3,6 +3,7 @@ import React,{act} from 'react';
 import {createRoot} from 'react-dom/client';
 import {afterEach,expect,test,vi} from 'vitest';
 const state=vi.hoisted(()=>({token:'a',listeners:new Set<(token:string|null)=>void>(),focus:null as null|(()=>void|(()=>void)),view:null as any,resolve:null as null|((value:any)=>void),pending:false}));
+vi.mock('react-native',()=>({AppState:{currentState:'active',addEventListener:()=>({remove(){}})}}));
 vi.mock('expo-router',()=>({useRouter:()=>({push:vi.fn(),replace:vi.fn(),back:vi.fn()}),useLocalSearchParams:()=>({}),useFocusEffect:(callback:()=>void|(()=>void))=>{state.focus=callback;React.useEffect(callback,[callback]);}}));
 vi.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:44,bottom:0,left:0,right:0})}));
 vi.mock('@react-native-async-storage/async-storage',()=>({default:{getItem:async()=>state.token==='a'?'owned-a-app':null,setItem:vi.fn()}}));
