@@ -21,5 +21,18 @@ test('render-thread folder source geometry keeps the raster oracle pixels for or
  root.drawOnCanvas(surface.getCanvas());surface.flush();const result=surface.makeImageSnapshot();
  const info={width:36,height:24,colorType:4,alphaType:3};const actual=result.readPixels(0,0,info)!,expected=oracle.readPixels(0,0,info)!;
  const errors=Array.from(actual).map((v:any,i)=>Math.abs(v-expected[i]));expect(Math.max(...errors)).toBeLessThanOrEqual(2);
- root.unmount();result.dispose();oracle.dispose();background.dispose();surface.dispose();input.dispose();paint.dispose();resources.paths.forEach(p=>p.dispose());resources.paints.forEach(p=>p.dispose());resources.effects.forEach(e=>e.dispose());
+ root.unmount();result.dispose();oracle.dispose();background.dispose();surface.dispose();input.dispose();paint.dispose();resources.paths.forEach(p=>p.dispose());resources.templates.forEach(p=>p.dispose());resources.paints.forEach(p=>p.dispose());resources.effects.forEach(e=>e.dispose());
+});
+
+test('presentation changes reuse parsed source geometry while keeping per-pose transforms independent', () => {
+ const data='M0 0 H4 V4 Z', transforms: unknown[]=[];
+ let parses=0;
+ const api={Path:{MakeFromSVGString(){parses++;const transform=(matrix:unknown)=>transforms.push(matrix);return {transform,copy:()=>({transform})};}}, Matrix:(matrix:unknown)=>matrix} as unknown as Parameters<typeof productGpuScene>[0];
+ const geometry=[{sourceNodeId:'preview',path:data,fill:'#fff',opacity:1}];
+ const node={sourceNodeId:'preview',visible:true,opacity:1,geometry,effects:[],children:[]} as unknown as FigmaTreeNode;
+ const resources=createProductGpuResources();
+ productGpuScene(api,node,resources,[1,0,0,1,0,0]);
+ productGpuScene(api,node,resources,[1,0,0,1,8,2]);
+ expect(parses).toBe(1);
+ expect(transforms).toEqual([[1,0,0,0,1,0,0,0,1],[1,0,8,0,1,2,0,0,1]]);
 });

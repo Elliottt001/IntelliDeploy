@@ -12,12 +12,17 @@ const parse=(text?:string):Matrix=>(text?.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/g
 const values=(m:Matrix)=>[m[0],m[2],m[4],m[1],m[3],m[5],0,0,1];
 const columns=(m:Matrix)=>[m[0],m[1],0,m[2],m[3],0,m[4],m[5],1];
 const visible=(e:{visible?:boolean})=>e.visible!==false;
-export type ProductGpuResources={paths:SkPath[];effects:Map<string,SkRuntimeEffect>;paints:SkPaint[]};
-export function createProductGpuResources():ProductGpuResources{return {paths:[],effects:new Map(),paints:[]};}
+export type ProductGpuResources={paths:SkPath[];templates:Map<string,SkPath>;effects:Map<string,SkRuntimeEffect>;paints:SkPaint[]};
+export function createProductGpuResources():ProductGpuResources{return {paths:[],templates:new Map(),effects:new Map(),paints:[]};}
 
 /** Same source paths, shader and ordered prefix as the raster oracle; draw on Canvas' render thread. */
 export function productGpuScene(api:typeof Skia,node:FigmaTreeNode,resources:ProductGpuResources,world:Matrix=identity):ReactElement {
- const path=(data:string,m:Matrix)=>{const p=api.Path.MakeFromSVGString(data);if(!p)throw Error('Invalid source folder path');p.transform(api.Matrix(values(m)));resources.paths.push(p);return p;};
+ const template=(data:string)=>{
+  let p=resources.templates.get(data);
+  if(!p){p=api.Path.MakeFromSVGString(data)??undefined;if(!p)throw Error('Invalid source folder path');resources.templates.set(data,p);}
+  return p;
+ };
+ const path=(data:string,m:Matrix)=>{const p=template(data).copy();p.transform(api.Matrix(values(m)));resources.paths.push(p);return p;};
  const render=(n:FigmaTreeNode,parent:Matrix,root=false):ReactElement|null=>{
   if(!n.visible)return null;
   if(n.mask||n.booleanOperation||n.clipsContent||n.effects.some(e=>visible(e)&&e.type!=='GLASS'))throw Error('Product GPU path requires the audited direct folder tree');
@@ -25,7 +30,7 @@ export function productGpuScene(api:typeof Skia,node:FigmaTreeNode,resources:Pro
   const children:ReactElement[]=[];
   for(const e of n.effects.filter(e=>visible(e)&&e.type==='GLASS')){
    const local=api.Path.Make();resources.paths.push(local);
-   for(const g of n.geometry){const p=api.Path.MakeFromSVGString(g.path);if(p){local.addPath(p);p.dispose();}}
+   for(const g of n.geometry)local.addPath(template(g.path));
    const key=JSON.stringify([e,n.geometry.map(g=>g.path)]);
    let effect=resources.effects.get(key);
    if(!effect){effect=api.RuntimeEffect.Make(nativeGlassShader(e,sourcePathSegments(local.toCmds())))??undefined;if(!effect)throw Error('Source folder glass shader failed');resources.effects.set(key,effect);}
