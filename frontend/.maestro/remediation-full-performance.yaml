@@ -1,0 +1,8 @@
+# Manual, one approved physical device/round at a time. Keep dynamic content
+# and authored timings intact. Inline reviewed commands for collected overlays;
+# this wrapper is not presentation, activity-window or touch evidence.
+appId: ${MAESTRO_APP_ID}
+name: T7.4 controlled full performance input
+---
+- {"assertTrue":"${MOBILE_FULL_PERFORMANCE_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_FULL_PERFORMANCE_FLOW}"}}

@@ -1604,6 +1604,7 @@
     {
       "name": "full-performance",
       "task": "T7.4",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1611,6 +1612,9 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
+        "T7.3 runtime gate; source coverage alone does not authorize collection",
+        "Actual app-layer presentation and aligned touch clock; reject lost trace data, do not compare an absent or unmatched before scope",
+        "Maintain dynamic update pressure, source timings and content visibility throughout active windows",
         "Explicit local/BOE environment/device/input approval",
         "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
         "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",

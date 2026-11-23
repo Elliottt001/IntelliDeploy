@@ -1217,3 +1217,19 @@ Base `22eb823`; source `bccadcdb39e525a4a109962921f183d56f2b37dbcc6d1154d81c6575
 | stability | NOT_RUN: no lifecycle/continuous/restart receipts |
 
 [Design results](mobile-remediation-design-results.md) and private per-identity status index recorded; no staging of private receipts. Contract and per-tuple approvals still REVIEW_REQUIRED and the generic raw-evidence verifier is not calibrated to emit a device PASS. T7.2 runtime disposition is absent, so T7.3 runtime and T7.4 consumption remain blocked. No export/build/install, API, DB, device or remote operations; no T7.4 or stage exit; `release_ready=false`.
+
+## 2026-11-23 T7.4 All-route physical performance (NOT_RUN; offline input gate)
+
+Base `37f0788`; final source PASS `e6efca45bf987a6e0216b5c090a6cc5cfb5ca9af66cba49bb3525d1104704497`; build/package/embedded/loaded hashes null. T7.3 runtime still NOT_RUN. Private evidence directory `/private/tmp/intellideploy-stage7-tail.Nh7voh`.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 3 device-class cases (generic input emitted); GREEN 43/43; typecheck PASS |
+| function | Offline 3 classes × 3 rounds input refusal PASS; native function/live data NOT_RUN |
+| visual | NOT_RUN: no controlled optical/content review |
+| motion | NOT_RUN: no active-scope dynamic updates/trajectory |
+| simulation performance | NOT_RUN: no matching simulator/package |
+| real-device performance | NOT_RUN: 153 route/class/round cells pending; latency and before/after NOT_RUN |
+| stability | NOT_RUN: no controlled continuity/lifecycle evidence |
+
+[Performance results](mobile-remediation-performance-results.md). Resume with T7.3 approved runtime disposition, controlled target and independent calibrated presentation and touch-clock evidence. No device/API/build/install/remote activity; T7.5 runtime blocked, `release_ready=false`.

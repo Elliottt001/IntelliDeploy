@@ -55,6 +55,15 @@ test('unverified clocks, data loss and host RAF/capture counters cannot sign act
   expect(api.verifyEvidence(receipt({clock: {verified: false}}), opts).status).toBe('INVALID');
   expect(api.verifyEvidence(receipt({dataLoss: 1}), opts).status).toBe('INVALID');
 });
+test.each([['user-android', 'android'], ['midrange-android', 'android'], ['older-iphone', 'ios']])(
+  'T7.4 requires independently scoped complete input on %s', (device, platform) => {
+    const scenario = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'full-performance');
+    for (const round of [1, 2, 3]) {
+      expect(api.compileScenarioInput({scenario, appId: identity.appId, platform, device, round, runRoot: root}))
+        .toMatchObject({status: 'NOT_RUN', commands: [], flow: null});
+    }
+  },
+);
 test('missing environment/package/credentials refuses collection without running commands', () => {
   expect(api.collectionPreflight({task: 'T0.4', scenario: 'tool-calibration', device: 'controlled-device', round: 1, runRoot: root})).toMatchObject({status: 'NOT_RUN', commandsExecuted: []});
 });
