@@ -1,6 +1,6 @@
 import {ProductFolderScene} from './ProductFolderScene';
 import {SourceGlassLayer} from '../../components/mobile/glass/SourceGlassLayer';
-import { useEffect, useMemo, useState, type PropsWithChildren, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type PropsWithChildren, type ReactNode, type ReactElement } from 'react';
 import { Image as NativeImage, useWindowDimensions, Platform, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Svg, { ClipPath, Defs, FeDropShadow, FeGaussianBlur, Filter, G, Image, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import {formalMobileControls} from '../../design/formalMobileControls';
@@ -105,20 +105,13 @@ export function ProductFolder({ id, title, items, expanded, hasMore, onToggle }:
   </Pressable>;
 }
 
-export function ProductPage({ title, subtitle, insets, onBack, testID, children, actions, actionsOpen=false, onToggleActions, onShare }: PropsWithChildren<{
-  onShare?:()=>void;actions?:ReactNode;actionsOpen?:boolean;onToggleActions?:()=>void;title: string; subtitle: string; insets: { top: number; bottom: number; left: number; right: number }; onBack: () => void; testID: string;
+export function ProductPage({ title, subtitle, insets, onBack, testID, children, actions, actionsOpen=false, onToggleActions, onShare, renderScroll, listFooter }: PropsWithChildren<{
+  renderScroll?:(header:ReactElement,footer:ReactElement)=>ReactElement;listFooter?:ReactNode;onShare?:()=>void;actions?:ReactNode;actionsOpen?:boolean;onToggleActions?:()=>void;title: string; subtitle: string; insets: { top: number; bottom: number; left: number; right: number }; onBack: () => void; testID: string;
 }>) {
   const viewport=useWindowDimensions(),pageLayout=getMobileLayout(viewport.width,insets),headerSource=formalMobileControls.productHeader;
   const headerLeft=headerSource.transform.m02-3+Math.max(0,(viewport.width-375)/2),headerWidth=Math.min(headerSource.size.x+6,viewport.width-insets.left-insets.right-35);
   const textShadow = source.collection.effects.find(effect => effect.type === 'DROP_SHADOW');
-  return <AppBackground insets={insets} testID={testID} contentStyle={{ paddingTop: Math.max(insets.top,44), paddingBottom: Math.max(insets.bottom, 12) }}>
-    <View style={[styles.header,{alignSelf:'flex-start',width:headerWidth,maxWidth:headerWidth,marginLeft:headerLeft-pageLayout.gutter-insets.left}]} testID="products-header">
-      <CircleAction accessibilityLabel={title === '我的产品' ? '返回首页' : '返回我的产品'} icon="back" sourceMotion={getSourceMotion("825:5828","ON_CLICK")} canonicalTarget="/" onPress={onBack} surfaceOffset={headerSource.back.surfaceOffset} iconOffset={headerSource.back.iconOffset} />
-      <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
-      <CircleAction accessibilityLabel={actions?"产品分类与操作":onShare?"分享广场公开入口":"分享暂未开放"} disabled={!actions&&!onShare} icon="share" surfaceOffset={headerSource.share.surfaceOffset} iconOffset={headerSource.share.iconOffset} onPress={()=>actions?onToggleActions?.():onShare?.()} testID={actions?"products-actions-open":undefined}/>
-    </View>
-    {actions&&actionsOpen&&<View style={styles.actionsMenu}>{actions}<ProductAction label="关闭分类菜单" onPress={()=>onToggleActions?.()}/></View>}
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+  const content=<>
       <View accessibilityLabel="COLLECTION" style={[styles.collection,{marginLeft:Math.max(0,headerSource.collection.transform.m02-pageLayout.gutter)}]}>
         <Svg width={source.collection.size.x} height={source.collection.size.y} viewBox={`0 0 ${source.collection.size.x} ${source.collection.size.y}`} style={{ overflow: 'visible' }}>
           {textShadow && <Defs><Filter id="collection-shadow" x="-100%" y="-100%" width="300%" height="300%"><FeDropShadow dx={textShadow.offset.x} dy={textShadow.offset.y} stdDeviation={textShadow.radius/2} floodColor="#7A7A7A" floodOpacity={textShadow.color.a} /></Filter></Defs>}
@@ -127,8 +120,16 @@ export function ProductPage({ title, subtitle, insets, onBack, testID, children,
       </View>
       <Text style={[styles.subtitle,{marginLeft:Math.max(0,headerSource.collection.transform.m02-pageLayout.gutter)}]}>{subtitle}</Text>
       {children}
-      <Text style={styles.footer}>世界在你掌心…</Text>
-    </ScrollView>
+  </>;
+  const footer=<>{listFooter}<Text style={styles.footer}>世界在你掌心…</Text></>;
+  return <AppBackground insets={insets} testID={testID} contentStyle={{ paddingTop: Math.max(insets.top,44), paddingBottom: Math.max(insets.bottom, 12) }}>
+    <View style={[styles.header,{alignSelf:'flex-start',width:headerWidth,maxWidth:headerWidth,marginLeft:headerLeft-pageLayout.gutter-insets.left}]} testID="products-header">
+      <CircleAction accessibilityLabel={title === '我的产品' ? '返回首页' : '返回我的产品'} icon="back" sourceMotion={getSourceMotion("825:5828","ON_CLICK")} canonicalTarget="/" onPress={onBack} surfaceOffset={headerSource.back.surfaceOffset} iconOffset={headerSource.back.iconOffset} />
+      <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text>
+      <CircleAction accessibilityLabel={actions?"产品分类与操作":onShare?"分享广场公开入口":"分享暂未开放"} disabled={!actions&&!onShare} icon="share" surfaceOffset={headerSource.share.surfaceOffset} iconOffset={headerSource.share.iconOffset} onPress={()=>actions?onToggleActions?.():onShare?.()} testID={actions?"products-actions-open":undefined}/>
+    </View>
+    {actions&&actionsOpen&&<View style={styles.actionsMenu}>{actions}<ProductAction label="关闭分类菜单" onPress={()=>onToggleActions?.()}/></View>}
+    {renderScroll ? renderScroll(content,footer) : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>{content}{footer}</ScrollView>}
   </AppBackground>;
 }
 

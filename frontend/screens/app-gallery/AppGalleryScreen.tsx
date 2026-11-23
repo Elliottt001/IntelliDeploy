@@ -55,7 +55,7 @@ export default function AppGalleryScreen() {
   function select(next: 'created' | 'copies') {setActionsOpen(false);setCategory(next);setExpanded(false);setListOpen(false);}
   return <>
     <Stack.Screen options={{ headerShown: false }} />
-    <ProductPage title="我的产品" subtitle={category === 'created' ? '点击查看我创建的应用' : '点击查看我的应用副本'} insets={insets} onBack={() => navigateMobileRoute(router,'/',Platform.OS)} testID="mobile-products" actionsOpen={actionsOpen} onToggleActions={()=>setActionsOpen(value=>!value)} actions={<> <ProductActions>
+    <ProductPage renderScroll={data && expanded && (listOpen||items.length===0) ? (header,footer)=><ProductList key={category} header={header} footer={footer} items={items.map(app => ({ id: app.id, name: app.name, status: getAppStatusLabel(app) }))} onOpen={id => router.push({ pathname: '/app-detail/[id]', params: { id } })}/> : undefined} listFooter={Boolean(data?.next_cursor) && <ProductActions><ProductAction label={busy ? '加载中…' : '加载更多'} disabled={busy || loading} onPress={() => void more()} testID="products-load-more" /></ProductActions>} title="我的产品" subtitle={category === 'created' ? '点击查看我创建的应用' : '点击查看我的应用副本'} insets={insets} onBack={() => navigateMobileRoute(router,'/',Platform.OS)} testID="mobile-products" actionsOpen={actionsOpen} onToggleActions={()=>setActionsOpen(value=>!value)} actions={<> <ProductActions>
         <ProductAction label="我创建的" selected={category === 'created'} onPress={() => select('created')} />
         <ProductAction label="我的副本" selected={category === 'copies'} onPress={() => select('copies')} />
         <ProductAction label="我的收藏" onPress={()=>{setActionsOpen(false);router.push({pathname:'/library/[kind]',params:{kind:'favorites'}});}} />
@@ -66,8 +66,6 @@ export default function AppGalleryScreen() {
       {Boolean(error) && <ProductMessage alert>{error}</ProductMessage>}
       {!loading && Boolean(error) && !data && <ProductAction label="重试" onPress={() => void load()} />}
       {data && <ProductFolder id={category} title={category === 'created' ? '我创建的' : '我的副本'} items={items} expanded={expanded} hasMore={Boolean(data.next_cursor)} onToggle={() => {setExpanded(value => !value);setListOpen(false);}} />}
-      {data && expanded && (listOpen||items.length===0) && <ProductList items={items.map(app => ({ id: app.id, name: app.name, status: getAppStatusLabel(app) }))} onOpen={id => router.push({ pathname: '/app-detail/[id]', params: { id } })} />}
-      {Boolean(data?.next_cursor) && <ProductActions><ProductAction label={busy ? '加载中…' : '加载更多'} disabled={busy || loading} onPress={() => void more()} testID="products-load-more" /></ProductActions>}
     </ProductPage>
   </>;
 }

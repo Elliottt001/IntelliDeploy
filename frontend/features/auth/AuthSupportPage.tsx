@@ -1,11 +1,11 @@
-import type {PropsWithChildren} from 'react';
+import type {PropsWithChildren, ReactElement} from 'react';
 import {Stack,useRouter} from 'expo-router';
 import {KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,View,type StyleProp,type ViewStyle,type TextStyle} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppBackground,BrandHeader,CircleAction,GlassCard} from '../../components/mobile';
 import {mobileFontFamilies} from '../../theme/typography';
 type WorkspaceStyles={content:StyleProp<ViewStyle>;actions:StyleProp<ViewStyle>;button:StyleProp<ViewStyle>;buttonText:StyleProp<TextStyle>;title:StyleProp<TextStyle>};
-export default function AuthSupportPage({title,children,layout='support',onBack,workspaceStyles}:{title:string;layout?:'support'|'workspace';onBack?:()=>void;workspaceStyles?:WorkspaceStyles}&PropsWithChildren){
+export default function AuthSupportPage({title,children,layout='support',onBack,workspaceStyles,renderScroll}:{title:string;layout?:'support'|'workspace';onBack?:()=>void;workspaceStyles?:WorkspaceStyles;renderScroll?:(header:ReactElement,contentStyle:ViewStyle)=>ReactElement}&PropsWithChildren){
  const router=useRouter(),insets=useSafeAreaInsets();
  const back=<CircleAction testID="support-back" icon="back" accessibilityLabel="返回" style={{minWidth:44,minHeight:44}} onPress={onBack??(()=>router.canGoBack()?router.back():router.replace('/login'))}/>;
  const scrollProps={style:{flex:1},keyboardShouldPersistTaps:'handled' as const,automaticallyAdjustKeyboardInsets:false,keyboardDismissMode:Platform.OS==='ios'?'interactive' as const:'on-drag' as const};
@@ -21,9 +21,9 @@ export default function AuthSupportPage({title,children,layout='support',onBack,
    <View style={{flexDirection:'row',alignItems:'center',gap:12,paddingTop:Math.max(44,insets.top)}}>
     {back}<Text testID="support-title" accessibilityRole="header" style={[supportStyles.title,{flex:1,minWidth:0}]}>{title}</Text>
    </View>
-   <ScrollView testID="support-scroll" {...scrollProps} contentContainerStyle={{paddingTop:20,paddingBottom:insets.bottom+24}}>
+   {renderScroll ? <GlassCard style={{flex:1,marginTop:20,marginBottom:insets.bottom+24}}>{renderScroll(<>{children}</>,{padding:20})}</GlassCard> : <ScrollView testID="support-scroll" {...scrollProps} contentContainerStyle={{paddingTop:20,paddingBottom:insets.bottom+24}}>
     <GlassCard style={{padding:20,gap:16}}>{children}</GlassCard>
-   </ScrollView>
+   </ScrollView>}
    </>}
   </KeyboardAvoidingView>
  </AppBackground>;

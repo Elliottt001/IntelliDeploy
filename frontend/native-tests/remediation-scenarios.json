@@ -1322,6 +1322,12 @@
     {
       "name": "library-notifications",
       "task": "T5.5",
+      "offlineEvidence": {
+        "regression": "tests/libraryVirtualization.test.tsx",
+        "fixtureRows": 500,
+        "scope": "SINGLE_SCROLL_OWNER_STABLE_KEYS_AVAILABILITY_AND_ROW_ACTIONS",
+        "nativeStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"
