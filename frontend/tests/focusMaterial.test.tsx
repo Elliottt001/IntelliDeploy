@@ -8,6 +8,10 @@ const native = vi.hoisted(() => ({
   appStateListeners: new Set<(state: string) => void>(),
   compileCount: 0,
   live: { appState: 'active', layers: [] as any[] },
+  invalidation: {
+    begin: vi.fn(() => vi.fn()),
+    contentCommitted: vi.fn(),
+  },
   reduceTransparency: false,
 }));
 
@@ -52,12 +56,20 @@ vi.mock('@shopify/react-native-skia', () => ({
   },
 }));
 vi.mock('../components/mobile/glass/LiveGlassBackdrop.native', () => ({
+  LiveGlassBackdrop: ({ children, underlay }: any) => createElement('div', null, underlay, children),
   useLiveGlassBackdrop: () => native.live,
+}));
+vi.mock('../components/mobile/glass/BackdropCaptureProvider.native', () => ({
+  BackdropCaptureProvider: ({ children }: any) => children,
+}));
+vi.mock('../components/mobile/glass/useBackdropInvalidation.native', () => ({
+  useBackdropInvalidation: () => native.invalidation,
 }));
 
 import { FocusMaterial } from '../components/mobile/materials/FocusMaterial.native';
 import { resolveFocusMaterialPolicy } from '../components/mobile/materials/platformMaterialPolicy.native';
 import { dynamicFocusMaterialRecipe } from '../design/runtime/materialRecipes';
+import FocusMaterialFixture from '../e2e/component-fixture-app/focus-material.native';
 
 const roots = new Set<Root>();
 
@@ -67,10 +79,13 @@ beforeEach(() => {
   native.appStateListeners.clear();
   native.compileCount = 0;
   native.live = { appState: 'active', layers: [] };
+  native.invalidation.begin.mockClear();
+  native.invalidation.contentCommitted.mockClear();
   native.reduceTransparency = false;
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   act(() => roots.forEach((root) => root.unmount()));
   roots.clear();
   document.body.innerHTML = '';
@@ -157,17 +172,71 @@ test('backgrounding releases the input loan and renders a bounded fallback', asy
   expect(host.querySelector('[data-testid="focus-material-fallback"]')).not.toBeNull();
 });
 
+test('capture layers without a safe image loan render fallback instead of sampling', async () => {
+  native.live = {
+    appState: 'active',
+    layers: [{
+      id: 'focus-target',
+      image: { id: 'unleased-image', height: () => 96, width: () => 240 },
+      root: {},
+    }],
+  };
+  const diagnostics = vi.fn();
+  const { host } = mount(createElement(FocusMaterial, {
+    height: 96,
+    onDiagnostic: diagnostics,
+    ownerId: 'focus-owner',
+    recipe: dynamicFocusMaterialRecipe,
+    targetId: 'focus-target',
+    width: 240,
+  }));
+  await act(async () => undefined);
+
+  expect(host.querySelector('[data-image-id="unleased-image"]')).toBeNull();
+  expect(host.querySelector('[data-testid="focus-material-fallback"]')).not.toBeNull();
+  expect(native.compileCount).toBe(0);
+  expect(diagnostics).toHaveBeenCalledWith(expect.objectContaining({
+    mode: 'fallback',
+    reason: 'safe-input-lease-unavailable',
+    targetAvailable: true,
+  }));
+});
+
+test('fixture invalidates content revisions and releases continuous capture when frozen', async () => {
+  vi.useFakeTimers();
+  const releaseMotion = vi.fn();
+  native.invalidation.begin.mockReturnValue(releaseMotion);
+  const { host } = mount(createElement(FocusMaterialFixture));
+  await act(async () => undefined);
+
+  expect(native.invalidation.contentCommitted).toHaveBeenCalledTimes(1);
+  expect(native.invalidation.begin).toHaveBeenCalledWith('motion');
+
+  await act(async () => vi.advanceTimersByTime(900));
+  expect(native.invalidation.contentCommitted).toHaveBeenCalledTimes(2);
+
+  act(() => {
+    host.querySelector('[data-testid="focus-material-motion"]')?.dispatchEvent(
+      new MouseEvent('click', { bubbles: true }),
+    );
+  });
+  expect(releaseMotion).toHaveBeenCalledTimes(1);
+});
+
 test('platform policy distinguishes iOS, Android, reduced transparency, and missing input', () => {
   expect(resolveFocusMaterialPolicy({
-    inputAvailable: true, platform: 'ios', reduceTransparency: false, skiaAvailable: true,
+    inputAvailable: true, leaseAvailable: true, platform: 'ios', reduceTransparency: false, skiaAvailable: true,
   })).toMatchObject({ mode: 'dynamic', platform: 'ios', dispersion: 0.31, refraction: 0.74 });
   expect(resolveFocusMaterialPolicy({
-    inputAvailable: true, platform: 'android', reduceTransparency: false, skiaAvailable: true,
+    inputAvailable: true, leaseAvailable: true, platform: 'android', reduceTransparency: false, skiaAvailable: true,
   })).toMatchObject({ mode: 'dynamic', platform: 'android', dispersion: 0.18, refraction: 0.62 });
   expect(resolveFocusMaterialPolicy({
-    inputAvailable: true, platform: 'ios', reduceTransparency: true, skiaAvailable: true,
+    inputAvailable: true, leaseAvailable: true, platform: 'ios', reduceTransparency: true, skiaAvailable: true,
   })).toMatchObject({ mode: 'fallback', reason: 'reduced-transparency' });
   expect(resolveFocusMaterialPolicy({
-    inputAvailable: false, platform: 'android', reduceTransparency: false, skiaAvailable: true,
+    inputAvailable: false, leaseAvailable: false, platform: 'android', reduceTransparency: false, skiaAvailable: true,
   })).toMatchObject({ mode: 'fallback', reason: 'input-unavailable' });
+  expect(resolveFocusMaterialPolicy({
+    inputAvailable: true, leaseAvailable: false, platform: 'ios', reduceTransparency: false, skiaAvailable: true,
+  })).toMatchObject({ mode: 'fallback', reason: 'safe-input-lease-unavailable' });
 });

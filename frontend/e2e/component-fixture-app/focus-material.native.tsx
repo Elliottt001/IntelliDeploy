@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FocusMaterial, type FocusMaterialDiagnostic } from '../../components/mobile/materials/FocusMaterial.native';
@@ -7,6 +7,7 @@ import {
   LiveGlassBackdrop,
   useLiveGlassBackdrop,
 } from '../../components/mobile/glass/LiveGlassBackdrop.native';
+import { useBackdropInvalidation } from '../../components/mobile/glass/useBackdropInvalidation.native';
 import { dynamicFocusMaterialRecipe } from '../../design/runtime/materialRecipes';
 
 const WIDTH = 240;
@@ -44,9 +45,19 @@ function FocusProbe({ revision }: { revision: number }) {
   );
 }
 
-export default function FocusMaterialFixture() {
+function FocusMaterialScenario() {
   const [revision, setRevision] = useState(0);
   const [moving, setMoving] = useState(true);
+  const invalidation = useBackdropInvalidation('focus-material-local-input');
+
+  useLayoutEffect(() => {
+    invalidation.contentCommitted();
+  }, [invalidation, revision]);
+
+  useEffect(() => {
+    if (!moving) return;
+    return invalidation.begin('motion');
+  }, [invalidation, moving]);
 
   useEffect(() => {
     if (!moving) return;
@@ -55,35 +66,41 @@ export default function FocusMaterialFixture() {
   }, [moving]);
 
   return (
+    <View style={styles.screen} testID="focus-material-fixture">
+      <LiveGlassBackdrop
+        captureStyle={{ height: HEIGHT, width: WIDTH }}
+        captureId="focus-material-local-input"
+        mode="flow"
+        underlay={(
+          <View style={[styles.underlay, { backgroundColor: revision % 2 ? '#176B87' : '#C05CF6' }]}>
+            <Text style={[styles.movingText, { left: 12 + (revision % 5) * 28 }]}>MOVING TEXT {revision}</Text>
+          </View>
+        )}
+      >
+        <FocusProbe revision={revision} />
+      </LiveGlassBackdrop>
+      <Pressable
+        onPress={() => setRevision((value) => value + 1)}
+        style={styles.control}
+        testID="focus-material-step"
+      >
+        <Text>Step local input</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => setMoving((value) => !value)}
+        style={styles.control}
+        testID="focus-material-motion"
+      >
+        <Text>{moving ? 'Freeze local input' : 'Resume local input'}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export default function FocusMaterialFixture() {
+  return (
     <BackdropCaptureProvider>
-      <View style={styles.screen} testID="focus-material-fixture">
-        <LiveGlassBackdrop
-          captureStyle={{ height: HEIGHT, width: WIDTH }}
-          captureId="focus-material-local-input"
-          mode="flow"
-          underlay={(
-            <View style={[styles.underlay, { backgroundColor: revision % 2 ? '#176B87' : '#C05CF6' }]}>
-              <Text style={[styles.movingText, { left: 12 + (revision % 5) * 28 }]}>MOVING TEXT {revision}</Text>
-            </View>
-          )}
-        >
-          <FocusProbe revision={revision} />
-        </LiveGlassBackdrop>
-        <Pressable
-          onPress={() => setRevision((value) => value + 1)}
-          style={styles.control}
-          testID="focus-material-step"
-        >
-          <Text>Step local input</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMoving((value) => !value)}
-          style={styles.control}
-          testID="focus-material-motion"
-        >
-          <Text>{moving ? 'Freeze local input' : 'Resume local input'}</Text>
-        </Pressable>
-      </View>
+      <FocusMaterialScenario />
     </BackdropCaptureProvider>
   );
 }

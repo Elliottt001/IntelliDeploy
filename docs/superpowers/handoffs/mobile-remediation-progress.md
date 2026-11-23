@@ -597,24 +597,26 @@ Verification: targeted `ordinaryShellMigration.test.tsx` 3/3 PASS; related mater
 
 BASE=`b797a55`; entry hashes: materialRecipes `94f72092fc7a503459d2615af7c50ca34761f547`, app layout `8e3ab89e6cd1a1b49171c311ba0d9e3af5b1e186`, registry `aa4f1431cf9e87d20b69b02567dde84e42c516ba`, progress `967d3361a89f497e7fa5bd469e3a03553d66e2a6`. New owned files are FocusMaterial, platform policy, regression and native focus fixture. A minimal same-name Web notice is also included because the repository's Expo Router contract rejects native-only fixture routes without a fallback; it has no product/runtime behavior. Existing GPU/capture WIP is read-only and unstaged.
 
-TDD first created importable no-behavior stubs so RED was not a missing-file error. The runnable regression produced three behavioral failures: no moving local input was sampled, backgrounding released no input loan, and both platform policies always returned fallback. GREEN uses the installed Skia `2.4.18` API: one stable RuntimeEffect per mounted representative, fixed rounded geometry, selected local capture layer by explicit target id, explicit owner exclusion, image/revision uniform updates without effect recompilation, and borrow/release across target replacement, background and unmount. No CPU path parsing, image readback or noise generation is added.
+TDD first created importable no-behavior stubs so RED was not a missing-file error. The original runnable regression produced three behavioral failures: no moving local input was sampled, backgrounding released no input loan, and both platform policies always returned fallback. Whole-stage review then found that the apparent GREEN depended on uncommitted product WIP exporting a capture-image loan. The exact committed `LiveGlassBackdrop.native.tsx` exposes neither that export nor `borrow`, so the earlier typecheck/loan result was contaminated by the dirty shared checkout and is not valid exact-HEAD evidence.
+
+The corrective RED proves three missing safety behaviors: an unleased committed layer was sampled, the fixture did not invalidate changing content or acquire continuous motion capture, and policy ignored lease capability. The minimal correction defines its consumer-side layer shape without importing an uncommitted type, requires a callable safe lease before enabling dynamic Skia sampling, and otherwise emits `safe-input-lease-unavailable` while rendering the bounded static fallback. The fixture now calls `contentCommitted()` for each revision and holds a `motion` capture lease only while moving. This does not add the missing production capture lease or claim actual dynamic delivery; per plan, the representative stays on fallback until a safe background input can be reviewed and committed.
 
 The recipe preserves source `270:26624` radius/tint/border. iOS policy uses source refraction/dispersion `0.74/0.31`; Android uses bounded `0.62/0.18`. Missing input, unsupported platform, failed shader compilation and Reduce Transparency use a native static fallback. iOS waits for the accessibility query before enabling dynamic rendering. Diagnostics contain only mode/platform/reason/target availability and emit once. The broad native-filter LogBox ignore was removed; unsupported effects must now use policy fallback rather than hidden warnings.
 
-The native fixture bounds its capture root to `240x96`, moves real RN text/color behind the focus surface, and exposes step/freeze controls plus a sanitized report. It was not built or run. The first full suite correctly failed only because the plan omitted the required Expo Router fallback; after the recorded ruling, fixture config is green. Verification: targeted 3/3 PASS; focus/fixture/registry 47/47 PASS; broader focus/root/material set 65/65 PASS; full frontend 94/94 files, 593 PASS/3 existing DTO skips; typecheck PASS.
+The native fixture bounds its capture root to `240x96`, moves real RN text/color behind the focus surface, and exposes step/freeze controls plus a sanitized report. It was not built or run. The original targeted 3/3, full 593 and typecheck receipts remain historical but cannot establish self-contained delivery. Corrective verification is recorded below from a clean worktree containing the exact candidate patch and no product WIP.
 
 | Dimension | T2.5 status |
 | --- | --- |
-| unit | PASS: 3/3 targeted; 47/47 fixture/registry; 65/65 related; full 593 PASS/3 existing DTO skips |
-| function | PASS for offline selection/policy/compile-count/loan lifecycle assertions; actual native shader/capture function NOT_RUN |
+| unit | Corrective target 5/5 PASS and stage target 21/21 PASS; full clean suite FAIL with 4 unrelated contract-reference assertions, 555 PASS/3 existing skips |
+| function | PASS for offline capability-gate/fallback and invalidation contracts; actual bounded dynamic shader/capture function NOT_RUN because committed capture layers have no safe image lease |
 | visual | NOT_RUN: no iOS/Android moving-background source-product screenshots or human review |
 | motion | NOT_RUN: no native continuous/freeze/resume trajectory evidence |
 | simulation performance | NOT_RUN: native fixture was not built/run/profiled |
 | real-device performance | NOT_RUN: no matching package/device/Skia trace/three calibrated rounds |
 | stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart or native resource count |
-| typecheck | PASS: exit 0 |
+| typecheck | PASS in isolated exact candidate tree, exit 0; earlier dirty-checkout receipt is superseded |
 
-`material-focus` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Unit mocks prove controller contracts, not actual SkSL compilation, capture freshness, pixels, GPU cost or resource stability. This capability must not be promoted beyond the bounded representative before native review; `release_ready=false`.
+`material-focus` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Dynamic consumers are closed until a safe committed input lease exists and native freshness/resource behavior is verified. Unit mocks prove the capability contract, not actual SkSL compilation, capture freshness, pixels, GPU cost or resource stability. `release_ready=false`.
 
 ## T2.6 Login Isolation And Stage 2 Integration - 2026-11-23
 
@@ -637,4 +639,12 @@ Verification: `loginRenderingIsolation.test.tsx` 3/3 PASS; related login/registr
 | stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart/GPU resource evidence |
 | typecheck | PASS: exit 0 |
 
-`login-common-integration` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Stage 2 is locally IMPLEMENTED but NOT_APPROVED; visual/motion/performance/stability gates stay closed and `release_ready=false`. Stop after T2.6. Do not execute stage exit, T3, build/install or the Maestro orchestrator without a new explicit instruction and controlled prerequisites.
+`login-common-integration` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. T2.1-T2.4 and T2.6 have local implementation evidence; T2.5's actual dynamic capability is safely gated and remains unimplemented/unaccepted on the committed capture runtime. Stage 2 is NOT_APPROVED; visual/motion/performance/stability gates stay closed and `release_ready=false`. Stop after T2.6. Do not execute stage exit, T3, build/install or the Maestro orchestrator without a new explicit instruction and controlled prerequisites.
+
+### T2.5 Whole-Stage Review Correction
+
+Fresh-context review found one Critical and two Important issues in the original T2.5 evidence: the consumer imported an uncommitted `CaptureLayer`, the committed capture runtime had no safe loan, and the fixture changed its visual input without invalidating the capture graph. Regression-first correction gates dynamic sampling on a real lease and drives content/motion invalidation without modifying or committing the existing capture WIP. The CircleAction caller-opacity override concern is recorded as Minor and is not expanded into this T2.4-T2.6 correction.
+
+Corrective receipts are populated only from the isolated candidate/clean-head run; local fixture/unit output is not relabeled as native visual, motion, simulation performance, real-device performance or stability evidence.
+
+Isolated candidate verification, without product WIP: `focusMaterial.test.tsx` 5/5 PASS; the six Stage 2 target files 21/21 PASS; typecheck exit 0. Full frontend suite is FAIL: 85 files ran, 82 passed/3 failed; 555 tests passed, 4 failed and 3 existing DTO cases skipped. The four failures are `mobileRemediationContract.test.ts` reference status plus three contract/evidence/motion-ledger assertions reporting changed contract references. They are recorded rather than repaired because they pre-exist this rendering correction and fall outside T2.4-T2.6 Files. No final full-suite PASS is claimed.

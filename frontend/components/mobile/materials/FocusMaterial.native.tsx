@@ -5,6 +5,7 @@ import {
   RoundedRect,
   Shader,
   Skia,
+  type SkImage,
 } from '@shopify/react-native-skia';
 import {
   AccessibilityInfo,
@@ -16,10 +17,7 @@ import {
 } from 'react-native';
 
 import type { MaterialRecipe } from '../../../design/runtime/materialRecipes';
-import {
-  useLiveGlassBackdrop,
-  type CaptureLayer,
-} from '../glass/LiveGlassBackdrop.native';
+import { useLiveGlassBackdrop } from '../glass/LiveGlassBackdrop.native';
 import { resolveFocusMaterialPolicy } from './platformMaterialPolicy.native';
 
 const focusShader = `
@@ -57,7 +55,13 @@ type FocusMaterialProps = {
   width: number;
 };
 
-function findTarget(layers: readonly CaptureLayer[], targetId: string, ownerId: string) {
+type FocusCaptureLayer = {
+  id: string;
+  image: SkImage;
+  borrow?: () => { release(): void };
+};
+
+function findTarget(layers: readonly FocusCaptureLayer[], targetId: string, ownerId: string) {
   for (let index = layers.length - 1; index >= 0; index -= 1) {
     const layer = layers[index];
     if (layer.id === targetId && layer.id !== ownerId) return layer;
@@ -85,7 +89,16 @@ export function FocusMaterial({
   const [accessibilityReady, setAccessibilityReady] = useState(Platform.OS !== 'ios');
   const [reduceTransparency, setReduceTransparency] = useState(false);
   const diagnosticSent = useRef(false);
-  const effect = useMemo(() => Skia.RuntimeEffect.Make(focusShader), []);
+  const leaseAvailable = typeof target?.borrow === 'function';
+  const dynamicPrerequisitesReady = accessibilityReady
+    && active
+    && Boolean(target)
+    && leaseAvailable
+    && !reduceTransparency;
+  const effect = useMemo(
+    () => dynamicPrerequisitesReady ? Skia.RuntimeEffect.Make(focusShader) : null,
+    [dynamicPrerequisitesReady],
+  );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state: AppStateStatus) => {
@@ -115,6 +128,7 @@ export function FocusMaterial({
 
   const policy = resolveFocusMaterialPolicy({
     inputAvailable: accessibilityReady && active && Boolean(target),
+    leaseAvailable,
     platform: Platform.OS,
     reduceTransparency,
     skiaAvailable: Boolean(effect),

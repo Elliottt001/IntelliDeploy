@@ -10,7 +10,7 @@ Status: NOT_APPROVED / `release_ready=false`. This is a local implementation han
 | T2.2 | Native ordinary label semantics and audit-only glyph marker | `ef54eb1` | NOT_RUN |
 | T2.3 | Deterministic static alpha atmosphere and default login backdrop | `104455e` | NOT_RUN |
 | T2.4 | GlassCard/BottomNav ordinary native shells; legacy optics retained | `b797a55` | NOT_RUN |
-| T2.5 | Bounded local-input FocusMaterial and platform fallback policy | `38a7b59` | NOT_RUN |
+| T2.5 | Safe-lease-gated FocusMaterial contract; committed runtime uses bounded fallback | `38a7b59` + corrective commit | Dynamic native function NOT_RUN |
 | T2.6 | Memoized login static layer, controlled integration input and stage receipts | See accompanying commit | NOT_RUN |
 
 ## Capability Gate
@@ -21,7 +21,7 @@ Status: NOT_APPROVED / `release_ready=false`. This is a local implementation han
 | `NativeLabel` | Unit PASS for semantic text/font scaling contract | BrandHeader ordinary title only; VoiceOver/TalkBack NOT_RUN |
 | `decorativeAssets.atmosphere` | Hash/alpha/1x-3x/bounds/determinism PASS | Default login atmosphere connected; native color/visual review NOT_RUN |
 | ordinary shell recipes | Zero source Raster scheduling in local regression | GlassCard and BottomNav only; device composition/visual review NOT_RUN |
-| `FocusMaterial` | Local target selection/policy/loan lifecycle PASS | Fixture representative only; actual native SkSL/pixels/performance NOT_RUN |
+| `FocusMaterial` | Safe-lease capability gate, fallback and fixture invalidation unit PASS | Dynamic consumer closed: committed capture runtime has no safe image lease; actual native SkSL/pixels/performance NOT_RUN |
 | login rendering isolation | 100 input updates with one static-hero render in DOM regression | Native keyboard/touch/401/local-BOE function NOT_RUN |
 
 No capability is globally approved. New page consumers must remain closed until the applicable source/product visual review, platform behavior and performance evidence pass. T2.5 does not replace legacy focus effects outside its bounded fixture.
@@ -30,7 +30,7 @@ No capability is globally approved. New page consumers must remain closed until 
 
 | Dimension | Stage 2 result |
 | --- | --- |
-| unit | PASS: stage-targeted 59/59; full frontend 95/95 files, 596 PASS/3 existing DTO skips; typecheck PASS |
+| unit | Corrective target 5/5 PASS; Stage 2 target 21/21 PASS; full clean suite FAIL with 4 contract-reference assertions, 555 PASS/3 existing skips |
 | function | Offline component/controller/error/navigation assertions PASS; controlled native/local-BOE authentication NOT_RUN |
 | visual | NOT_RUN: no iOS/Android five-width, large-font, source-product, color/transparency human review |
 | motion | NOT_RUN: no native continuous press/input/focus/freeze-resume trajectory review |

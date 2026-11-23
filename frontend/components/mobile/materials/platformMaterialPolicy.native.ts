@@ -8,6 +8,7 @@ export type FocusMaterialPolicy = {
 
 export function resolveFocusMaterialPolicy(input: {
   inputAvailable: boolean;
+  leaseAvailable: boolean;
   platform: string;
   reduceTransparency: boolean;
   skiaAvailable: boolean;
@@ -19,9 +20,10 @@ export function resolveFocusMaterialPolicy(input: {
     dispersion: 0,
     refraction: 0,
   });
-  if (!input.skiaAvailable) return fallback('skia-unavailable');
   if (!input.inputAvailable) return fallback('input-unavailable');
+  if (!input.leaseAvailable) return fallback('safe-input-lease-unavailable');
   if (input.reduceTransparency) return fallback('reduced-transparency');
+  if (!input.skiaAvailable) return fallback('skia-unavailable');
   if (input.platform === 'ios') {
     return {
       mode: 'dynamic',
