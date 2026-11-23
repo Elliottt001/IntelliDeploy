@@ -23,13 +23,16 @@ export function buildInvocation({device,flow,output,credentials,environment=proc
  env:{...environment,MAESTRO_USERNAME:credentials.username,MAESTRO_PASSWORD:credentials.password,
  MAESTRO_APP_ID:credentials.appId??'',MAESTRO_JOB_ID:credentials.jobId??'',MAESTRO_DELIVERY_APP_ID:credentials.deliveryAppId??'',MAESTRO_OTHER_USERNAME:credentials.otherUsername??'',MAESTRO_OTHER_PASSWORD:credentials.otherPassword??'',MAESTRO_CLI_NO_ANALYTICS:'true'}};
 }
-export async function runAcceptance({device,flow,output,runRoot,maestro=process.env.MOBILE_MAESTRO??'maestro'}){
+/** @param {{device: string, flow: string, output: string, runRoot: string, maestro?: string, beforeSpawn?: () => unknown}} options */
+export async function runAcceptance({device,flow,output,runRoot,maestro=process.env.MOBILE_MAESTRO??'maestro',beforeSpawn=undefined}){
  const privatePath=resolve(runRoot,'credentials.json');
  if((await stat(privatePath)).mode&0o077) throw Error('Credentials must have private permissions');
  const credentials=JSON.parse(await readFile(privatePath,'utf8'));
  await stat(flow);await mkdir(output,{recursive:true,mode:0o700});
  const invocation=buildInvocation({device,flow,output,credentials});
  const startedAt=new Date().toISOString();let log='';
+ // No await between the caller's final scope check and child creation.
+ if(beforeSpawn!==undefined&&(typeof beforeSpawn!=='function'||beforeSpawn()!==true)) throw Error('Launch validation must synchronously return true');
  const child=spawn(maestro,invocation.args,{env:invocation.env,stdio:['ignore','pipe','pipe']});
  // Keep chunks private until complete: a secret may span chunk boundaries.
  child.stdout.on('data',data=>{log+=data});child.stderr.on('data',data=>{log+=data});

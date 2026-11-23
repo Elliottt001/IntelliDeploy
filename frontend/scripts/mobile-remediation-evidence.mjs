@@ -80,13 +80,70 @@ export function androidProcessorPlan({processor, trace, appId, layerName}) {
     {role: 'clock', sql: 'SELECT clock_id,ts-clock_value AS offset_ns FROM clock_snapshot ORDER BY clock_id,ts'}];
   return {queries: queries.map(query => ({...query, executable: 'python3', args: [processor, 'query', trace, query.sql]})), status: 'NOT_RUN', reason: 'Plan only; processor/layer/clock calibration and execution approval required'};
 }
-export function compileScenarioInput({scenario, appId, platform}) {
+function completeCommandsValid(commands, budget = {count: 0}, multiplier = 1) {
+  if (!Array.isArray(commands) || !commands.length) return false;
+  const simple = ['tapOn', 'assertVisible', 'assertNotVisible', 'swipe', 'back', 'hideKeyboard', 'inputText', 'eraseText', 'scroll', 'scrollUntilVisible', 'extendedWaitUntil', 'waitForAnimationToEnd', 'openLink'];
+  const credential = /^\$\{MAESTRO_(?:USERNAME|PASSWORD|OTHER_USERNAME|OTHER_PASSWORD|JOB_ID|DELIVERY_APP_ID)\}$/;
+  const staticValue = value => {
+    if (typeof value === 'string') return !value.includes('${');
+    if (value === null || typeof value === 'boolean') return true;
+    if (typeof value === 'number') return Number.isFinite(value);
+    if (Array.isArray(value)) return value.every(staticValue);
+    return value && typeof value === 'object' && Object.entries(value).every(([key, child]) => !key.includes('${') && staticValue(child));
+  };
+  for (const command of commands) {
+    if (!command || typeof command !== 'object' || Array.isArray(command) || Object.keys(command).length !== 1 || (budget.count += multiplier) > 10000) return false;
+    const [kind, value] = Object.entries(command)[0];
+    if (kind === 'repeat') {
+      if (!value || Object.keys(value).some(key => !['times', 'commands'].includes(key)) || !Number.isInteger(value.times) || value.times < 1 || value.times > 1000
+        || !completeCommandsValid(value.commands, budget, multiplier * value.times)) return false;
+    } else if (kind === 'runFlow') {
+      // Inline commands only: no external paths, scripts, env or conditions.
+      if (!value || Object.keys(value).length !== 1 || !completeCommandsValid(value.commands, budget, multiplier)) return false;
+    } else if (!simple.includes(kind) || (!(kind === 'inputText' && typeof value === 'string' && credential.test(value)) && !staticValue(value))) return false;
+    if (kind === 'openLink' && (typeof value !== 'string' || !/^intellideploy:\/\/[a-zA-Z0-9_/?=&%.-]*$/.test(value))) return false;
+  }
+  return true;
+}
+function readCompleteInput({scenario, appId, platform, runRoot, device, round, sourceHash, completeInput}) {
+  const empty = (status, reason) => ({status, reason, commands: [], flow: null, flowHash: null});
+  if (!completeInput) return empty('NOT_RUN', 'Composite scenario requires calibrated complete input; atomic actions cannot substitute');
+  const scope = `input:${scenario.task}:${scenario.name}:${device}:round-${round}`;
+  if (!approvalValid(completeInput, acceptanceContract().contractHash, scope) || !digest(sourceHash) || ![1, 2, 3].includes(round)
+    || completeInput.sourceHash !== sourceHash || completeInput.registryHash !== sha256(JSON.stringify(scenario))
+    || completeInput.task !== scenario.task || completeInput.scenario !== scenario.name || completeInput.device !== device
+    || completeInput.round !== round || completeInput.platform !== platform || completeInput.appId !== appId) return empty('REVIEW_REQUIRED', 'Complete input approval/source/registry/device/round scope missing or stale');
+  let flow;
+  try {
+    const bytes = privateFile(runRoot, completeInput.path);
+    if (!digest(completeInput.flowHash) || bytes.length > 1024 * 1024 || sha256(bytes) !== completeInput.flowHash) return empty('INVALID', 'Complete input hash/size mismatch');
+    flow = bytes.toString('utf8');
+    // Same JSON-line Maestro dialect as our atomic generator. Calibrated
+    // child flows must be inlined before approval; nothing is evaluated here.
+    const documents = flow.split(/^---\s*$/m);
+    if (documents.length !== 2) throw Error('Invalid document');
+    const header = {};
+    for (const line of documents[0].split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#'))) {
+      const match = /^(appId|name):\s*(.+)$/.exec(line);
+      if (!match || Object.hasOwn(header, match[1])) throw Error('Invalid header');
+      header[match[1]] = JSON.parse(match[2]);
+    }
+    if (header.appId !== appId || header.name !== undefined && (typeof header.name !== 'string' || header.name.includes('${'))) throw Error('Unbound header');
+    const commands = documents[1].split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#')).map(line => {
+      if (!line.startsWith('- ')) throw Error('Invalid command line');
+      return JSON.parse(line.slice(2));
+    });
+    if (!completeCommandsValid(commands)) throw Error('Unsafe/unbound commands');
+    return {status: 'VALIDATED_INPUT', reason: 'Bound complete input only, not device coverage or runtime acceptance', commands, flow, flowHash: completeInput.flowHash};
+  } catch (error) { return empty(error.code === 'ENOENT' ? 'NOT_RUN' : 'INVALID', 'Complete input absent or malformed/nonprivate/unsafe; content not emitted'); }
+}
+export function compileScenarioInput({scenario, appId, platform, runRoot = undefined, device = undefined, round = undefined, sourceHash = undefined, completeInput = undefined}) {
   const empty = (status, reason) => ({status, reason, commands: [], flow: null, flowHash: null});
   if (!scenario || !/^[a-zA-Z0-9_.]+$/.test(appId ?? '') || !scenario.platforms?.includes(platform)) return empty('INVALID', 'Invalid scenario/platform/appId');
   if (scenario.toolOnly) return empty('NOT_RUN', 'Tool-only scenario cannot drive App input');
   const registered = loadScenarioRegistry().scenarios.find(row => row.name === scenario.name && row.task === scenario.task);
   if (!registered || scenario.repeat !== registered.repeat || !scenario.actions?.length || scenario.actions.some(action => !registered.actions.some(allowed => JSON.stringify(allowed) === JSON.stringify(action)))) return empty('INVALID', 'Unregistered input, repetition or source testID');
-  if (registered.completeInputRequired || scenario.completeInputRequired) return empty('NOT_RUN', 'Composite scenario requires calibrated complete input; atomic actions cannot substitute');
+  if (registered.completeInputRequired || scenario.completeInputRequired) return readCompleteInput({scenario: registered, appId, platform, runRoot, device, round, sourceHash, completeInput});
   const commands = scenario.actions.map(action => action.kind === 'openLink' ? {openLink: action.uri}
     : action.kind === 'swipe' ? {swipe: {from: {id: action.id}, direction: action.direction, duration: action.durationMs}}
     : {[action.kind]: {id: action.id}});
@@ -148,9 +205,12 @@ function calibratedCollection(options, gate) {
   if (!approvalValid(calibration.approval, contract.contractHash, `tool-calibration:${env.platform}`) || calibration.sourceHash !== source.sourceHash
     || calibration.device !== options.device || calibration.appId !== env.appId || calibration.platform !== env.platform) return refuse('REVIEW_REQUIRED', 'Calibration approval/source/device scope missing or stale', ['Human actual-device calibration bound to tool/schema/source/device hashes']);
   const scenario = loadScenarioRegistry().scenarios.find(row => row.name === options.scenario);
-  const input = compileScenarioInput({scenario, appId: env.appId, platform: env.platform});
-  if (!input.flow || !approvalValid(env.inputApprovals?.[options.scenario], contract.contractHash, `input:${options.task}:${options.scenario}`)
-    || env.inputApprovals[options.scenario].flowHash !== input.flowHash) return refuse('REVIEW_REQUIRED', 'Complete task input not approved', ['Approved exact generated input hash plus complete task data/action overlay']);
+  const inputApproval = scenario.completeInputRequired ? env.inputApprovals?.[options.scenario]?.rounds?.[options.round] : env.inputApprovals?.[options.scenario];
+  const input = compileScenarioInput({scenario, appId: env.appId, platform: env.platform, runRoot: options.runRoot, device: options.device,
+    round: options.round, sourceHash: source.sourceHash, completeInput: inputApproval});
+  const inputValid = scenario.completeInputRequired ? input.status === 'VALIDATED_INPUT'
+    : input.flow && approvalValid(inputApproval, contract.contractHash, `input:${options.task}:${options.scenario}`) && inputApproval.flowHash === input.flowHash;
+  if (!inputValid) return refuse(scenario.completeInputRequired ? input.status : 'REVIEW_REQUIRED', 'Complete task input not approved', ['Private self-contained JSON-line Maestro input, exact flow/registry/source/device/round hash approval; calibrated child flows must be inlined']);
   const requiredTools = env.platform === 'android' ? ['adb', 'maestro', 'processor', 'identityProbe'] : ['xcrun', 'maestro', 'presentationExporter', 'identityProbe'];
   const tools = {};
   for (const name of requiredTools) {
@@ -181,11 +241,16 @@ export async function collectEvidence(options) {
     durationMs, runDirectory: directory, traceId: runId, tools});
   writeFileSync(plan.flow, flow, {mode: 0o600, flag: 'wx'});
   const inputHashes = {flow: flowHash, environment: sha256(privateFile(options.runRoot, 'approved-environment.json')), calibration: sha256(privateFile(options.runRoot, 'T0.4/calibration.json'))};
-  const run = (executable, args, input) => {
+  const beforeSpawn = () => {
     // Re-check all approvals/source immediately before each side effect.
     gate = collectionPreflight(options);
     if (gate.status !== 'READY_FOR_COLLECTION' || inputHashes.environment !== sha256(privateFile(options.runRoot, 'approved-environment.json'))
-      || inputHashes.calibration !== sha256(privateFile(options.runRoot, 'T0.4/calibration.json'))) throw Error('Scope changed');
+      || inputHashes.calibration !== sha256(privateFile(options.runRoot, 'T0.4/calibration.json')) || gate.prepared.flowHash !== flowHash
+      || sha256(privateFile(directory, 'input.yaml')) !== flowHash) throw Error('Scope changed');
+    return true;
+  };
+  const run = (executable, args, input) => {
+    beforeSpawn();
     const result = spawnSync(executable, args, {input, encoding: 'utf8', timeout: Math.max(60000, durationMs + 30000), maxBuffer: 16 * 1024 * 1024});
     commandsExecuted.push({executable, args, exitCode: result.status});
     if (result.status !== 0) throw Error('Controlled command failed');
@@ -207,9 +272,7 @@ export async function collectEvidence(options) {
     const start = plan.steps.find(step => step.role === 'trace-start');
     const tracePid = run(start.executable, start.args, config).trim();
     if (!/^\d+$/.test(tracePid)) throw Error('Perfetto startup not confirmed');
-    gate = collectionPreflight(options);
-    if (gate.status !== 'READY_FOR_COLLECTION') throw Error('Scope changed before input');
-    const nativeResult = await runAcceptance({device: options.device, flow: plan.flow, output: resolve(directory, 'native-input'), runRoot: options.runRoot, maestro: tools.maestro});
+    const nativeResult = await runAcceptance({device: options.device, flow: plan.flow, output: resolve(directory, 'native-input'), runRoot: options.runRoot, maestro: tools.maestro, beforeSpawn});
     commandsExecuted.push({role: 'native-input', flowHash, exitCode: nativeResult.exitCode});
     await delay(Math.max(0, durationMs + 1000 - (Date.now() - started)));
     const pull = plan.steps.find(step => step.role === 'trace-pull');

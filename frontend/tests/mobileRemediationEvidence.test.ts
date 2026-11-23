@@ -1,5 +1,5 @@
 import {afterAll, expect, test} from 'vitest';
-import {chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
@@ -235,3 +235,102 @@ test('incomplete composite input cannot be replaced by atomic actions', () => {
   const home = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'home-cards');
   expect(api.compileScenarioInput({scenario: {...home, completeInputRequired: true}, appId: identity.appId, platform: 'android'})).toMatchObject({status: 'NOT_RUN', commands: [], flow: null});
 });
+
+function completeInputFixture(commands: Record<string, unknown>[] = [{assertVisible: {id: 'home-card-store'}}, {back: null}]) {
+  const directory = realpathSync(mkdtempSync(resolve(root, 'complete-input-')));
+  const scenario = api.loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'navigation-integration');
+  const flow = `appId: "cn.elliotttzhang.intellideploy"\nname: "Offline input consumer fixture"\n---\n${commands.map(command => `- ${JSON.stringify(command)}`).join('\n')}\n`;
+  writeFileSync(resolve(directory, 'complete.yaml'), flow, {mode: 0o600});
+  const approval = {status: 'APPROVED', contractHash: acceptanceContract().contractHash,
+    scope: 'input:T1.6:navigation-integration:controlled-device:round-1', reviewer: 'offline-fixture-not-human-acceptance', at: '2026-11-23', evidenceHash: h,
+    path: 'complete.yaml', flowHash: sha256(flow), registryHash: sha256(JSON.stringify(scenario)), sourceHash: h,
+    task: 'T1.6', scenario: 'navigation-integration', device: identity.device, round: 1, platform: 'android', appId: identity.appId};
+  return {scenario, runRoot: directory, appId: identity.appId, platform: 'android', device: identity.device, round: 1, sourceHash: h, completeInput: approval, flow};
+}
+test('hash-approved complete input preserves the full command sequence instead of returning null or atomic substitutes', () => {
+  const fixture = completeInputFixture();
+  const result = api.compileScenarioInput(fixture);
+  expect(result).toMatchObject({status: 'VALIDATED_INPUT', flow: fixture.flow, flowHash: fixture.completeInput.flowHash,
+    commands: [{assertVisible: {id: 'home-card-store'}}, {back: null}]});
+  expect(result.status).not.toBe('PASS');
+});
+test('complete input approval cannot be reused across round, device, source, platform, app or registry revision', () => {
+  const fixture = completeInputFixture();
+  for (const change of [{round: 2}, {device: 'other-device'}, {sourceHash: 'a'.repeat(64)}, {platform: 'ios'}, {appId: 'other.app'}]) {
+    expect(api.compileScenarioInput({...fixture, ...change})).toMatchObject({status: 'REVIEW_REQUIRED', flow: null, commands: []});
+  }
+  expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, registryHash: 'a'.repeat(64)}})).toMatchObject({status: 'REVIEW_REQUIRED', flow: null});
+  expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, reviewer: ''}})).toMatchObject({status: 'REVIEW_REQUIRED', flow: null});
+});
+test('missing, changed, nonprivate and symlinked complete flows never produce executable input or leak content', () => {
+  const fixture = completeInputFixture();
+  expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, path: 'absent.yaml'}})).toMatchObject({status: 'NOT_RUN', flow: null});
+  for (const path of ['../complete.yaml', '/private/tmp/complete.yaml']) {
+    expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, path}})).toMatchObject({status: 'INVALID', flow: null});
+  }
+  symlinkSync(resolve(fixture.runRoot, 'complete.yaml'), resolve(fixture.runRoot, 'linked.yaml'));
+  expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, path: 'linked.yaml'}})).toMatchObject({status: 'INVALID', flow: null});
+  chmodSync(resolve(fixture.runRoot, 'complete.yaml'), 0o644);
+  expect(api.compileScenarioInput(fixture)).toMatchObject({status: 'INVALID', flow: null});
+  chmodSync(resolve(fixture.runRoot, 'complete.yaml'), 0o600);
+  writeFileSync(resolve(fixture.runRoot, 'complete.yaml'), 'private-content-must-not-leak');
+  const result = api.compileScenarioInput(fixture);
+  expect(result).toMatchObject({status: 'INVALID', flow: null});
+  expect(JSON.stringify(result)).not.toContain('private-content-must-not-leak');
+});
+test('complete flow validation blocks scripts, external children, runtime interpolation, lifecycle changes and network links', () => {
+  for (const command of [
+    {runFlow: {file: '${MOBILE_NAVIGATION_COLD_FLOW}'}}, {runFlow: {file: 'unbound-child.yaml'}},
+    {runScript: 'script.js'}, {evalScript: '${console.log(1)}'}, {assertTrue: '${true}'},
+    {launchApp: {clearState: true}}, {stopApp: null}, {clearState: null}, {openLink: 'https://production.example.invalid'},
+    {tapOn: {id: '${UNKNOWN_ID}'}}, {repeat: {times: 1000000, commands: [{back: null}]}},
+  ]) {
+    expect(api.compileScenarioInput(completeInputFixture([command]))).toMatchObject({status: 'INVALID', flow: null, commands: []});
+  }
+});
+test('complete input accepts bounded inline navigation and private runner credential placeholders without scripts', () => {
+  const commands = [{repeat: {times: 2, commands: [{runFlow: {commands: [{back: null}, {hideKeyboard: null}]}}]}},
+    {inputText: '${MAESTRO_USERNAME}'}, {openLink: 'intellideploy://settings'}];
+  expect(api.compileScenarioInput(completeInputFixture(commands))).toMatchObject({status: 'VALIDATED_INPUT', commands});
+});
+test('malformed or unresolved complete Maestro headers and empty commands are rejected even with matching hash', () => {
+  for (const flow of ['appId: "other.app"\n---\n- {"back":null}\n',
+    'appId: ${MAESTRO_APP_ID}\n---\n- {"back":null}\n', 'appId: "cn.elliotttzhang.intellideploy"\n---\n',
+    'appId: "cn.elliotttzhang.intellideploy"\n---\n- {broken}\n']) {
+    const fixture = completeInputFixture();
+    writeFileSync(resolve(fixture.runRoot, 'complete.yaml'), flow);
+    expect(api.compileScenarioInput({...fixture, completeInput: {...fixture.completeInput, flowHash: sha256(flow)}})).toMatchObject({status: 'INVALID', flow: null});
+  }
+});
+test('the actual collection gate consumes per-round complete input but stays closed before missing calibrated tools', async () => {
+  const fixture = completeInputFixture();
+  const {snapshot} = await import('../scripts/mobile-remediation-snapshot.mjs');
+  const source = snapshot();
+  expect(source.sourceStatus).toBe('PASS');
+  const contract = acceptanceContract();
+  const approval = (scope: string) => ({status: 'APPROVED', contractHash: contract.contractHash, scope,
+    reviewer: 'offline-fixture-not-device-calibration', at: '2026-11-23', evidenceHash: h});
+  const save = (path: string, value: unknown) => writeFileSync(resolve(fixture.runRoot, path), JSON.stringify(value), {mode: 0o600});
+  for (const path of ['T0.2', 'T0.3', 'T0.4']) mkdirSync(resolve(fixture.runRoot, path), {mode: 0o700});
+  save('source-manifest.json', source);
+  save('package-manifest.json', {...identity, sourceHash: source.sourceHash, buildSourceHash: source.sourceHash});
+  save('credentials.json', {username: 'offline-test', password: 'private-test-secret'});
+  save('T0.2/contract-check.json', {status: 'APPROVED', contractHash: contract.contractHash,
+    approvals: Object.fromEntries(['performance', 'input', 'material', 'motion'].map(scope => [scope, approval(scope)]))});
+  save('T0.3/motion-ledger.json', {status: 'APPROVED', sourceStatus: 'PASS', contractHash: contract.contractHash,
+    rows: contract.requiredMotions.map((sourceKey: string) => ({sourceKey})),
+    approvals: contract.requiredMotions.map((sourceKey: string) => ({sourceKey, recipeKey: `source:${sourceKey}`,
+      resolvedBehavior: 'offline-fixture-only', touchTrigger: 'offline-fixture-only', drivesJobCompletion: false, approval: approval(`motion:${sourceKey}`)}))});
+  save('T0.4/calibration.json', {device: identity.device, appId: identity.appId, platform: 'android', sourceHash: source.sourceHash,
+    approval: approval('tool-calibration:android')});
+  save('approved-environment.json', {status: 'APPROVED', approvedBy: 'offline-fixture-only', approvedAt: '2026-11-23',
+    environment: 'local', target: 'http://127.0.0.1:8000', targetApprovalHash: h, allowedScenarios: ['navigation-integration'],
+    serial: identity.device, platform: 'android', appId: identity.appId, process: identity.process, os: 'offline-fixture', refreshHz: 60, dataMode: 'offline-fixture-only',
+    inputApprovals: {'navigation-integration': {rounds: {1: {...fixture.completeInput, sourceHash: source.sourceHash}}}}});
+  const options = {task: 'T1.6', scenario: 'navigation-integration', device: identity.device, round: 1, runRoot: fixture.runRoot};
+  expect(await api.collectEvidence(options)).toMatchObject({status: 'NOT_RUN', reason: 'Calibrated adb unavailable', commandsExecuted: [],
+    dimensions: {function: 'NOT_RUN', visual: 'NOT_RUN', motion: 'NOT_RUN', performance: 'NOT_RUN', stability: 'NOT_RUN'}});
+  expect(await api.collectEvidence({...options, round: 2})).toMatchObject({status: 'NOT_RUN', reason: 'Complete task input not approved', commandsExecuted: []});
+  writeFileSync(resolve(fixture.runRoot, 'complete.yaml'), fixture.flow + '- {"back":null}\n');
+  expect(await api.collectEvidence(options)).toMatchObject({status: 'INVALID', reason: 'Complete task input not approved', commandsExecuted: []});
+}, 30000);

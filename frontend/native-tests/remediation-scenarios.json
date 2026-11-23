@@ -354,7 +354,7 @@
         "routes": ["/", "/login", "/register", "/password-recovery", "/privacy", "/settings", "/store", "/store/ranking", "/community", "/community/:id", "/chatbot", "/app-detail/:id", "/app-gallery", "/library/favorites", "/library/recent", "/notifications", "/billing"],
         "sourceNavigationSet": "ALL_NAVIGATE_TUPLES_FROM_T0.3_WITH_APPROVED_SEMANTICS",
         "sourceBindingScope": "CANONICAL98_SUPERSET_INCLUDES_ALL65_NAVIGATE_TUPLES_NOT_RUNTIME_APPROVAL",
-        "collectionInterfaceStatus": "BLOCKED_T0.4_COMPLETE_INPUT_CONSUMER_NOT_IMPLEMENTED",
+        "collectionInterfaceStatus": "COMPLETE_INPUT_CONSUMER_IMPLEMENTED_PRIVATE_ROUND_APPROVAL_AND_DEVICE_CALIBRATION_REQUIRED",
         "unresolvedMappings": "REVIEW_REQUIRED_EXCEPT_APPROVED_164:6118_TO_CHATBOT",
         "rounds": [1, 2, 3],
         "inputs": ["cold-warm-ready-false", "capture-failure", "every-route-system-back", "deep-links-next-account-isolation", "25-50-percent-reverse-interrupt-double-tap", "input-scroll-parallel"],
