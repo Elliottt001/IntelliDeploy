@@ -464,6 +464,19 @@
     {
       "name": "text-header",
       "task": "T2.2",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/nativeLabel.test.tsx",
+        "inputs": ["long-chinese-english-emoji", "font-scale-1-and-large", "voiceover-talkback-read-once", "fixed-brand-vector", "ordinary-title-zero-glyph-paths"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "screenReaderStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-text-header-input-overlay", "five-width-and-large-font-source-product-review", "voiceover-and-talkback-recording", "three-display-input-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

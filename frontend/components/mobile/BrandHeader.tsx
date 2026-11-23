@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import {
@@ -8,6 +8,7 @@ import {
 } from '../../design/figmaComponentEvidence';
 import { mobileColors } from '../../theme/tokens';
 import { mobileFontFamilies } from '../../theme/typography';
+import { NativeLabel } from './NativeLabel.native';
 
 type BrandHeaderProps = {
   action?: ReactNode;
@@ -55,14 +56,30 @@ function BrandMark() {
 function BrandCopy({ subtitle, title }: { subtitle: string; title: string }) {
   return (
     <View style={styles.brand}>
-      <View accessibilityLabel={title} style={styles.brandMarkWrapper}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.brandMarkWrapper}>
         <BrandMark />
       </View>
       <View style={styles.copy}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <NativeLabel
+          accessibilityRole="header"
+          color={mobileColors.text}
+          fontFamily={mobileFontFamilies.inter}
+          fontSize={14}
+          fontWeight="700"
+          letterSpacing={0.1}
+          lineHeight={17}
+          numberOfLines={0}
+          text={title}
+        />
+        <NativeLabel
+          color={mobileColors.muted}
+          fontFamily={mobileFontFamilies.inter}
+          fontSize={5}
+          lineHeight={7}
+          numberOfLines={0}
+          text={subtitle}
+          textAlign="center"
+        />
       </View>
     </View>
   );
@@ -112,20 +129,5 @@ const styles = StyleSheet.create({
   },
   copy: {
     justifyContent: 'center',
-  },
-  title: {
-    color: mobileColors.text,
-    fontFamily: mobileFontFamilies.inter,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 0.1,
-    lineHeight: 17,
-  },
-  subtitle: {
-    color: mobileColors.muted,
-    fontFamily: mobileFontFamilies.inter,
-    fontSize: 5,
-    lineHeight: 7,
-    textAlign: 'center',
   },
 });

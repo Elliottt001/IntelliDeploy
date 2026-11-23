@@ -530,3 +530,21 @@ TDD RED executed four runnable assertions: the existing circle recomposed the so
 | stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
 
 `material-circle` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection. Required next condition before T2.2 consumption is the explicit reviewed-plan allowance to continue with external dimensions recorded NOT_RUN; no material visual capability is marked approved, `release_ready=false`.
+
+## T2.2 Native Ordinary Labels - 2026-11-23
+
+BASE=`920c7ca`; the user explicitly instructed continuous T2.1-T2.3 execution with independent commits, so T2.2 proceeds without relabeling T2.1's native visual/performance gates. Entry hashes: BrandHeader `e64f833a628beda3d8443d8e509f2c5557307ab4`, FigmaText `e8a55daf40cb7f558ba12e4aa1714b4dae892b56`, registry `105e31b2bb2df55367117f6000365ff1aa8b72ff`, progress `14855e972ce110f8a775559059ef4e29c6c7c83b`. No font/resource/dependency changes, build/package identity, device, API, database or remote operation.
+
+Planning-postdate audit found BrandHeader custom copy already used native Text, so the task did not replace it redundantly. TDD RED: 3 expected failures/1 existing pass exposed absent explicit fontScale/line contract, duplicate custom-title accessibility, and no FigmaText audit-only marker; the fixed brand vector was already byte-derived and passed. GREEN: 4/4 targeted; related BrandHeader/design/source-glyph set 23/23 with the reviewed local read-only source path; full frontend 91/91 files, 585 PASS/3 existing DTO skips; typecheck PASS. NativeLabel carries real text, existing typography, baseline metrics, line count and semantic role. Default fixed brand vectors and all non-representative FigmaText consumers remain unchanged.
+
+| Dimension | T2.2 status |
+| --- | --- |
+| unit | PASS: 4/4 targeted; 23/23 related; full 585 PASS/3 existing DTO skips |
+| function | PASS for offline long-text/fontScale contract/single-label/zero-path assertions; native screen reader scenario NOT_RUN |
+| visual | NOT_RUN: no five-width/two-platform/large-font source-product human review |
+| motion | NOT_RUN: no native continuous trace; this label task does not assert motion parity |
+| simulation performance | NOT_RUN: no approved matching simulation package/trace |
+| real-device performance | NOT_RUN: no matching package/device/calibrated three-round display/input trace |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
+
+`text-header` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection, VoiceOver and TalkBack. Unit/fixture semantics do not certify native baseline, fallback font, truncation or reader order. No T2.2 failure is hidden; `release_ready=false`.
