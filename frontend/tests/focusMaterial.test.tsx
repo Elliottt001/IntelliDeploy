@@ -240,3 +240,20 @@ test('platform policy distinguishes iOS, Android, reduced transparency, and miss
     inputAvailable: true, leaseAvailable: false, platform: 'ios', reduceTransparency: false, skiaAvailable: true,
   })).toMatchObject({ mode: 'fallback', reason: 'safe-input-lease-unavailable' });
 });
+
+test('a target retired before loan acquisition is never submitted to the canvas', async () => {
+  const target = layer('focus-target', 'retired-image');
+  target.borrow.mockImplementation(() => { throw new Error('Capture image loan is released'); });
+  native.live = { appState: 'active', layers: [target] };
+  const { host } = mount(createElement(FocusMaterial, {
+    height: 96,
+    ownerId: 'focus-owner',
+    recipe: dynamicFocusMaterialRecipe,
+    targetId: 'focus-target',
+    width: 240,
+  }));
+  await act(async () => undefined);
+  expect(target.borrow).toHaveBeenCalledTimes(1);
+  expect(host.querySelector('[data-testid="focus-canvas"]')).toBeNull();
+  expect(host.querySelector('[data-testid="focus-material-fallback"]')).not.toBeNull();
+});

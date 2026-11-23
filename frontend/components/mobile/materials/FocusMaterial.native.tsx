@@ -89,6 +89,7 @@ export function FocusMaterial({
   const [accessibilityReady, setAccessibilityReady] = useState(Platform.OS !== 'ios');
   const [reduceTransparency, setReduceTransparency] = useState(false);
   const diagnosticSent = useRef(false);
+  const [loanState, setLoanState] = useState<{ target: FocusCaptureLayer; acquired: boolean } | null>(null);
   const leaseAvailable = typeof target?.borrow === 'function';
   const dynamicPrerequisitesReady = accessibilityReady
     && active
@@ -135,20 +136,35 @@ export function FocusMaterial({
   });
 
   useEffect(() => {
-    if (policy.mode !== 'dynamic' || !target) return;
-    const loan = target.borrow?.();
-    return () => loan?.release();
+    if (policy.mode !== 'dynamic' || !target?.borrow) {
+      setLoanState(null);
+      return;
+    }
+    let loan: { release(): void };
+    try {
+      loan = target.borrow();
+    } catch {
+      // The publication may have been retired before this commit acquired it.
+      setLoanState({ target, acquired: false });
+      return;
+    }
+    setLoanState({ target, acquired: true });
+    return () => loan.release();
   }, [policy.mode, target]);
+
+  const hasLoan = loanState?.target === target && loanState?.acquired === true;
 
   useEffect(() => {
     if (!accessibilityReady || diagnosticSent.current || !onDiagnostic) return;
+    if (policy.mode === 'dynamic' && loanState?.target !== target) return;
     const emit = () => {
       if (diagnosticSent.current) return;
       diagnosticSent.current = true;
+      const loanFailed = policy.mode === 'dynamic' && !hasLoan;
       onDiagnostic({
-        mode: policy.mode,
+        mode: loanFailed ? 'fallback' : policy.mode,
         platform: policy.platform,
-        reason: policy.reason,
+        reason: loanFailed ? 'safe-input-lease-unavailable' : policy.reason,
         targetAvailable: Boolean(target),
       });
     };
@@ -158,9 +174,9 @@ export function FocusMaterial({
     }
     const timer = setTimeout(emit, 1000);
     return () => clearTimeout(timer);
-  }, [accessibilityReady, onDiagnostic, policy.mode, policy.platform, policy.reason, target]);
+  }, [accessibilityReady, hasLoan, loanState, onDiagnostic, policy.mode, policy.platform, policy.reason, target]);
 
-  if (policy.mode !== 'dynamic' || !target || !effect) {
+  if (policy.mode !== 'dynamic' || !target || !effect || !hasLoan) {
     return (
       <View
         pointerEvents="none"
