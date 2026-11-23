@@ -72,3 +72,54 @@ Required next actions: explicitly authorize returning to T0.4 to implement and r
 ## Subsequent Human Decision - 2026-11-23
 
 The user viewed all five billing baseline/actual/difference pairs and explicitly accepted the differences/current implementation. The T1.5 layout decision is now HUMAN_ACCEPTED_LOCAL_EXCEPTION for Web fixture origin-back/title/content displacement at320/360/375/390/430 only. Evidence-set hash=b08e014d2f1e3e793ce7fd752d6c0de7e3fad899322a54c8d82ab6a9862b5d85 (ordered width/baselineHash/actualHash JSON; retained pair paths recorded in progress). The historical FAIL above, thresholds and baseline images remain unchanged; no automated PASS or native approval is inferred. The user separately authorized the T0.4 input-consumer correction. Stage exit, remaining semantic/calibration/native gates and release_ready=false are unchanged.
+
+## Current Offline Completion Audit - 2026-11-23
+
+User requests all feasible non-device T0/T1 work, not stage exit or stage2. The old missing-input-consumer blocker above was fixed in5d66180; the old missing35-source-key binding was already fixed in T1.6. T0.3's generic ledger now records the approved164:6118 -> /chatbot mapping with T1.3-only metadata (ea2c603), preserving raw tuple identity and REVIEW_REQUIRED runtime status. The four-scope contract review package (9679663), baseline dependency/before-identity update (d676f58) and current source re-lock (1ceae8f) are independently committed. No T1 product code needed another change in this audit.
+
+All locally runnable unit regressions now ran with the existing read-only Figma source and Python3.13.15/Pydantic interpreter:89 files/580 PASS/zero skips; typecheck PASS. This includes the three formerly skipped DTO checks. Exact T1.1-T1.3 prescribed suites43 PASS; additional tool/cache/auxiliary/safety/boundary suites127 PASS. Initial missing-design-env invocation failure18 FAIL/545 PASS/17 skipped is retained, followed by corrected green runs, not omitted.
+
+Fresh private Web mirror /private/tmp/intellideploy-offline-web-scope-unuXQr has858 byte-verified current source inputs, reuses installed node_modules and byte-identical existing api-client/dist. Targets are fixture loopback9199/Expo8086 and motion-fixture8187 only. No real API/database/device/build/install/dependency or production operation. Original WIP/images/reports remain untouched. All receipts are under /private/tmp/intellideploy-remediation-T1.1-3-CSNyhY:
+
+| Offline check | Observed result | Receipt |
+| --- | --- | --- |
+| Full frontend unit | 580 PASS / zero skips | offline-close-full.log |
+| Typecheck | PASS / exit0 | offline-close-typecheck.log |
+| Full255-test Web integration | 250 PASS /5 FAIL / exit1; only billing320/360/375/390/430 pixel comparisons | offline-web-integration-current.log |
+| Approved-product formal images | All26 PASS within the full integration | same full-run log |
+| Strict Figma comparison | 2 PASS /24 FAIL / exit1, unchanged threshold | offline-web-strict-comparison.log |
+| Supplemental route interaction completion | 5 PASS in existing capture mode; all9 routes per width visited | offline-web-support-capture.log |
+| Separate Web motion fixture | 8 PASS; source control/route numeric playback only | offline-web-motion.log |
+| Billing exception identity | Five actual/baseline pairs match prior accepted evidence set exactly | offline-billing-pair-match.json |
+
+The five billing FAILs are still automated FAIL, with the same human exception evidenceSetHash b08e014d2f1e3e793ce7fd752d6c0de7e3fad899322a54c8d82ab6a9862b5d85. Original full-run traces and supplemental screenshots were copied into private offline-web-regression-results and offline-web-regression-supplemental before any follow-up capture. Since a billing pixel FAIL truncates that width's later route assertions, the existing MOBILE_VISUAL_MODE=capture mode separately completed all45 route/width visits without changing test code, baseline or threshold. Its5 PASS certify Web fixture interaction only, not visual approval. The separate8 motion-fixture tests are neither98 native motions nor simulation/real-device performance. Nonfatal Metro cache ENOENT/Expo compatibility/Node warnings are retained; no upgrades attempted.
+
+### Twelve-Task Readiness
+
+In this table LOCAL_PASS means offline code/fixture behavior only; the accompanying NOT_RUN is native/controlled API acceptance. Visual and motion columns are native dimensions; local image/motion results are separately reported above. Unit PASS is the current full580-test result, not a per-task native receipt. SIM/REAL are simulation/real-device performance. No task is signed all-dimension PASS.
+
+| Task | Offline deliverable disposition | Unit | Function | Visual | Motion | SIM | REAL | Stability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T0.1 | Source/WIP re-locked; package identity absent | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T0.2 | Frozen references checked; four-scope human package prepared, pending approval | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T0.3 | Exact98 ledger/recipes and known mapping synchronized; remaining decisions pending | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T0.4 | Complete-input/launch guard implemented; actual raw-adapter calibration/completion still blocked | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T0.5 |42-alias baseline scope/refusal prepared; no real before capture | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T0.6 | Auth/Job/draft/idempotency/delivery safety sentinels exercised; controlled safety absent | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.1 | Click/readiness separation implemented and regressions green | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.2 | Stack/session/origin policy implemented and regressions green | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.3 | Finite live adapter implemented; source trajectory/human/native approval pending | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.4 | Capture ownership/status/release implemented and regressions green | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.5 | Shared auxiliary interaction implemented; unchanged local billing exception retained | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+| T1.6 | Full local integration refreshed;17 routes/98 tuples inventoried, complete native input pending | PASS | LOCAL_PASS / NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN | NOT_RUN |
+
+### Remaining Conditions, Not Only A Phone
+
+- T0.2 needs real human performance/input/material/motion decisions bound to the unchanged contract hash. Execution authorization and billing/T1.3 exceptions do not approve these scopes.
+- T0.3 still has five unresolved target rows (two168:6258, two null SCROLL_TO, one270:25363),45 hover rows and10 prototype-timing rows needing per-tuple review. No guessed route/touch/Job semantics were added.
+- Complete input preparation needs approved local/BOE accounts/Job/content/operation and sandbox scope, exact private composed self-contained flows, fault/boot/restart controls and clock evidence. Repository orchestrators are not those calibrated child inputs. No real protected data or secrets were invented.
+- Controlled embedded source/package/loaded-bundle identity and build/install authorization are absent. Existing Maestro/Perfetto processor paths remain unidentified; adb/Xcode/xctrace presence alone is insufficient. No dependency installation is authorized.
+- T0.4 still requires completion/calibration of raw-evidence adapters against actual tools/traces, including iOS recorder readiness/export/clock handshake. verifyEvidence deliberately still ends NOT_RUN after prerequisites; connecting a phone does not automatically make it accept evidence. No fictional iOS schema or signed-manifest-only PASS was implemented.
+- T0.5 needs valid preserved pre-remediation source/package/data for a real before comparison; current post-T1 code cannot be relabeled before. All native function/visual/continuous motion/three-round performance and20min/lifecycle/restart evidence remains absent.
+
+Current product sourceHash3b7f4c330a0fb5876f12b6860c24b8b42848d9602a7de9f59c4d32be4703460d/858 inputs, source PASS;856 entry inputs unchanged and only T0.3 script/test differ. Fig/Kiwi unchanged; package hashes null. This finishes the feasible offline implementation/test/documentation pass under current conditions, not all twelve tasks' runtime acceptance. Stage exit remains NOT_APPROVED; release_ready=false. Wait for missing approvals/controlled prerequisites and explicit exit/next-stage instruction.
