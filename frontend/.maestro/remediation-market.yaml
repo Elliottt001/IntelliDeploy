@@ -1,0 +1,23 @@
+# Controlled orchestrator only. Private child flows must be reviewed, inlined
+# and hash-approved per device/platform/round before collection. This file does
+# not build, install, launch, authenticate, call an API or authorize a device.
+# Store, ranking and community receipts remain independent in every round; a
+# failed or missing child never averages into another page's result.
+appId: ${MAESTRO_APP_ID}
+name: T4.6 controlled market acceptance
+---
+- {"assertTrue":"${MOBILE_MARKET_INPUT_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_MARKET_TARGET_ENV == \"local\" || MOBILE_MARKET_TARGET_ENV == \"boe\"}"}
+- {"assertTrue":"${MOBILE_MARKET_SOURCE_BUILD_DEVICE_SCOPE_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_MARKET_REAL_DATA_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_MARKET_STORE_ROUND_FLOW}","env":{"MARKET_SCENARIO":"store","MARKET_ROUND":"1","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"search,favorite,carousel,reaction,preview-fallback,ordinary-resource-fallback"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_RANKING_ROUND_FLOW}","env":{"MARKET_SCENARIO":"ranking","MARKET_ROUND":"1","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"real-page-count,paginate,retry,return-anchor,keyboard"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_COMMUNITY_ROUND_FLOW}","env":{"MARKET_SCENARIO":"community","MARKET_ROUND":"1","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"horizontal-drag,vertical-scroll,diagonal-intent,keyboard-search,paginate,avatar,reaction,notifications"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_STORE_ROUND_FLOW}","env":{"MARKET_SCENARIO":"store","MARKET_ROUND":"2","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"search,favorite,carousel,reaction,preview-fallback,ordinary-resource-fallback"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_RANKING_ROUND_FLOW}","env":{"MARKET_SCENARIO":"ranking","MARKET_ROUND":"2","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"real-page-count,paginate,retry,return-anchor,keyboard"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_COMMUNITY_ROUND_FLOW}","env":{"MARKET_SCENARIO":"community","MARKET_ROUND":"2","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"horizontal-drag,vertical-scroll,diagonal-intent,keyboard-search,paginate,avatar,reaction,notifications"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_STORE_ROUND_FLOW}","env":{"MARKET_SCENARIO":"store","MARKET_ROUND":"3","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"search,favorite,carousel,reaction,preview-fallback,ordinary-resource-fallback"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_RANKING_ROUND_FLOW}","env":{"MARKET_SCENARIO":"ranking","MARKET_ROUND":"3","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"real-page-count,paginate,retry,return-anchor,keyboard"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_COMMUNITY_ROUND_FLOW}","env":{"MARKET_SCENARIO":"community","MARKET_ROUND":"3","MARKET_MINIMUM_ACTIVE_MS":"10000","MARKET_REQUIRED_ACTIONS":"horizontal-drag,vertical-scroll,diagonal-intent,keyboard-search,paginate,avatar,reaction,notifications"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_CONTINUOUS_FLOW}","env":{"MARKET_PHASE":"continuous","MARKET_MINIMUM_CONTINUOUS_MS":"1200000","MARKET_BACKGROUND_CYCLES":"5","MARKET_IMPLICIT_RESTART_ALLOWED":"false"}}}
+- {"runFlow":{"file":"${MOBILE_MARKET_RESTART_FLOW}","env":{"MARKET_PHASE":"explicit-restart","MARKET_EXPLICIT_RESTART_REQUIRED":"true"}}}

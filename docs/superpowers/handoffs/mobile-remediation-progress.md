@@ -935,3 +935,22 @@ Ruling: T3.1 has an opt-in native settings diagnostic but no device-approved nat
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The `market-rendering` row records exact offline inputs and explicitly leaves native reaction plus all device-dependent gates `NOT_RUN_NO_DEVICE`. No collect/verify command was attempted. No dependency, build, install, remote/API/database, deployment or production operation occurred.
+
+## 2026-11-23 T4.6 Store, Ranking And Community Integration Acceptance
+
+BASE `7fd0a53`. This evidence-only Task changed no product implementation. Its prescribed T4.5 regression was already GREEN at entry (4/4), so no product failure was manufactured. The missing integration evidence contract was added instead: a controlled orchestrator requires store, ranking and community as independent subscenarios in each of rounds 1/2/3, forwards exact action requirements, and separates the 20-minute no-implicit-restart window from the explicit restart window.
+
+Offline inspection parsed all 15 commands and confirmed 11 child flows, all three subscenarios in every round, `1200000ms` continuous input and a separate restart. With no private mode-0600 per-round flow, hash approval, controlled build/data or device, `compileScenarioInput` correctly returned `NOT_RUN`, empty commands and null flow. This is the required admission failure, not a native FAIL or PASS.
+
+| Dimension | T4.6 status |
+| --- | --- |
+| unit | PASS: prescribed regression 4/4; evidence/registry suite with target 44/44; source-enabled full frontend 104 files, 662 PASS/3 existing DTO skips |
+| function | PASS only for offline scenario partitioning and closed input admission; native store/ranking/community actions, real pagination counts, keyboard/mixed gesture and safety sentinels NOT_RUN |
+| visual | NOT_RUN: no device for page03/page40/page59/page60, five widths/Android-dp, large-font, ordinary fallback or human source-product review |
+| motion | NOT_RUN: no device for carousel/reaction/avatar/two DRAG tuples, continuous interruption/reverse or source-duration review |
+| simulation performance | NOT_RUN: no identified matching simulator package, Release bundle, active input or presentation trace |
+| real-device performance | NOT_RUN: user confirmed no physical device; nine independent scene-round receipts per platform do not exist |
+| stability | NOT_RUN: no device for 20min continuous, five lifecycle cycles without implicit restart, resource evidence or separate restart |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The `market-integration` row binds the four frames, independent round policy, real-pagination requirement, mixed keyboard/gesture requirement, ordinary resource fallback and stable motion identities. `mobile-remediation-stage-4-results.md` records the stage-wide local results and keeps `release_ready=false`. No collect/verify command was attempted, and no dependency, build, install, remote/API/database, deployment or production operation occurred. Stop after T4.6; Stage 5 and the Stage 4 exit await explicit user instruction.

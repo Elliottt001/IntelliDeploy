@@ -1069,6 +1069,27 @@
     {
       "name": "market-integration",
       "task": "T4.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-market.yaml",
+      "evidenceMapping": {
+        "regressions": ["frontend/tests/storeCarouselIsolation.test.tsx", "frontend/tests/rankingVirtualization.test.tsx", "frontend/tests/communityRailPlatform.test.tsx", "frontend/tests/communityVirtualization.test.tsx", "frontend/tests/marketRenderingMigration.test.tsx"],
+        "formalFrames": ["page03:270:26597", "page40:825:6804", "page59:168:6358", "page60:825:6452"],
+        "subscenarios": ["store", "ranking", "community"],
+        "rounds": [1, 2, 3],
+        "roundPolicy": "EACH_SUBSCENARIO_PLATFORM_ROUND_INDEPENDENT_NO_AVERAGING",
+        "inputs": ["store-search-favorite-carousel-reaction-preview-resource-fallback", "ranking-real-page-count-pagination-retry-return-anchor-keyboard", "community-horizontal-vertical-diagonal-keyboard-pagination-avatar-reaction-notifications"],
+        "sourceTuples": ["[\"825:5887\",\"825:6693\",\"DRAG\",\"NAVIGATE\",\"825:6452\"]", "[\"825:6488\",\"825:6694\",\"DRAG\",\"NAVIGATE\",\"168:6358\"]", "reaction:228:19794->228:19793->228:19791->228:19792", "avatar:825:6080->188:16338"],
+        "paginationEvidence": "REAL_API_PAGE_CURSOR_COUNT_REQUIRED_FIXTURE_COUNTS_REJECTED",
+        "mixedInputEvidence": "HORIZONTAL_VERTICAL_DIAGONAL_AND_KEYBOARD_SAME_ROUND_REQUIRED",
+        "ordinaryResourceFallbackEvidence": "REAL_PREVIEW_ERROR_AND_ORDINARY_TEXT_MATERIAL_REQUIRED",
+        "nativeFunctionStatus": "NOT_RUN_NO_DEVICE_BUILD_OR_CONTROLLED_DATA",
+        "visualStatus": "NOT_RUN_NO_DEVICE",
+        "motionStatus": "NOT_RUN_NO_DEVICE",
+        "simulationPerformanceStatus": "NOT_RUN_NO_MATCHING_PACKAGE_OR_SIMULATOR",
+        "realDevicePerformanceStatus": "NOT_RUN_NO_DEVICE",
+        "stabilityStatus": "NOT_RUN_NO_DEVICE",
+        "requiredEvidence": ["approved-local-or-boe-real-market-data", "matching-release-source-build-bundle-identity", "per-round-private-complete-input", "four-frame-five-width-large-font-source-product-review", "raw-source-tuple-continuous-trajectories", "three-independent-active-rounds-per-scene-platform", "20min-five-lifecycle-cycles-no-implicit-restart-and-separate-restart"]
+      },
       "platforms": [
         "android",
         "ios"
