@@ -1119,3 +1119,19 @@ The offline compiler checks the pinned Figma and Kiwi hashes, verifies authored 
 | typecheck | PASS after correcting the generated-token type index |
 
 An initial supplemental source-glass run without `INTELLIDEPLOY_FIGMA_SOURCE` failed three source-only checks; the specified local design source was then used and those checks pass. Historical native/visual failures are unchanged; `release_ready=false`. Before T6.4: explicit next-task instruction, recheck the new baseline and evidence scope, obtain authorized local export/controlled package plus measured module graph and native visual evidence before enabling dependent runtime consumption. No T6.4 work, stage exit, build/install, API, device, database, remote or production operation in this task.
+
+## 2026-11-23 T6.4 Platform home entry (offline delivery)
+
+Base `df68b0d`, clean index/tree. Source snapshot PASS `549ba97a7e89f9e1a6df61b66f835f6b0720f3b3d2e2ff0b09f74659bd9820bb`, build/bundle hashes null. Native entry imports only the existing MobileHome and the shared entry remains extensionless. The Web entry is a byte-for-byte move of the previous implementation, preserving landing actions, theming and mobile-preview flag. No new runtime-design consumer or source-ledger import.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 assertions (both native entry selections imported marketing), Web guard already passed. GREEN 3 target + 22 auth/navigation sentinels; typecheck PASS |
+| function | Offline static entry guard and auth/navigation regression PASS; real Metro graph and native startup/data NOT_RUN |
+| visual | NOT_RUN: no controlled Web/native screenshot and source/product review |
+| motion | NOT_RUN: no native startup/navigation recording |
+| simulation performance | NOT_RUN: no controlled matching simulated package |
+| real-device performance | NOT_RUN: no matching loaded package, identified devices or active rounds |
+| stability | NOT_RUN: no continuous/lifecycle/restart evidence |
+
+Private receipts `/private/tmp/intellideploy-stage6-next.YHUjT5`. No separately authorized local Metro export or native build; no actual module exclusion, size or startup gain claimed. Required to close: authorized Android/iOS export including source maps and exact source/map/bundle hashes, then controlled loaded package and startup/visual evidence. T6.5 offline account-boundary work does not consume the unverified module graph or change the platform entries. `release_ready=false`.

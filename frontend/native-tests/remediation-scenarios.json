@@ -1445,9 +1445,9 @@
       "repeat": 3,
       "requiredConditions": [
         "Explicit local/BOE environment/device/input approval",
-        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
-        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
-        "Native A/B probe requires separately approved alternative and matching source/material scope"
+        "Authorized native Metro export with source map, then matching preinstalled package and loaded bundle; record source, map and JS/bytecode hashes",
+        "Inspect Android/iOS maps for MobileHome and absence of Web marketing modules; verify Web landing and the explicit mobile preview independently",
+        "Controlled cold/warm login and home with matching startup data; measure first interaction and keep idle/lifecycle runs separate"
       ],
       "windows": {
         "minimumActiveMs": 10000,
