@@ -1260,7 +1260,7 @@
         "fixturePolicy": "SOURCE_FIXTURE_ONLY_NEVER_REAL_JOB_OR_DELIVERY_EVIDENCE",
         "deliveryPolicy": "SEPARATE_APPROVAL_AND_RETURN_WITHOUT_IMPLICIT_RESTART",
         "stabilityPolicy": "CONTINUOUS_20MIN_FIVE_LIFECYCLE_CYCLES_AND_SEPARATE_EXPLICIT_RESTART",
-        "dependencyStatus": "BLOCKED_PENDING_T2.5_T5.4_T5.5",
+        "dependencyStatus": "T5.4_UI_MOTION_PENDING_AND_NATIVE_EVIDENCE_NOT_RUN",
         "nativeFunctionStatus": "NOT_RUN",
         "visualStatus": "NOT_RUN",
         "motionStatus": "NOT_RUN",
@@ -1297,6 +1297,12 @@
     {
       "name": "product-folder",
       "task": "T5.4",
+      "offlineEvidence": {
+        "regressions": ["tests/productGpuScene.test.ts", "tests/productFolderPlatformMotion.test.tsx"],
+        "scope": "PATH_AND_GLYPH_REUSE_AND_CAPTURE_LOANS_ONLY",
+        "uiMotionMigration": "PENDING",
+        "nativeStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"

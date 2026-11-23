@@ -27,3 +27,15 @@ The review template is not a runnable input by itself. For each platform and eac
 Baseline admission emitted a review-only atomic fallback despite missing complete input. The registry now requires complete input: `compileScenarioInput` returns `NOT_RUN` with zero commands and no flow for missing approval in all six platform/round combinations. JSON-line checks also confirmed separate source/real/delivery flows and distinct continuity/restart inputs. These are offline input checks, not evidence of Maestro, rendering, motion or real delivery. Source-enabled frontend: 107 suites passed, 684 passed / 3 existing skips. Typecheck passed. Source hash `cfe00bf0095c68a7b9e58c0cb2c717a2ad9c7997240954af9e732a0b6927c7da`, 896 inputs, artifact hash absent. Local/BOE service and device acceptance, Web fixture E2E and visual comparison were not run in this partial handoff.
 
 To resume: verify the current T2.5 lease/freshness/visual gate on the supported platforms with matching approved package/device evidence; then implement and independently verify T5.4 and T5.5. T5.6 real acceptance also requires private approved per-round command input, matching embedded/loaded bundle, controlled API/Worker/accounts/Job and separately authorized delivery target. No stage exit or T6 authorized.
+
+## No-device implementation follow-up on local main
+
+The blocked rows above describe the first handoff. The user explicitly allowed product implementation without device evidence and requested local `main`. Both earlier commits (`993e959`, `54c0626`) were fast-forwarded into `main`, with no push.
+
+| Task | Current code status | Native status |
+| --- | --- | --- |
+| T5.4 | **Partial**, `632c08b`: reusable parsed geometry/glyphs and checked capture-image loans; JS presentation and pose command construction remain. Full UI-thread matrix/uniform pipeline not delivered. | NOT_RUN |
+| T5.5 | **Offline implementation**, `8013542`: product/gallery/library and notifications use bounded single-owner lists. Separate favorites/recent reads, ordering, pagination and unread/access routing unchanged. | NOT_RUN |
+| T5.6 | **Offline acceptance only**: 6/6 default platform/round admissions remain closed without approved complete input. No substitute fixture signature for real Job or delivery. | NOT_RUN |
+
+Source-enabled full frontend: 109 files, 690 passing, 3 existing skips. Typecheck PASS. Offline CanvasKit supplies static ordered raster parity, not platform-native shader/input parity. Simulated 500-row test verifies the window/props and recycled ID routing, not native window size, pixels, performance or scroll-anchor timing. Native function, visual, motion, simulation performance, real-device performance and stability all NOT_RUN. No API, build, device, install, deployment, stage exit or T6. `release_ready=false`.
