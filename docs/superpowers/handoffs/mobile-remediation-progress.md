@@ -615,3 +615,26 @@ The native fixture bounds its capture root to `240x96`, moves real RN text/color
 | typecheck | PASS: exit 0 |
 
 `material-focus` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Unit mocks prove controller contracts, not actual SkSL compilation, capture freshness, pixels, GPU cost or resource stability. This capability must not be promoted beyond the bounded representative before native review; `release_ready=false`.
+
+## T2.6 Login Isolation And Stage 2 Integration - 2026-11-23
+
+BASE=`38a7b59`; entry hashes: LoginScreen `436a1be0e2cdf407305c61953665ef24eedfcf55`, registry `e2e039a764fb1b3eed65e98346ae3892e2b8292f`, progress `103f7aba3440fdd5535d94a8a2b5c0e834c76df3`. Only LoginScreen, the specified regression/orchestrator/results handoff, `login-common-integration` registry row and this append are owned. Authentication exchange/token/next-path semantics, registration/recovery, existing art sources and product WIP are unchanged.
+
+TDD RED was runnable and produced two behavior failures while preserving a passing privacy/401 baseline: 100 controlled account updates rendered the Figma hero 101 times instead of once, and static hero art lacked an explicit touch-through boundary. GREEN moves backdrop, BrandHeader, hero and purple glow into one memoized static sibling. Stable layout primitives are its only props; account/password/privacy/loading/error updates remain in the form owner and do not recommit the static subtree. Backdrop, hero and glow explicitly use `pointerEvents=none`; the settings action remains interactive through a `box-none` wrapper. The existing iOS padding KeyboardAvoidingView, handled keyboard taps, safe-area padding, privacy navigation, controlled error extraction and auth request are retained.
+
+The new Maestro file is an orchestrator only. Offline YAML validation reports two documents, one approval guard and rounds1/2/3. It requires an externally approved local/BOE complete child flow and does not contain credentials, direct authentication input, build/install, API or device authorization. No flow, remote API, database, device, build or production target was executed.
+
+Verification: `loginRenderingIsolation.test.tsx` 3/3 PASS; related login/registry/font/touch/route set 66/66 PASS; stage T2.1-T2.6 targeted set 59/59 PASS; full frontend 95/95 files, 596 PASS/3 existing DTO skips; typecheck PASS. The stage-2-results handoff lists capability gates and remaining conditions; this is not stage-exit approval.
+
+| Dimension | T2.6 / Stage 2 status |
+| --- | --- |
+| unit | PASS: 3/3 targeted; 66/66 related; 59/59 stage targeted; full 596 PASS/3 existing DTO skips |
+| function | PASS for offline input isolation/privacy/controlled-error/keyboard/touch assertions; native local/BOE authentication and full common flow NOT_RUN |
+| visual | NOT_RUN: no iOS/Android five-width, large-font, keyboard, source-product or human review |
+| motion | NOT_RUN: no native input/press/focus/freeze-resume continuous trajectory evidence |
+| simulation performance | NOT_RUN: no approved matching native simulation package or trace |
+| real-device performance | NOT_RUN: no matching package/source/bundle/device and three calibrated active rounds |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart/GPU resource evidence |
+| typecheck | PASS: exit 0 |
+
+`login-common-integration` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Stage 2 is locally IMPLEMENTED but NOT_APPROVED; visual/motion/performance/stability gates stay closed and `release_ready=false`. Stop after T2.6. Do not execute stage exit, T3, build/install or the Maestro orchestrator without a new explicit instruction and controlled prerequisites.

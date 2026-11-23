@@ -614,6 +614,19 @@
     {
       "name": "login-common-integration",
       "task": "T2.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-common-rendering.yaml",
+      "evidenceMapping": {
+        "regression": "frontend/tests/loginRenderingIsolation.test.tsx",
+        "inputs": ["100-character-input-zero-hero-growth", "privacy-navigation", "controlled-401-error", "keyboard-safe-area", "static-art-touch-through", "stage2-representatives"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-local-or-boe-common-rendering-child-flow", "two-platform-login-source-product-review", "native-keyboard-large-font-and-touch-recording", "three-display-input-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

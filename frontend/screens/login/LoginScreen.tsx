@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { cssInterop } from "nativewind";
 import {
+  memo,
   useMemo,
   useRef,
   useState,
@@ -346,6 +347,80 @@ function getMobileLayout(screenWidth: number) {
   };
 }
 
+const LoginStaticLayer = memo(function LoginStaticLayer({
+  contentWidth,
+  gutter,
+  heroHeight,
+  heroScale,
+  heroWidth,
+  screenHeight,
+  screenWidth,
+  topInset,
+}: {
+  contentWidth: number;
+  gutter: number;
+  heroHeight: number;
+  heroScale: number;
+  heroWidth: number;
+  screenHeight: number;
+  screenWidth: number;
+  topInset: number;
+}) {
+  const router = useRouter();
+  return (
+    <View pointerEvents="box-none" testID="login-static-layer">
+      <Svg
+        pointerEvents="none"
+        testID="login-static-backdrop"
+        style={{
+          position: "absolute",
+          left: -gutter,
+          top: -topInset,
+        }}
+        width={screenWidth}
+        height={screenHeight}
+      >
+        <MobileBackdrop width={screenWidth} height={screenHeight} />
+      </Svg>
+
+      <View style={{ height: 44, width: Math.min(347, screenWidth - 28), alignSelf: 'center' }}>
+        <BrandHeader
+          paintOffsetY={1}
+          action={
+            <TPressable
+              accessibilityRole="button"
+              accessibilityLabel="设置"
+              testID="login-settings" onPress={() => router.push("/settings")}
+              className="relative h-[44px] w-[44px]"
+            >
+              <View style={{ position: 'absolute', left: 4.695631, top: 3, width: 39.6522, height: 40.7536 }}>
+                <SvgXml xml={settingsXml} width={39.6522} height={40.7536} />
+              </View>
+            </TPressable>
+          }
+        />
+      </View>
+
+      <View
+        pointerEvents="none"
+        testID="login-static-hero"
+        style={{position:'absolute',left:loginRenderEvidence.hero.transform.m02*heroScale-gutter,top:loginRenderEvidence.hero.transform.m12-topInset}}
+      >
+        <FigmaTree node={loginRenderEvidence.hero} width={heroWidth} prefix="login-hero" testID="login-source-hero"/>
+      </View>
+      <View style={{height:heroHeight,marginTop:10}}/>
+
+      <View
+        pointerEvents="none"
+        testID="login-static-glow"
+        style={{ position: 'absolute', left: (contentWidth - 478) / 2, top: 231, width: 478, height: 330 }}
+      >
+        <SvgXml xml={purpleGlowXml} width={478} height={330} />
+      </View>
+    </View>
+  );
+});
+
 export default function LoginScreen() {
   const router = useRouter();
   const { next } = useLocalSearchParams<{ next?: string | string[] }>();
@@ -432,43 +507,16 @@ export default function LoginScreen() {
           style={[styles.artboardBackground, { width: contentWidth }]}
           className="relative self-center"
         >
-          <Svg
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: -gutter,
-              top: -Math.max(insets.top, 44),
-            }}
-            width={screenWidth}
-            height={screenHeight}
-          >
-            <MobileBackdrop width={screenWidth} height={screenHeight} />
-          </Svg>
-
-          <View style={{ height: 44, width: Math.min(347, screenWidth - 28), alignSelf: 'center' }}>
-            <BrandHeader
-              paintOffsetY={1}
-              action={
-                <TPressable
-                  accessibilityRole="button"
-                  accessibilityLabel="设置"
-                  testID="login-settings" onPress={() => router.push("/settings")}
-                  className="relative h-[44px] w-[44px]"
-                >
-                  {/* Source ellipse center18.521731,18.724612 within38pt;
-                      exported center19.8261,18.7246 includes1.304369pt X padding. */}
-                  <View style={{ position: 'absolute', left: 4.695631, top: 3, width: 39.6522, height: 40.7536 }}>
-                    <SvgXml xml={settingsXml} width={39.6522} height={40.7536} />
-                  </View>
-                </TPressable>
-              }
-            />
-          </View>
-
-          <View style={{position:'absolute',left:loginRenderEvidence.hero.transform.m02*heroScale-gutter,top:loginRenderEvidence.hero.transform.m12-Math.max(insets.top,44)}}>
-            <FigmaTree node={loginRenderEvidence.hero} width={heroWidth} prefix="login-hero" testID="login-source-hero"/>
-          </View>
-          <View style={{height:heroHeight,marginTop:10}}/>
+          <LoginStaticLayer
+            contentWidth={contentWidth}
+            gutter={gutter}
+            heroHeight={heroHeight}
+            heroScale={heroScale}
+            heroWidth={heroWidth}
+            screenHeight={screenHeight}
+            screenWidth={screenWidth}
+            topInset={Math.max(insets.top, 44)}
+          />
 
           <View
             style={{
@@ -633,11 +681,6 @@ export default function LoginScreen() {
               </TView>
             </TLinearGradient>
             </View>
-          </View>
-          {/* Export adds 100pt padding on each edge for source radius100
-              blur. Keep that viewport at 1:1 so the ellipse stays 278x130. */}
-          <View pointerEvents="none" style={{ position: 'absolute', left: (contentWidth - 478) / 2, top: 231, width: 478, height: 330 }}>
-            <SvgXml xml={purpleGlowXml} width={478} height={330} />
           </View>
         </TView>
       </ScrollView>

@@ -1,0 +1,11 @@
+# Orchestrator only. The private child flow must target an explicitly approved
+# local/BOE build and cover 100-character input, controlled 401, keyboard,
+# privacy navigation, static-layer touch safety, and the stage-2 representatives.
+# This file does not authorize authentication, build/install, API, or device use.
+appId: ${MAESTRO_APP_ID}
+name: T2.6 controlled common rendering integration
+---
+- {"assertTrue":"${MOBILE_COMMON_RENDERING_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_COMMON_RENDERING_FLOW}","env":{"COMMON_RENDERING_ROUND":"1"}}}
+- {"runFlow":{"file":"${MOBILE_COMMON_RENDERING_FLOW}","env":{"COMMON_RENDERING_ROUND":"2"}}}
+- {"runFlow":{"file":"${MOBILE_COMMON_RENDERING_FLOW}","env":{"COMMON_RENDERING_ROUND":"3"}}}
