@@ -1393,9 +1393,9 @@
       "repeat": 3,
       "requiredConditions": [
         "Explicit local/BOE environment/device/input approval",
-        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
-        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
-        "Native A/B probe requires separately approved alternative and matching source/material scope"
+        "Matching preinstalled embedded package; approved real cover, controlled error URL and A→B→A owner/URL recycle input (preserve signed URI)",
+        "Review front/rear store and community previews for crop/rounding/fallback and full DPR on both platforms; record actual decoded pixel and retained byte counts",
+        "Track list detach, background/foreground and memory after 20min; native cache and active view release are distinct"
       ],
       "windows": {
         "minimumActiveMs": 10000,

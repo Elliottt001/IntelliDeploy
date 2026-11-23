@@ -1,3 +1,4 @@
+import {PreviewImage} from '../../components/mobile/imagePolicy';
 import {FigmaGeometry} from '../../components/mobile/FigmaGeometry';
 import {SourceAvatarMotion} from '../../components/mobile/SourceAvatarMotion';
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
@@ -36,8 +37,9 @@ export function CommunitySourceHeading({kind}:{kind:'title'|'subtitle'|'topLabel
  </View>;
 }
 export const PublicationPreview=memo(function PublicationPreview({card,tall=false}:{card:DiscoveryCardModel;tall?:boolean}) {
- const [failed,setFailed]=useState(false);
- return <Image key={card.previewUrl} accessibilityLabel={card.previewUrl&&!failed?`${card.title}预览`:`${card.title}暂无预览`} source={card.previewUrl&&!failed?{uri:card.previewUrl}:neutralArtwork} onError={()=>setFailed(true)} resizeMode={card.previewUrl&&!failed?'cover':'contain'} style={tall?{width:source.preview.size.x,height:source.preview.size.y,borderRadius:source.preview.cornerRadius}:styles.preview} />;
+ const style=tall?{width:source.preview.size.x,height:source.preview.size.y,borderRadius:source.preview.cornerRadius}:styles.preview;
+ return <PreviewImage ownerId={card.id} uri={card.previewUrl} accessibilityLabel={`${card.title}预览`} style={style}
+  fallback={<Image accessibilityLabel={`${card.title}暂无预览`} source={neutralArtwork} resizeMode="contain" style={style}/>}/>;
 });
 export const CommunitySourceCard=memo(function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{copy:CommunityCardCopy;id:string;onAvatarNavigateHome?:()=>void;kind?:'tall'|'standard'|'square'}) {
  const definition=source[kind],surface=communitySurface(definition),square=kind==='square';

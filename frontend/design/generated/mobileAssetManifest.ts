@@ -179,3 +179,12 @@ export const mobileAssets = {
   "825:6587:176": { nodeId: "825:6587", name: "U1", source: require("../../assets/mobile/generated/825-6587-d2b5b1e2dd886d72f947a96df174f0909d7f602f.jpg") },
   "825:6605:177": { nodeId: "825:6605", name: "U2", source: require("../../assets/mobile/generated/825-6605-7328a2150ebc44e850a7a5d3b58a4a64f50c2459.jpg") },
 } as const;
+
+// Approved static illustration, not a publication preview. The existing export
+// is one 214×184 px source; never invent higher-density variants by upsampling.
+export const storeDesignCover = {
+  nodeId: '270:26755',
+  width: 214,
+  height: 184,
+  source: require('../../assets/mobile/static-design/pawzzle-phone-illustration.png'),
+} as const;

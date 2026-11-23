@@ -1081,3 +1081,22 @@ The boot gate loads the six existing login/shared faces, no longer loads unused 
 | typecheck | PASS |
 
 Private RED/GREEN, full and source receipts: `/private/tmp/intellideploy-stage6-nMNz4l`. A runner mock lacking Platform.select initially failed on a newly reached import; equivalent explicit OS selection preserves the typography families and the existing auth assertions pass. Historical source/visual failures unchanged; `release_ready=false`. T6.2 may proceed with independent offline image/lifecycle work; it does not consume unreleased font assets or claim their native acceptance.
+
+## 2026-11-23 T6.2 Preview decode sizing and request ownership (offline delivery)
+
+Base `ff2d2c5`; clean at entry; input source `52369cf88f6a93cccdf01aff9e21ce44c67d96d5f6bad9d8f34136caa69cfa6f`, final `fed674f61c5571a270e3f9d8401e8dd89096dcd029e4e78757f9844c5f429555`. Source snapshot PASS; matching package/build/loaded bundle NOT_RUN. Private receipts: `/private/tmp/intellideploy-stage6-nMNz4l`.
+
+Store front/rear and community previews key the mounted request and error state by publication owner and unchanged URL. Recycle/unmount detaches the old request view; old callbacks cannot poison the new view, even A→B→A. Android RN uses native measured physical view bounds with Fresco resize; no DPR cap or URI rewrite. iOS/Web use their existing native/browser sizing. The existing 214×184 px static design illustration is exactly the 1× store slot; no invented higher-resolution variants, and only missing URLs get the explicitly labeled illustration. The separate authored export is not in the raw-assets generator: preserve its small manifest entry when refreshing that generated file (the focused regression checks the real binary and export). No private cover download or remote service access.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 5 expected assertions; GREEN 6/6 (DPR/crop/1× bound, both consumers, static provenance); source-enabled full 110 files, 701 PASS / 3 existing skips |
+| function | PASS offline only: unchanged exact signed URLs, recovery, owner isolation and old-view detach. Actual native decode, fallback/presentation and cache eviction NOT_RUN |
+| visual | NOT_RUN: neither native crop/corners/DPR nor source/product review |
+| motion | NOT_RUN: no native list recycle or preview swap trajectory |
+| simulation performance | NOT_RUN: no controlled simulator + matching bundle and decode memory trace |
+| real-device performance | NOT_RUN: no controlled devices and three active decode rounds |
+| stability | NOT_RUN: no 20-min/lifecycle/restart native cache and memory evidence |
+| typecheck | PASS |
+
+T6.3 can do independent offline design projection; it does not consume Android decode/visual acceptance. Historical visual failures unchanged; `release_ready=false`.

@@ -1,7 +1,9 @@
 import {SourceGlassSurface} from '../../components/mobile/glass/SourceGlassSurface';
-import { memo, useEffect, useState } from 'react';
+import { imagePolicy, PreviewImage } from '../../components/mobile/imagePolicy';
+import { memo } from 'react';
 import {
   Image,
+  PixelRatio,
   Platform,
   Pressable,
   ScrollView,
@@ -11,7 +13,7 @@ import {
   type ImageSourcePropType,
 } from 'react-native';
 
-import { mobileAssets } from '../../design/generated/mobileAssetManifest';
+import { mobileAssets, storeDesignCover } from '../../design/generated/mobileAssetManifest';
 import { mobileColors, mobileRadii, mobileSpacing } from '../../theme/tokens';
 import { mobileFontFamilies, mobileTypography } from '../../theme/typography';
 import type { StoreCard } from './publicationViewModel';
@@ -47,74 +49,44 @@ const rgba = (hex: string, alpha: number) => {
   return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${alpha})`;
 };
 
-// Static design content is intentionally separate from item.previewUrl and all API facts.
-const staticDesignIllustration = require('../../assets/mobile/static-design/pawzzle-phone-illustration.png') as ImageSourcePropType;
+const neutralArtwork = mobileAssets['845:3522:114'].source as ImageSourcePropType;
 
-const neutralArtwork = mobileAssets['845:3522:114']
-  .source as ImageSourcePropType;
+function StaticDesignCover({ id }: { id: string }) {
+  const display = { width: source.preview.size.x, height: source.preview.size.y };
+  const { decodePixels } = imagePolicy(storeDesignCover, display, PixelRatio.get(), 'contain');
+  // This exact export is already the slot's 1× source. Keep every available pixel
+  // on high-density displays; only request resizing for actual downsampling.
+  const downsample = decodePixels && decodePixels.width < storeDesignCover.width;
+  return <Image accessibilityLabel="示意图，不代表当前应用预览" source={storeDesignCover.source} resizeMode="contain"
+    resizeMethod={Platform.OS === 'android' && downsample ? 'resize' : undefined}
+    style={styles.previewImage} testID={`store-static-design-illustration-${id}`} />;
+}
 
 function PreviewArtwork({ item }: { item: StoreCard }) {
-  const [failed, setFailed] = useState(!item.previewUrl);
-
-  useEffect(() => setFailed(!item.previewUrl), [item.previewUrl]);
-
   return (
-    <View
-      style={styles.preview}
-      testID={`store-preview-frame-${item.id}`}
-    >
-      {!failed && item.previewUrl ? (
-        <Image
-          accessibilityLabel={`${item.name}预览`}
-          onError={() => setFailed(true)}
-          resizeMode="cover"
-          source={{ uri: item.previewUrl }}
-          style={styles.previewImage}
-        />
-      ) : (
-        <View
-          accessibilityLabel={`${item.name}暂无预览`}
-          style={styles.placeholder}
-          testID={`store-preview-placeholder-${item.id}`}
-        >
+    <View style={styles.preview} testID={`store-preview-frame-${item.id}`}>
+      <PreviewImage ownerId={item.id} uri={item.previewUrl} accessibilityLabel={`${item.name}预览`} style={styles.previewImage} fallback={
+        <View accessibilityLabel={`${item.name}暂无预览`} style={styles.placeholder} testID={`store-preview-placeholder-${item.id}`}>
           {!item.previewUrl ? <>
-            <Image accessibilityLabel="示意图，不代表当前应用预览" source={staticDesignIllustration} resizeMode="contain" style={styles.previewImage} testID={`store-static-design-illustration-${item.id}`} />
+            <StaticDesignCover id={item.id} />
             <Text style={styles.designCaption}>示意图 · 暂无应用预览</Text>
           </> : <>
             <Image source={neutralArtwork} style={styles.placeholderArt} />
             <Text style={styles.placeholderText}>预览加载失败</Text>
           </>}
         </View>
-      )}
+      } />
     </View>
   );
 }
 
-function RearPreview({
-  item,
-  layerKey,
-}: {
-  item: StoreCard;
-  layerKey: RearPublicationCardProps['layerKey'];
-}) {
-  const [failed, setFailed] = useState(!item.previewUrl);
-  useEffect(() => setFailed(!item.previewUrl), [item.previewUrl]);
-  return !failed && item.previewUrl ? (
-    <Image
-      accessibilityLabel={`${item.name}相邻卡片预览`}
-      onError={() => setFailed(true)}
-      resizeMode="cover"
-      source={{ uri: item.previewUrl }}
-      style={styles.previewImage}
-      testID={`store-carousel-back-${layerKey}-preview`}
-    />
-  ) : (
-    <View style={styles.rearPreviewPlaceholder} testID={`store-carousel-back-${layerKey}-preview-missing`}>
-      <Text style={styles.rearPreviewPlaceholderText}>
-        {item.previewUrl ? '预览加载失败' : '暂无应用预览'}
-      </Text>
-    </View>
-  );
+function RearPreview({ item, layerKey }: { item: StoreCard; layerKey: RearPublicationCardProps['layerKey'] }) {
+  return <PreviewImage ownerId={item.id} uri={item.previewUrl} accessibilityLabel={`${item.name}相邻卡片预览`} style={styles.previewImage}
+    testID={`store-carousel-back-${layerKey}-preview`} fallback={
+      <View style={styles.rearPreviewPlaceholder} testID={`store-carousel-back-${layerKey}-preview-missing`}>
+        <Text style={styles.rearPreviewPlaceholderText}>{item.previewUrl ? '预览加载失败' : '暂无应用预览'}</Text>
+      </View>
+    } />;
 }
 
 export const RearPublicationCard = memo(function RearPublicationCard({
