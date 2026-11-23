@@ -1,6 +1,28 @@
 import { expect, test, vi } from 'vitest';
 
 import { createNativeSceneController } from '../components/mobile/glass/nativeSceneController';
+test('settles every composed or skipped generation so capture readers release safely',()=>{
+ const jobs:Array<()=>void>=[],settled:Array<{generation:number;outcome:string}>=[];
+ const controller=createNativeSceneController({image:{value:null},program:{width:1,height:1,dpr:1},schedule:job=>jobs.push(job),compose:()=>({dispose(){}}),onSettled:event=>settled.push(event)});
+ controller.update([],1);controller.update([],2);jobs.shift()!();jobs.shift()!();
+ expect(settled).toEqual([{generation:1,outcome:'discarded'},{generation:2,outcome:'composed'}]);controller.dispose();jobs.shift()!();
+});
+
+test('obsolete queued generations do not allocate or compose before the newest frame',()=>{
+ const jobs:Array<()=>void>=[];
+ const compose=vi.fn(()=>({dispose(){}}));
+ const controller=createNativeSceneController({image:{value:null},program:{width:1},schedule:job=>jobs.push(job),compose});
+ controller.update([],1);controller.update([],2);jobs[0]();
+ expect(compose).not.toHaveBeenCalled();jobs[1]();expect(compose).toHaveBeenCalledTimes(1);
+});
+test('changing a program keeps the visible image until its replacement is published',()=>{
+ const jobs:Array<()=>void>=[],disposed:number[]=[];
+ const image:{value:null|{width:number;dispose():void}}={value:null};
+ const controller=createNativeSceneController({image,program:{width:1},schedule:job=>jobs.push(job),compose:program=>({width:program.width,dispose:()=>disposed.push(program.width)})});
+ controller.update([],1);jobs.shift()!();
+ controller.update([],2,{width:2});expect(image.value?.width).toBe(1);expect(disposed).toEqual([]);
+ jobs.shift()!();expect(image.value?.width).toBe(2);expect(disposed).toEqual([1]);
+});
 
 test('late UI composition from an old generation disposes without publishing', () => {
   const jobs: Array<() => void> = [];
@@ -19,11 +41,11 @@ test('late UI composition from an old generation disposes without publishing', (
   jobs[0]();
   jobs[1]();
 
-  expect(disposed).toEqual(['old']);
+  expect(disposed).toEqual([]);
   expect(published).toEqual(['new']);
   controller.dispose();
   jobs[2]();
-  expect(disposed).toEqual(['old', 'new']);
+  expect(disposed).toEqual(['new']);
 });
 
 test('controller queues composition and never invokes it synchronously from update', () => {

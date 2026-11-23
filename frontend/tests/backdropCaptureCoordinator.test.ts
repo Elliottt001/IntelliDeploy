@@ -55,6 +55,47 @@ function createHarness() {
 }
 
 describe('backdrop capture coordinator', () => {
+  test('waits for published native view commitment before capturing its consumer',async()=>{
+    const {coordinator,scheduler}=createHarness();const committed=deferred<'committed'|'cancelled'>();const order:string[]=[];
+    coordinator.register({id:'a',dependencies:[],capture:async()=>{order.push('a');return null;},publish:()=>committed.promise});
+    coordinator.register({id:'b',dependencies:['a'],capture:async()=>{order.push('b');return null;},publish(){}});
+    coordinator.invalidate('a','content');await scheduler.runNext();expect(order).toEqual(['a']);
+    committed.resolve('committed');await coordinator.whenIdle();expect(order).toEqual(['a','b']);coordinator.dispose();
+  });
+  test('changes dependency direction atomically without clearing displayed images',async()=>{
+    const {coordinator,scheduler}=createHarness();
+    const a={id:'a',dispose:vi.fn()},b={id:'b',dispose:vi.fn()};const pa=vi.fn(),pb=vi.fn();
+    coordinator.register({id:'a',dependencies:[],capture:async()=>a,publish:pa});
+    coordinator.register({id:'b',dependencies:['a'],capture:async()=>b,publish:pb});
+    coordinator.invalidate('a','content');await scheduler.runNext();await coordinator.whenIdle();
+    expect(coordinator.updateDependencies([{id:'a',dependencies:['b']},{id:'b',dependencies:[]}])).toBe(1);
+    expect(a.dispose).not.toHaveBeenCalled();expect(b.dispose).not.toHaveBeenCalled();
+    expect(pa.mock.calls.some(([image])=>image===null)).toBe(false);
+    expect(coordinator.updateDependencies([{id:'a',dependencies:['b']},{id:'b',dependencies:[]}])).toBe(1);
+    coordinator.dispose();
+  });
+  test('rejects invalid graph transactions without mutating the old topology',async()=>{
+    const {coordinator,scheduler}=createHarness();const order:string[]=[];
+    coordinator.register({id:'a',dependencies:[],capture:async()=>{order.push('a');return null;},publish(){}});
+    coordinator.register({id:'b',dependencies:['a'],capture:async()=>{order.push('b');return null;},publish(){}});
+    expect(()=>coordinator.updateDependencies([{id:'a',dependencies:['b']}])).toThrow(/cycle/);
+    expect(()=>coordinator.updateDependencies([{id:'a',dependencies:['missing']}])).toThrow(/unregistered|Unknown/);
+    expect(()=>coordinator.updateDependencies([{id:'a',dependencies:[]},{id:'a',dependencies:[]}])).toThrow(/Duplicate/);
+    coordinator.invalidate('a','content');await scheduler.runNext();await coordinator.whenIdle();
+    expect(order).toEqual(['a','b']);coordinator.dispose();
+  });
+  test('discards in-flight old-topology capture after an atomic reorder',async()=>{
+    const {coordinator,scheduler}=createHarness();const pending=deferred<TestImage|null>();
+    const image={id:'old',dispose:vi.fn()},publish=vi.fn();
+    coordinator.register({id:'a',dependencies:[],capture:()=>pending.promise,publish});
+    coordinator.register({id:'b',dependencies:['a'],capture:async()=>null,publish(){}});
+    coordinator.invalidate('a','content');await scheduler.runNext();
+    coordinator.updateDependencies([{id:'a',dependencies:['b']},{id:'b',dependencies:[]}]);
+    pending.resolve(image);await Promise.resolve();await Promise.resolve();
+    coordinator.dispose();await coordinator.whenIdle();
+    expect(publish.mock.calls.some(([value])=>value===image)).toBe(false);
+    expect(image.dispose).toHaveBeenCalledTimes(1);
+  });
   test('inactive retained pages release their image ownership before the next foreground capture',async()=>{
     const {coordinator,scheduler}=createHarness();const image={id:'owned',dispose:vi.fn()},publish=vi.fn();
     coordinator.register({id:'root',dependencies:[],capture:async()=>image,publish});coordinator.invalidate('root','content');await scheduler.runNext();await coordinator.whenIdle();
@@ -157,7 +198,7 @@ describe('backdrop capture coordinator', () => {
         order.push('capture:child');
         return { id: 'child', dispose() {} };
       },
-      publish: () => order.push('publish:child'),
+      publish: () => {order.push('publish:child');},
     });
     coordinator.register({
       id: 'root',
@@ -166,7 +207,7 @@ describe('backdrop capture coordinator', () => {
         order.push('capture:root');
         return { id: 'root', dispose() {} };
       },
-      publish: () => order.push('publish:root'),
+      publish: () => {order.push('publish:root');},
     });
 
     coordinator.invalidate('root', 'layout');

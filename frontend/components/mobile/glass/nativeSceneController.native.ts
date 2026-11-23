@@ -1,5 +1,6 @@
-import type { SkImage, SkSurface } from '@shopify/react-native-skia';
+import {Skia,type SkImage,type SkSurface,type SkPicture} from '@shopify/react-native-skia';
 import { runOnJS, runOnUI, type SharedValue } from 'react-native-reanimated';
+import {nativeImagePicture} from './nativeImagePicture';
 
 import {
   composeCompiledNativeScene,
@@ -16,7 +17,7 @@ export type NativeSceneMetrics = {
 
 export type NativeSceneController = {
   image: SharedValue<SkImage | null>;
-  update(backdrops: readonly NativeBackdrop[], generation: number): void;
+  update(backdrops: readonly NativeBackdrop[], generation: number, program?:CompiledNativeSceneProgram): void;
   dispose(): void;
 };
 
@@ -29,8 +30,14 @@ const composeOnUI = (
   backdrops: readonly NativeBackdrop[],
   generation: number,
   onPublish?: (image: SkImage, metrics: NativeSceneMetrics) => void,
+  onSettled?: (event:{generation:number;outcome:'composed'|'discarded'})=>void,
+  nativeViewId?:number,
+  picture?:SharedValue<SkPicture|null>,
 ) => {
   'worklet';
+  let outcome:'composed'|'discarded'='discarded';
+  try{
+  if(generation<requestedGeneration.value)return;
   const started = performance.now();
   const next = composeCompiledNativeScene(program, backdrops) as unknown as NativeSceneComposition;
   if (generation < requestedGeneration.value) {
@@ -43,6 +50,12 @@ const composeOnUI = (
   output.value = next.image;
   surface.value = next.surface;
   publishedGeneration.value = generation;
+  if(nativeViewId!==undefined&&picture){
+    const previousPicture=picture.value;
+    const nextPicture=nativeImagePicture(Skia,next.image,program.width,program.height);
+    SkiaViewApi.setJsiProperty(nativeViewId,'picture',nextPicture);
+    picture.value=nextPicture;previousPicture?.dispose();
+  }
   previous?.dispose();
   previousSurface?.dispose();
   if (onPublish) {
@@ -52,6 +65,8 @@ const composeOnUI = (
       resources: { created: 0, released: 0, live: 0 },
     });
   }
+  outcome='composed';
+  }finally{if(onSettled)runOnJS(onSettled)({generation,outcome});}
 };
 
 const disposeOnUI = (
@@ -77,6 +92,9 @@ export function createNativeSceneController({
   publishedGeneration,
   program,
   onPublish,
+  onSettled,
+  nativeViewId,
+  picture,
 }: {
   image: SharedValue<SkImage | null>;
   surface: SharedValue<SkSurface | null>;
@@ -84,13 +102,16 @@ export function createNativeSceneController({
   publishedGeneration: SharedValue<number>;
   program: CompiledNativeSceneProgram;
   onPublish?: (image: SkImage, metrics: NativeSceneMetrics) => void;
+  onSettled?: (event:{generation:number;outcome:'composed'|'discarded'})=>void;
+  nativeViewId?:number;
+  picture?:SharedValue<SkPicture|null>;
 }): NativeSceneController {
   let latestGeneration = 0;
   let disposed = false;
   return {
     image,
-    update(backdrops, generation) {
-      if (disposed) return;
+    update(backdrops, generation, nextProgram=program) {
+      if (disposed) {onSettled?.({generation,outcome:'discarded'});return;}
       latestGeneration = Math.max(latestGeneration, generation);
       requestedGeneration.value = latestGeneration;
       runOnUI(composeOnUI)(
@@ -98,10 +119,13 @@ export function createNativeSceneController({
         surface,
         requestedGeneration,
         publishedGeneration,
-        program,
+        nextProgram,
         backdrops,
         generation,
         onPublish,
+        onSettled,
+        nativeViewId,
+        picture,
       );
     },
     dispose() {
@@ -110,6 +134,7 @@ export function createNativeSceneController({
       latestGeneration += 1;
       requestedGeneration.value = latestGeneration;
       runOnUI(disposeOnUI)(image, surface, requestedGeneration, latestGeneration);
+      if(picture)runOnUI((value:SharedValue<SkPicture|null>)=>{'worklet';const current=value.value;value.value=null;current?.dispose();})(picture);
     },
   };
 }

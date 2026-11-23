@@ -11,7 +11,8 @@ export type CaptureRegistration<TImage> = {
   id: string;
   dependencies: readonly string[];
   capture: () => Promise<TImage | null>;
-  publish: (image: TImage | null, revision: number) => void;
+  publish: (image: TImage | null, revision: number) => void | Promise<'committed'|'cancelled'>;
+  retire?: (image:TImage)=>void;
 };
 
 export type CaptureMetricEvent = {
@@ -34,6 +35,7 @@ export type CaptureMetricEvent = {
 
 export type BackdropCaptureCoordinator<TImage extends { dispose(): void }> = {
   register(node: CaptureRegistration<TImage>): () => void;
+  updateDependencies(updates: readonly {id:string;dependencies:readonly string[]}[]): number;
   invalidate(id: string, reason: CaptureInvalidationReason): void;
   acquireContinuous(id: string, reason: 'motion' | 'scroll' | 'gesture'): () => void;
   updateGeneration(reason: 'viewport' | 'app-state'): void;
@@ -58,6 +60,7 @@ type InternalNode<TImage> = {
   reason?: CaptureInvalidationReason;
   current: TImage | null;
   blockedRevision: number;
+  cancelPublication?:()=>void;
 };
 
 type ContinuousLease = {
@@ -77,6 +80,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
   const leases = new Map<symbol, ContinuousLease>();
   let topologicalOrder: string[] = [];
   let generation = 0;
+  let topologyVersion = 0;
   let revision = 0;
   let frameHandle: number | null = null;
   let processing = false;
@@ -96,8 +100,9 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
   };
 
   const report = (error: unknown) => options.onError?.(error);
+  const retire=(registration:CaptureRegistration<TImage>,image:TImage|null)=>{if(image)(registration.retire??(value=>value.dispose()))(image);};
 
-  const rebuildTopology = () => {
+  const rebuildTopology = (dependencies?:ReadonlyMap<string,readonly string[]>) => {
     const visiting = new Set<string>();
     const visited = new Set<string>();
     const order: string[] = [];
@@ -106,7 +111,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       if (visited.has(id)) return;
       visiting.add(id);
       const node = nodes.get(id);
-      for (const dependency of node?.registration.dependencies ?? []) {
+      for (const dependency of dependencies?.get(id) ?? node?.registration.dependencies ?? []) {
         if (nodes.has(dependency)) visit(dependency, [...path, id]);
       }
       visiting.delete(id);
@@ -192,7 +197,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
         || node.dirty
         || node.revision !== startedRevision;
       if (stale) {
-        image?.dispose();
+        retire(registration,image);
         emit({
           type: 'capture-discarded',
           id: registration.id,
@@ -204,9 +209,20 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
         return;
       }
       const previous = node.current;
+      const publication=registration.publish(image, startedRevision);
+      let outcome:'committed'|'cancelled'='committed';
+      if(publication&&typeof (publication as Promise<unknown>).then==='function'){
+        const cancelled=new Promise<'cancelled'>(resolve=>{node.cancelPublication=()=>resolve('cancelled');});
+        outcome=await Promise.race([publication,cancelled]);
+        node.cancelPublication=undefined;
+      }
+      if(outcome==='cancelled'||disposed||nodes.get(registration.id)!==node||generation!==startedGeneration||node.dirty||node.revision!==startedRevision){
+        retire(registration,image);
+        emit({type:'capture-discarded',id:registration.id,revision:startedRevision,durationMs:options.now()-startedAt,liveResources:liveResources()});
+        return;
+      }
       node.current = image;
-      registration.publish(image, startedRevision);
-      previous?.dispose();
+      retire(registration,previous);
       emit({
         type: 'capture-published',
         id: registration.id,
@@ -236,7 +252,7 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       const previous = node.current;
       node.current = null;
       registration.publish(null, startedRevision);
-      previous?.dispose();
+      retire(registration,previous);
       report(error);
       emit({
         type: 'capture-failed',
@@ -299,6 +315,34 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
   };
 
   return {
+    updateDependencies(updates) {
+      if(disposed)throw new Error('Backdrop capture coordinator is disposed');
+      const candidate=new Map([...nodes].map(([id,node])=>[id,node.registration.dependencies]));
+      const seen=new Set<string>(),changed:string[]=[];
+      for(const update of updates){
+        if(seen.has(update.id))throw new Error(`Duplicate backdrop dependency update: ${update.id}`);
+        seen.add(update.id);
+        if(!nodes.has(update.id))throw new Error(`Unknown backdrop capture id: ${update.id}`);
+        for(const dependency of update.dependencies)if(!nodes.has(dependency))throw new Error(`Unknown backdrop dependency: ${dependency}`);
+        const next=[...new Set(update.dependencies)];
+        if(JSON.stringify(next)!==JSON.stringify(candidate.get(update.id)))changed.push(update.id);
+        candidate.set(update.id,next);
+      }
+      if(!changed.length)return topologyVersion;
+      // Validate the whole candidate before touching node registrations/resources.
+      rebuildTopology(candidate);
+      const affected=new Set(changed),queue=[...changed];
+      while(queue.length){
+        const upstream=queue.shift()!;
+        for(const [id,node] of nodes){
+          if(!affected.has(id)&&(node.registration.dependencies.includes(upstream)||candidate.get(id)!.includes(upstream))){affected.add(id);queue.push(id);}
+        }
+      }
+      for(const update of updates)nodes.get(update.id)!.registration={...nodes.get(update.id)!.registration,dependencies:candidate.get(update.id)!};
+      topologyVersion++;revision++;
+      for(const id of affected){nodes.get(id)?.cancelPublication?.();markDirty(id,'content',revision);}
+      requestNextFrame();return topologyVersion;
+    },
     register(registration) {
       if (disposed) throw new Error('Backdrop capture coordinator is disposed');
       if (!registration.id) throw new Error('Backdrop capture id is required');
@@ -329,12 +373,13 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
         active = false;
         const current = nodes.get(registration.id);
         if (current !== node) return;
+        node.cancelPublication?.();
         nodes.delete(registration.id);
         rebuildTopology();
         for (const [token, lease] of leases) if (lease.id === registration.id) releaseLease(token);
         if (node.current) {
           registration.publish(null, node.revision);
-          node.current.dispose();
+          retire(registration,node.current);
           node.current = null;
         }
         for (const candidate of nodes.values()) {
@@ -370,9 +415,10 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       generation += 1;
       revision += 1;
       for (const [id, node] of nodes) {
+        node.cancelPublication?.();
         if (node.current) {
           node.registration.publish(null, node.revision);
-          node.current.dispose();
+          retire(node.registration,node.current);
           node.current = null;
         }
         markDirty(id, reason, revision);
@@ -389,9 +435,10 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
         frameHandle = null;
         for (const token of [...leases.keys()]) releaseLease(token);
         for (const [id,node] of nodes) {
+          node.cancelPublication?.();
           if(!node.current)continue;
           const image=node.current;node.current=null;
-          node.registration.publish(null,node.revision);image.dispose();
+          node.registration.publish(null,node.revision);retire(node.registration,image);
           emit({type:'capture-released',id,revision:node.revision,liveResources:liveResources()});
         }
       } else {
@@ -417,9 +464,10 @@ export function createBackdropCaptureCoordinator<TImage extends { dispose(): voi
       disposed = true;
       generation += 1;
       for (const node of nodes.values()) {
+        node.cancelPublication?.();
         if (!node.current) continue;
         node.registration.publish(null, node.revision);
-        node.current.dispose();
+        retire(node.registration,node.current);
         node.current = null;
       }
       nodes.clear();

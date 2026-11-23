@@ -696,3 +696,23 @@ Final logs: target-final.log, exact-target-final.log, exact-typecheck-final.log,
 Only this Task's six allowed file changes are reviewed/staged for the independent `perf(mobile): drive representative motion on UI` commit; exact commit recorded in the plan-scoped local ledger and reported to the user. No full-stage review, later Task or stage exit is executed here.
 
 Before T3.2: obtain a new explicit single-Task instruction, re-read current WIP/identity design and plan, and re-lock source provenance. Review the above FAIL/NOT_RUN and explicitly scope any offline-only continuation. Do not enable the new motion representative/default consumers until T0.3 touch/reversal approval, matching controlled package/device input, native source/product visual and trajectory review, performance and stability gates are satisfied. Dynamic focus lease capability remains closed. Builds/installations and dependencies still need separate authorization.
+
+## 2026-11-23 T3.2 Authorized Prerequisite Adoption
+
+User explicitly authorized a separate minimal stable-host/capture/loan WIP adoption commit followed by T3.2 and T3.3 only. Entry main@edd790b9fe9679034b83a3881dd0b7d6dc9e586e, empty index; no branch switch, cleanup, dependency install, API/DB/device/build operations. CLAUDE and applicable AGENTS inventory rechecked; no applicable AGENTS. Stage design/entry/plan read at planning ref 9784408 and current identity design/plan read locally. TS coding index empty; security hooks consumed.
+
+Reviewed closure: OrderedHomeCards, HomeCardCaptureScope, homeCardCaptureGraph, HomeMotionBackdrop control wiring, LiveGlassBackdrop, backdropCaptureCoordinator, capturePublication, sceneCommitGroup, NativeFigmaScene scene submission/borrow settlement, both nativeSceneController adapters, nativeImagePicture; eight corresponding test files. NativeFigmaScene/controller timing-log hunks excluded. Backend selection, compiled scene, FigmaTree/Geometry, product GPU, native tools/build files, evidence regeneration and MobileHome input logs remain WIP. The direct picture handoff preserves existing composed output but does not prove actual native presentation acknowledgment; that remains a runtime gate, not an inferred PASS.
+
+Private receipts: /private/tmp/intellideploy-T3.2-T3.3-aY2ztO. Original source WIP manifest has 64 files (build/generated native directories excluded, untouched). Exact local candidate uses entry HEAD plus only adopted closure and existing installed dependencies. Restored runnable identity regression on untouched HEAD fails with expected counter 1 / actual 0; candidate target 8 files /46 tests PASS and typecheck PASS. Existing scope publication ingress missing topology/revision rejection is deferred to T3.2's RED-first local repair; no coordinator rewrite.
+
+| Dimension | Prerequisite status |
+| --- | --- |
+| unit | Target 46 PASS; exact full-suite result recorded in following supplement |
+| function | Offline identity/graph/publication/loan contracts PASS; native hit and controlled API NOT_RUN |
+| visual | NOT_RUN: no native source/product optical or same-parent z review |
+| motion | NOT_RUN: no native reversal/trajectory evidence |
+| simulation performance | NOT_RUN: no controlled simulator package/run |
+| real-device performance | NOT_RUN: no identified authorized device/package or actual-presentation trace |
+| stability | NOT_RUN: no native 20min/lifecycle/restart/resource run |
+
+Full-suite supplement: source-enabled exact candidate 88 files PASS /3 FAIL; 592 tests PASS /4 FAIL /3 SKIPPED. Four pre-existing contract-reference assertions remain: mobileRemediationContract intact references, mobileRemediationEvidence global labels and collection gate, mobileRemediationMotionLedger scoped mapping (independently reproduced before T3.1). Initial full run omitted the design source environment and had extra source-input failures; preserved as harness NOT_RUN, superseded by source-enabled run. No contracts or tests weakened. Prerequisite adoption is local partial delivery, not T3.2 completion or capability approval. release_ready=false; default numeric motion consumers remain CLOSED pending native gates. Stop after T3.3, do not enter T3.4 or stage exit.

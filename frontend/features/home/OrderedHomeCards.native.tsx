@@ -1,27 +1,29 @@
-import {Children,useLayoutEffect,type ReactElement} from 'react';
+import {Children,useLayoutEffect,useMemo,type ReactElement} from 'react';
 import {View} from 'react-native';
-import {LiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop.native';
-import type {OrderedHomeCardsProps} from './OrderedHomeCards';
+import {LiveGlassBackdrop,useLiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop.native';
 import {useBackdropInvalidation} from '../../components/mobile/glass/useBackdropInvalidation.native';
+import {HomeCardCaptureScope,useHomeCardCaptureScope} from './HomeCardCaptureScope.native';
+import {homeCardCapturePlan,type HomeCardKey,type HomeCapturePlan} from './homeCardCaptureGraph';
+import type {OrderedHomeCardsProps} from './OrderedHomeCards';
 
-function OrderedCardCapture({captureId,dependencies,underlay,children,revision,height}:{captureId:string;dependencies:readonly string[];underlay:ReactElement;children:ReactElement|null;revision:string;height:number}){
- const invalidation=useBackdropInvalidation(captureId);
- useLayoutEffect(()=>invalidation.contentCommitted(),[invalidation,revision]);
- return <LiveGlassBackdrop captureId={captureId} additionalDependencies={dependencies} underlay={underlay} interactiveUnderlay captureStyle={{height,bottom:undefined}}>{children}</LiveGlassBackdrop>;
+// The runtime marker identifies the loaded implementation in frame provenance.
+export const homeCardRenderVersion='HOME_CARD_RENDER_VERSION_STABLE_1';
+function StableCardHost({slot,card,height,expanded}:{slot:HomeCapturePlan['cards'][number];card:ReactElement;height:number;expanded:string|null}){
+ const scope=useHomeCardCaptureScope(),invalidation=useBackdropInvalidation(slot.captureId);
+ useLayoutEffect(()=>invalidation.contentCommitted(),[invalidation,card,expanded]);
+ return <View pointerEvents="box-none" style={{position:'absolute',top:0,left:0,right:0,height,zIndex:slot.zIndex,overflow:'visible'}}>
+  <LiveGlassBackdrop captureId={slot.captureId} input={scope.input(slot.key)} topologyVersion={scope.topologyVersion} dependenciesManagedExternally commitAware interactiveUnderlay
+   additionalDependencies={[slot.controlId]} captureStyle={{height,bottom:undefined}}
+   onCaptured={(layer,key)=>scope.publish(slot.captureId,layer,key)} onRegistrationChange={active=>scope.registered(slot.captureId,active)}
+   underlay={<View pointerEvents="box-none" style={{position:'absolute',top:slot.slot*70,left:0,right:0}}>{card}</View>}/>
+ </View>;
 }
-// Source card slots retain 70pt flow spacing; expanded z10 paints after z1.
-// Capture each actual preceding RN card (including its glyphs, data and optics)
-// exactly once. Current card is rendered against the parent prefix and cannot
-// consume its own capture. Bounds include the195pt source artwork overflow.
 export function OrderedHomeCards({children,expandedKey,style}:OrderedHomeCardsProps){
- const cards=Children.toArray(children) as ReactElement<{card:{key:string}}>[];
- const order=cards.map((card,index)=>({card,index})).sort((a,b)=>Number(a.card.props.card.key===expandedKey)-Number(b.card.props.card.key===expandedKey));
- const paint=(index:number):ReactElement|null=>{
-  const entry=order[index];if(!entry)return null;
-  const underlay=<View style={{position:'absolute',top:entry.index*70,left:0,right:0}}>{entry.card}</View>;
-  const captureId=`home-card-prefix:${entry.card.props.card.key}`;
-  const priorControls=order.slice(0,index).map(item=>`home-control:${item.card.props.card.key}`);
-  return <OrderedCardCapture captureId={captureId} dependencies={priorControls} underlay={underlay} revision={`${expandedKey}:${entry.index}`} height={cards.length*70+125}>{paint(index+1)}</OrderedCardCapture>;
- };
- return <View style={[style,{height:cards.length*70,overflow:'visible'}]}>{paint(0)}</View>;
+ const cards=Children.toArray(children) as ReactElement<{card:{key:HomeCardKey}}>[];
+ const base=useLiveGlassBackdrop(),baseKey=base.nodeIds.join('\0');
+ const plan=useMemo(()=>homeCardCapturePlan(expandedKey as HomeCardKey|null,base.nodeIds),[expandedKey,baseKey]);
+ const byKey=new Map(cards.map(card=>[card.props.card.key,card]));
+ return <HomeCardCaptureScope plan={plan}><View style={[style,{height:cards.length*70,overflow:'visible'}]}>
+  {plan.cards.map(slot=><StableCardHost key={slot.key} slot={slot} card={byKey.get(slot.key)!} height={cards.length*70+125} expanded={expandedKey}/>)}
+ </View></HomeCardCaptureScope>;
 }
