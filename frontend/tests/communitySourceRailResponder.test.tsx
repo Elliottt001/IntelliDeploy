@@ -153,18 +153,3 @@ test('vertical body gesture stays uncaptured and unprevented, and another pointe
   expect(handles.release).not.toHaveBeenCalled();
   listeners.expectClean();
 });
-
-test('native PanResponder keeps horizontal release and terminate while rejecting vertical claim', async () => {
-  native.platform.OS = 'ios';
-  renderRail();
-  await act(async () => {});
-  expect(native.panConfig?.onMoveShouldSetPanResponder({}, { dx: 8, dy: 130 })).toBe(false);
-  act(() => native.panConfig?.onPanResponderRelease({}, { dx: -100, dy: 0 }));
-  expect(native.timing).toHaveBeenCalledTimes(1);
-  act(() => native.timing.mock.calls[0][0].setValue(0.4));
-  act(() => native.panConfig?.onPanResponderRelease({}, { dx: 100, dy: 0 }));
-  expect(native.timing.mock.calls[1][1]).toMatchObject({ toValue: 0 });
-  act(() => native.panConfig?.onPanResponderTerminate());
-  expect(native.timing).toHaveBeenCalledTimes(3);
-  expect(native.timing.mock.calls[2][1]).toMatchObject({ toValue: 0 });
-});

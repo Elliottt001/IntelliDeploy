@@ -951,6 +951,21 @@
     {
       "name": "community-rail",
       "task": "T4.3",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regressions": ["frontend/tests/communityRailPlatform.test.tsx", "frontend/tests/communitySourceRailResponder.test.tsx"],
+        "sourceTuples": ["[\"825:5887\",\"825:6693\",\"DRAG\",\"NAVIGATE\",\"825:6452\"]", "[\"825:6488\",\"825:6694\",\"DRAG\",\"NAVIGATE\",\"168:6358\"]"],
+        "inputs": ["diagonal-body-scroll", "native-direct-drag", "forward-release", "reverse-release-at-40-percent", "100-ui-scroll-updates", "web-pointer-outside-release"],
+        "assertions": ["native-scroll-owns-drag", "vertical-intent-not-claimed", "source-300ms-both-directions", "reverse-keeps-current-progress", "zero-per-frame-react-render", "web-pointer-contract-unchanged"],
+        "settleOwner": "UI_NUMERIC_MOTION_SCROLLTO_NATIVE_SNAP_DURATION_NOT_SOURCE_CONFIGURABLE",
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-page59-page60-and-long-body-input", "two-platform-diagonal-and-nested-scroll-recording", "source-product-0-25-50-75-100-and-continuous-reverse-review", "native-ui-thread-and-react-commit-trace", "three-actual-presentation-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

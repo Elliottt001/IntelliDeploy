@@ -874,3 +874,24 @@ GREEN replaces the nested vertical ScrollView plus map with one vertical FlatLis
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The `store-ranking` registry row records fixture versus real-data separation and keeps all native gates NOT_RUN. No collect/verify command was run because a controlled device, matching build, private run root and approved real pagination input were unavailable. No dependency, build, device, remote/API/database, deployment or production operation occurred; unrelated WIP remains untouched.
+
+## 2026-11-23 T4.3 Native Community Rail And Source Settle
+
+BASE `76309fa` (T4.2 independent commit). Existing `communityEvidence.ts` WIP was read but remained byte-unstaged and unowned; T4.3 changed only its planned native rail, DiscoveryCard delegation, two regressions, `community-rail` registry row and this append. TDD RED produced three behavior failures against the existing iOS CommunitySourceRail entry: it still created PanResponder, had no native ScrollView/UI drag value, no source recipe release boundary, and no UI scroll reaction. The RED did not depend on an absent-file import.
+
+GREEN keeps the Web pointer implementation in DiscoveryCard and delegates native rendering through a lazily required platform component. Native uses horizontal nested ScrollView for direct finger tracking and directional arbitration; no JS onScroll and no per-frame React state exist. A UI worklet maps native offset to shared progress. Release selects only target 0/1 at the JS event boundary; the existing T3.1 numeric motion handle preserves current progress/velocity across cancel/reverse and a UI reaction drives native `scrollTo`. Both source DRAG recipes are required to share exact duration/type/values; current duration is 300.000012ms. Cards retain their original unequal geometry, body ScrollViews and avatar navigation callback. Web pointer capture/outside release/vertical-body cleanup remains 7/7 PASS.
+
+Ruling: native ScrollView snap duration/easing cannot be configured to prove the exact source tuples, so system momentum/snap does not own settlement. Native scroll owns drag and diagonal intent; T3.1 UI numeric motion owns release and reverse settlement. The cost is a mandatory two-platform review of ScrollView event ordering, continuous 0/25/50/75/100% trajectory and actual presentation before motion or performance can pass.
+
+| Dimension | T4.3 status |
+| --- | --- |
+| unit | PASS: native platform 3/3 and retained Web responder 7/7; source-enabled full frontend 102 files, 655 PASS/3 existing DTO skips |
+| function | PASS for offline component contracts: nested native scroll props, bidirectional target choice, reverse continuity input, zero frame-driven React renders and retained Web pointer behavior; native diagonal/body-scroll/avatar operation NOT_RUN |
+| visual | NOT_RUN: no page59/page60 iOS/Android source-product screenshots, unequal-height clipping/endpoints or human review |
+| motion | NOT_RUN: scheduler/shared-value contracts are not native presented trajectory; no continuous forward/reverse/interruption recording or source frame review |
+| simulation performance | NOT_RUN: no identified matching simulator package, active mixed-scroll scenario, React commit trace or compositor trace |
+| real-device performance | NOT_RUN: no approved device/package/bundle, calibrated touch/display capture or three active rounds per platform |
+| stability | NOT_RUN: no 20min continuous mixed scrolling, five lifecycle cycles, independent restart or resource evidence |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The `community-rail` registry row binds both DRAG tuples, exact offline inputs and the UI-settle ownership decision; all native gates remain NOT_RUN. Collection was not attempted because controlled devices, matching builds, a private run root and approved page59/page60/long-body input were unavailable. No dependency, build, install, remote/API/database, deployment or production operation occurred. Stop after T4.3; T4.4 is not authorized in this conversation.

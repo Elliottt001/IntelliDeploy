@@ -66,7 +66,15 @@ export function CommunitySourceControls({narrow=false,onTop,onSearch,onNotificat
  </View>;
 }
 
-export function CommunitySourceRail({cards,onAvatarNavigateHome,featured}:{featured?:ReactNode;onAvatarNavigateHome?:()=>void;cards:readonly {id:string;copy:CommunityCardCopy;kind?:'tall'|'standard'|'square'}[]}) {
+type CommunityRailProps={featured?:ReactNode;onAvatarNavigateHome?:()=>void;cards:readonly {id:string;copy:CommunityCardCopy;kind?:'tall'|'standard'|'square'}[]};
+export function CommunitySourceRail(props:CommunityRailProps) {
+ if(Platform.OS!=='web'){
+  const NativeRail=(require('./CommunityRail.native') as typeof import('./CommunityRail.native')).CommunityRail;
+  return <NativeRail {...props} renderCard={(card,fallbackKind)=><CommunitySourceCard onAvatarNavigateHome={props.onAvatarNavigateHome} id={card.id} copy={card.copy} kind={card.kind??fallbackKind}/>}/>;
+ }
+ return <WebCommunitySourceRail {...props}/>;
+}
+function WebCommunitySourceRail({cards,onAvatarNavigateHome,featured}:CommunityRailProps) {
  const motion=useMemo(()=>getSourceMotion('825:5887','DRAG','825:6452'),[]);
  const reverse=useMemo(()=>getSourceMotion('825:6488','DRAG','168:6358'),[]);
  const {animateTo,progress,settle}=useSourceMotion(motion);
