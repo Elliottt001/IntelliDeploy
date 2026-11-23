@@ -855,3 +855,22 @@ TDD RED produced four behavioral failures: unchanged publications lost model ide
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The first full run without the local source environment recorded 94 files PASS/6 files FAIL, 615 PASS/18 source-input FAIL/20 skips; every failure required `INTELLIDEPLOY_FIGMA_SOURCE`. The confirmed local design bundle rerun superseded that environment-only result at 650 PASS/3 skips. The `store-carousel` registry row maps the exact offline inputs and keeps every native evidence field NOT_RUN. Collection was not attempted because no controlled device, matching build, private run root or approved real catalog input was provided.
+
+## 2026-11-23 T4.2 Ranking Single-Axis Virtualization
+
+BASE `667a8fa` (T4.1 independent commit). No entry WIP existed in StoreRankingScreen or the T4.2 test path. TDD RED produced three behavioral failures because the screen had no FlatList boundary: the 1000-row fixture exposed no bounded window, pagination exposed no `onEndReached` dedup/retry boundary, and stable anchor/dynamic-row contracts were absent. No missing-file error was used as RED.
+
+GREEN replaces the nested vertical ScrollView plus map with one vertical FlatList. Intro/hero/ranking context remain its header, stable-id rows remain dynamic-height items, and pagination/error/retry remain its footer. The list uses a bounded render window, no false `getItemLayout`, stable keys and native `maintainVisibleContentPosition`. Pagination owns a cursor+epoch in-flight fence: duplicate end events share one request, failure releases the cursor for retry, late epochs cannot write, and existing id merge plus real updated-time sort remain unchanged. The 1000-row input is explicitly fixture-only and is not real API or performance evidence.
+
+| Dimension | T4.2 status |
+| --- | --- |
+| unit | PASS: target 3/3; related ranking/source 10 PASS/9 source-dependent skips; source-enabled full frontend 101 files, 653 PASS/3 existing DTO skips |
+| function | PASS for offline single-axis structure, bounded fixture mount, cursor/epoch dedup, failure retry, duplicate merge, stable anchor and dynamic row contract; native real pagination/return/retry NOT_RUN |
+| visual | NOT_RUN: no ranking source/product screenshots, five-width/Android-dp, large-font or human review |
+| motion | NOT_RUN: no native vertical scroll, return-anchor or touch trajectory recording |
+| simulation performance | NOT_RUN: fixture mount is function evidence only; no matching simulator package, activity or trace |
+| real-device performance | NOT_RUN: no approved device/package/bundle, real long ranking data or three calibrated active rounds |
+| stability | NOT_RUN: no 20min continuous, five lifecycle cycles, independent restart or retained-anchor resource evidence |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The `store-ranking` registry row records fixture versus real-data separation and keeps all native gates NOT_RUN. No collect/verify command was run because a controlled device, matching build, private run root and approved real pagination input were unavailable. No dependency, build, device, remote/API/database, deployment or production operation occurred; unrelated WIP remains untouched.

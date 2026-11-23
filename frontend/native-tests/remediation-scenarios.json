@@ -912,6 +912,20 @@
     {
       "name": "store-ranking",
       "task": "T4.2",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/rankingVirtualization.test.tsx",
+        "inputs": ["fixture-only-1000-rows", "same-cursor-double-end-reached", "failed-cursor-retry", "duplicate-id-next-page", "large-font-long-title", "return-visible-anchor"],
+        "assertions": ["single-vertical-flat-list", "bounded-mounted-window", "one-request-per-cursor-epoch", "retry-after-failure", "stable-id-and-visible-anchor", "dynamic-row-height"],
+        "fixturePerformanceStatus": "OFFLINE_FUNCTION_ONLY_NOT_APP_PERFORMANCE",
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-real-ranking-pagination-input", "five-width-large-font-source-product-review", "native-return-anchor-and-retry-recording", "three-actual-presentation-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

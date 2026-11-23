@@ -4,11 +4,11 @@ import {usePublicShare} from '../navigation/usePublicShare';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import type { components } from '@intellideploy/api-client';
 import { Stack, useRouter, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -52,23 +52,30 @@ export default function StoreRankingScreen() {
   const insets = useSafeAreaInsets();
   const viewport=useWindowDimensions(),layout=getMobileLayout(viewport.width,insets),headerSource=formalMobileControls.productHeader,source=rowSource.layout;
   const headerLeft=source.header.x-3+Math.max(0,(viewport.width-375)/2),headerWidth=Math.min(source.header.width+6,viewport.width-insets.left-insets.right-35);
+  const listWidth=Math.min(source.listSurface.width,layout.contentWidth-13);
   const [items, setItems] = useState<Publication[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const epoch = useRef(0);
+  const activePage = useRef<{cursor: string; epoch: number} | null>(null);
 
   const load = async () => {
+    const requestEpoch = ++epoch.current;
+    activePage.current = null;
     setLoading(true);
     setError('');
     try {
       const page = await phase1Api.listPublications();
+      if (requestEpoch !== epoch.current) return;
       setItems(page.items);
       setNextCursor(page.next_cursor ?? null);
     } catch {
+      if (requestEpoch !== epoch.current) return;
       setError('公开应用更新暂时无法加载');
     } finally {
-      setLoading(false);
+      if (requestEpoch === epoch.current) setLoading(false);
     }
   };
 
@@ -79,19 +86,55 @@ export default function StoreRankingScreen() {
   const ranked = useMemo(() => sortByRecentUpdate(items), [items]);
 
   const loadMore = async () => {
-    if (!nextCursor || loadingMore) return;
+    const cursor = nextCursor;
+    const requestEpoch = epoch.current;
+    if (!cursor || (activePage.current?.cursor === cursor && activePage.current.epoch === requestEpoch)) return;
+    activePage.current = {cursor, epoch: requestEpoch};
     setLoadingMore(true);
     setError('');
     try {
-      const page: PublicationPage = await phase1Api.listPublications(nextCursor);
+      const page: PublicationPage = await phase1Api.listPublications(cursor);
+      if (requestEpoch !== epoch.current) return;
       setItems((current) => mergePublicationPages(current, page.items));
       setNextCursor(page.next_cursor ?? null);
     } catch {
+      if (requestEpoch !== epoch.current) return;
       setError('更多应用加载失败');
     } finally {
-      setLoadingMore(false);
+      if (activePage.current?.cursor === cursor && activePage.current.epoch === requestEpoch) {
+        activePage.current = null;
+      }
+      if (requestEpoch === epoch.current) setLoadingMore(false);
     }
   };
+
+  const listHeader = <>
+    {!!publicShare.feedback&&<Text selectable style={styles.inlineError}>{publicShare.feedback}</Text>}
+    <View style={{marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={styles.introTitle}>{rowSource.introTitle.characters}</Text><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:rowSource.introSubtitle.fontSize,lineHeight:rowSource.introSubtitle.size.y,color:rowSource.introSubtitle.textColor}}>{rowSource.introSubtitle.characters}</Text></View>
+    <View style={[styles.hero,{marginTop:26,width:Math.min(source.hero.width,layout.contentWidth)}]}>
+      <Text style={styles.heroTitle}>公开应用近期更新</Text>
+      <Text style={styles.heroCopy}>排序依据仅为公开记录的最近更新时间。</Text>
+    </View>
+    <View style={{height:44,marginTop:4,justifyContent:'center',marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:12,lineHeight:18,color:mobileColors.muted}}>近期更新 · 按最近更新时间排序</Text></View>
+  </>;
+
+  const listFooter = <>
+    {error && items.length > 0 ? <Text style={styles.inlineError}>{error}</Text> : null}
+    {nextCursor ? (
+      <View style={styles.moreBlock}>
+        <Text style={styles.boundary}>榜单仅排序当前已加载的应用</Text>
+        <Pressable
+          accessibilityRole="button"
+          disabled={loadingMore}
+          onPress={() => void loadMore()}
+          style={[styles.loadMore, loadingMore && styles.disabled]}
+          testID="store-ranking-load-more"
+        >
+          <Text style={styles.loadMoreLabel}>{loadingMore ? '加载中…' : '加载更多'}</Text>
+        </Pressable>
+      </View>
+    ) : null}
+  </>;
 
   return (
     <>
@@ -127,82 +170,43 @@ export default function StoreRankingScreen() {
             onPress={() => void publicShare.share({kind:'ranking',title:'公开应用近期更新'})}
           />
         </View>
-
-        {!!publicShare.feedback&&<Text selectable style={styles.inlineError}>{publicShare.feedback}</Text>}
-        <ScrollView style={{flex:1}} contentContainerStyle={{paddingTop:19,paddingBottom:24}}>
-        <View style={{marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={styles.introTitle}>{rowSource.introTitle.characters}</Text><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:rowSource.introSubtitle.fontSize,lineHeight:rowSource.introSubtitle.size.y,color:rowSource.introSubtitle.textColor}}>{rowSource.introSubtitle.characters}</Text></View>
-        <View style={[styles.hero,{marginTop:26,width:Math.min(source.hero.width,layout.contentWidth)}]}>
-          <Text style={styles.heroTitle}>公开应用近期更新</Text>
-          <Text style={styles.heroCopy}>
-            排序依据仅为公开记录的最近更新时间。
-          </Text>
-        </View>
-
-        <View style={{height:44,marginTop:4,justifyContent:'center',marginLeft:Math.max(0,source.header.x-layout.gutter)}}><Text style={{fontFamily:mobileFontFamilies.pingFang,fontSize:12,lineHeight:18,color:mobileColors.muted}}>近期更新 · 按最近更新时间排序</Text></View>
-        {loading ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color={mobileColors.primary} size="large" />
-            <Text style={styles.loadingText}>正在读取公开应用更新…</Text>
-          </View>
-        ) : error && items.length === 0 ? (
-          <ErrorState message={error} onRetry={() => void load()} />
-        ) : ranked.length === 0 ? (
-          <EmptyState title="暂时没有公开应用" />
-        ) : (
-          <ScrollView
-            contentContainerStyle={styles.listContent}
-            style={[styles.list,{marginTop:-3.42,marginLeft:13+Math.max(0,(viewport.width-375)/2),width:Math.min(source.listSurface.width,layout.contentWidth-13)}]}
-            testID="store-ranking-list-surface"
-          >
-            {ranked.map((item, index) => (
-              <Pressable
-                accessibilityRole="button"
-                key={item.id}
-                onPress={() =>
-                  router.push({ pathname: '/community/[id]', params: { id: item.id } })
-                }
-                style={styles.row}
-                testID={`store-ranking-row-${item.id}`}
-              >
-                <Text style={styles.position}>{index + 1}</Text>
-                <View pointerEvents="none" accessibilityLabel={`${item.name}暂无应用预览`} style={styles.previewInitial}><Text style={styles.previewInitialText}>{Array.from(item.name.trim())[0]??'·'}</Text></View>
-                <View style={styles.rowCopy}>
-                  <Text style={styles.name} testID={`store-ranking-name-${item.id}`}>
-                    {item.name}
-                  </Text>
-                  <Text style={styles.creator}>
-                    {item.summary}
-                  </Text>
-                </View>
-                <Text
-                  style={styles.availability}
-                  testID={`store-ranking-availability-${item.id}`}
-                >
-                  {item.available ? '可使用' : '暂不可用'}
-                </Text>
-              </Pressable>
-            ))}
-            {error ? <Text style={styles.inlineError}>{error}</Text> : null}
-            {nextCursor ? (
-              <View style={styles.moreBlock}>
-                <Text style={styles.boundary}>榜单仅排序当前已加载的应用</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={loadingMore}
-                  onPress={() => void loadMore()}
-                  style={[styles.loadMore, loadingMore && styles.disabled]}
-                  testID="store-ranking-load-more"
-                >
-                  <Text style={styles.loadMoreLabel}>
-                    {loadingMore ? '加载中…' : '加载更多'}
-                  </Text>
-                </Pressable>
+        <FlatList
+          contentContainerStyle={styles.listContent}
+          data={loading || (error && items.length === 0) ? [] : ranked}
+          initialNumToRender={12}
+          keyExtractor={(item) => item.id}
+          ListEmptyComponent={loading ? (
+            <View style={styles.loading}>
+              <ActivityIndicator color={mobileColors.primary} size="large" />
+              <Text style={styles.loadingText}>正在读取公开应用更新…</Text>
+            </View>
+          ) : error ? <ErrorState message={error} onRetry={() => void load()} /> : <EmptyState title="暂时没有公开应用" />}
+          ListFooterComponent={listFooter}
+          ListHeaderComponent={listHeader}
+          maintainVisibleContentPosition={{minIndexForVisible: 0}}
+          maxToRenderPerBatch={12}
+          onEndReached={() => loadMore()}
+          onEndReachedThreshold={0.4}
+          renderItem={({item, index}) => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({pathname: '/community/[id]', params: {id: item.id}})}
+              style={[styles.row, {width: listWidth}]}
+              testID={`store-ranking-row-${item.id}`}
+            >
+              <Text style={styles.position}>{index + 1}</Text>
+              <View pointerEvents="none" accessibilityLabel={`${item.name}暂无应用预览`} style={styles.previewInitial}><Text style={styles.previewInitialText}>{Array.from(item.name.trim())[0]??'·'}</Text></View>
+              <View style={styles.rowCopy}>
+                <Text style={styles.name} testID={`store-ranking-name-${item.id}`}>{item.name}</Text>
+                <Text style={styles.creator}>{item.summary}</Text>
               </View>
-            ) : null}
-          </ScrollView>
-        )}
-
-        </ScrollView>
+              <Text style={styles.availability} testID={`store-ranking-availability-${item.id}`}>{item.available ? '可使用' : '暂不可用'}</Text>
+            </Pressable>
+          )}
+          style={styles.list}
+          testID="store-ranking-list-surface"
+          windowSize={7}
+        />
         <BottomNav
           active="store"
           onNavigate={(href) => navigateMobileRoute(router,href,Platform.OS)}
@@ -294,27 +298,16 @@ const styles = StyleSheet.create({
     color: mobileColors.muted,
   },
   list: {
-    alignSelf: 'flex-start',
-    backgroundColor: rowSource.surfaces.list.fill.color,
-    borderRadius: rowSource.surfaces.list.cornerRadius,
-    borderWidth: 0,
-    flexGrow: 0,
-    height: rowSource.surfaces.list.size.y,
-    shadowColor: rowSource.surfaces.list.effects[0].color!.hex,
-    shadowOffset: {
-      width: rowSource.surfaces.list.effects[0].offset.x,
-      height: rowSource.surfaces.list.effects[0].offset.y,
-    },
-    shadowOpacity: rowSource.surfaces.list.effects[0].color!.alpha,
-    shadowRadius: rowSource.surfaces.list.effects[0].radius,
-    width: '91%',
+    flex: 1,
   },
   listContent: {
-    paddingHorizontal: 5,
-    paddingTop:6.28,
+    paddingBottom: 24,
+    paddingTop: 19,
   },
   row: {
     alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: rowSource.surfaces.list.fill.color,
     borderBottomColor: rowSource.row.dividerColor,
     borderBottomWidth: 1,
     flexDirection: 'row',
@@ -322,7 +315,6 @@ const styles = StyleSheet.create({
     paddingLeft: 13.738615,
     paddingRight: 13.738615,
     paddingVertical: 10.303956985473633,
-    width: '100%',
   },
   position: {
     color: '#6B7280',
