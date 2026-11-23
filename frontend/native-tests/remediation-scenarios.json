@@ -655,6 +655,19 @@
     {
       "name": "motion-control",
       "task": "T3.1",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/platformMotion.test.tsx",
+        "representative": "SourceAnimatedControl kind=settings visualOnly=true (native diagnostic only)",
+        "inputs": ["source-0-25-50-75-100-percent", "unclamped-geometry-overshoot", "midway-reverse-value-and-velocity", "cancel-and-resume", "stale-generation-completion", "press-in-out-hover-and-onPress", "concurrent-JS-load-native-trajectory", "ordinary-and-Reduce-Motion-separated"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["T0.3-settings-touch-and-reversal-approval", "native-source-product-endpoints-and-crossfade-optics-review", "matching-embedded-package-source-and-loaded-bundle", "native-UI-thread-and-React-commit-trace-under-JS-load", "three-active-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

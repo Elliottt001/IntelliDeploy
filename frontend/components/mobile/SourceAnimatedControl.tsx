@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { sourceControlStates } from '../../design/sourceControlMotionEvidence';
 import { getSourceMotion, type SourceMotion } from '../../design/sourceMotionEvidence';
 import { FigmaTree } from './FigmaTree';
 import { interpolateSourceControl, type SourceControlState } from './sourceControlInterpolation';
 import { useSourceMotion } from './useSourceMotion';
+
+const PlatformSettingsControl = lazy(() => import('./usePlatformMotion.native').then(module => ({ default: module.PlatformSettingsControl })));
 
 type Transition = { from: SourceControlState; to: SourceControlState; motion: SourceMotion; generation: number };
 export type SourceAnimatedControlProps = {
@@ -14,6 +16,17 @@ export type SourceAnimatedControlProps = {
 /** Reaction visualOnly is an isolated component demonstration. Production
  * selection comes from its owner/API; this component never mutates a Job or count. */
 export function SourceAnimatedControl({ kind, accessibilityLabel, onPress, selected=false, visualOnly=false, disabled=false, style, testID }: SourceAnimatedControlProps) {
+  // This decorative diagnostic is opt-in until native source/product and touch
+  // reviews pass. Ordinary settings/reaction consumers retain the source oracle.
+  if (kind === 'settings' && visualOnly && Platform.OS !== 'web') {
+    return <Suspense fallback={<LegacySourceAnimatedControl kind={kind} accessibilityLabel={accessibilityLabel} onPress={onPress} disabled={disabled} style={style} testID={testID} />}>
+      <PlatformSettingsControl accessibilityLabel={accessibilityLabel} onPress={onPress} disabled={disabled} style={style} testID={testID} />
+    </Suspense>;
+  }
+  return <LegacySourceAnimatedControl kind={kind} accessibilityLabel={accessibilityLabel} onPress={onPress} selected={selected} visualOnly={visualOnly} disabled={disabled} style={style} testID={testID} />;
+}
+
+function LegacySourceAnimatedControl({ kind, accessibilityLabel, onPress, selected=false, visualOnly=false, disabled=false, style, testID }: SourceAnimatedControlProps) {
   const resting = kind === 'settings' ? '248:20538' : selected ? '228:19791' : '228:19794';
   const [state,setState] = useState(sourceControlStates[resting]);
   const [transition,setTransition] = useState<Transition|null>(null);

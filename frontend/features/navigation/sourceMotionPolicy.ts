@@ -1,4 +1,5 @@
 import type { SourceMotion } from '../../design/sourceMotionEvidence';
+import type { MotionRecipe } from '../../design/runtime/motionRecipes';
 
 export type SourceTransitionReason =
   | 'interaction'
@@ -20,13 +21,16 @@ export function shouldStartSourceTransition(
   return motion.event !== 'AFTER_TIMEOUT';
 }
 
-function assertDuration(motion: SourceMotion) {
+type SourceCurve = Pick<SourceMotion, 'durationMs' | 'easingType' | 'easingFunction'>;
+function assertDuration(motion: Pick<SourceMotion, 'durationMs'>) {
+  'worklet';
   if (!Number.isFinite(motion.durationMs) || motion.durationMs < 0) {
     throw new Error('Invalid source duration');
   }
 }
 
-export function sampleSourceEasing(motion: SourceMotion, input: number): number {
+export function sampleSourceEasing(motion: SourceCurve, input: number): number {
+  'worklet';
   assertDuration(motion);
   const t = Math.max(0, Math.min(1, input));
   if (t === 0 || t === 1 || motion.durationMs === 0) {
@@ -49,6 +53,7 @@ export function sampleSourceEasing(motion: SourceMotion, input: number): number 
     const alpha = damping / (2 * mass);
     const omega2 = stiffness / mass;
     const response = (seconds: number) => {
+      'worklet';
       const delta = omega2 - alpha * alpha;
       let displacement: number;
 
@@ -98,10 +103,11 @@ export function sampleSourceEasing(motion: SourceMotion, input: number): number 
     throw new Error('Invalid source bezier');
   }
 
-  const value = (u: number, a: number, b: number) =>
-    3 * (1 - u) * (1 - u) * u * a +
-    3 * (1 - u) * u * u * b +
-    u * u * u;
+  const value = (u: number, a: number, b: number) => {
+    'worklet';
+    return 3 * (1 - u) * (1 - u) * u * a +
+      3 * (1 - u) * u * u * b + u * u * u;
+  };
   let low = 0;
   let high = 1;
   for (let i = 0; i < 24; i += 1) {
@@ -113,4 +119,54 @@ export function sampleSourceEasing(motion: SourceMotion, input: number): number 
     }
   }
   return value((low + high) / 2, y1, y2);
+}
+
+export type PlatformCurve = {
+  durationMs: number; delayMs: number; spring: boolean;
+  alpha: number; delta: number; initialVelocity: number;
+  source: SourceCurve;
+};
+
+export function preparePlatformCurve(recipe: MotionRecipe): PlatformCurve {
+  if (!Number.isFinite(recipe.delayMs) || recipe.delayMs < 0) throw new Error('Invalid source delay');
+  const source = { durationMs: recipe.durationMs, easingType: recipe.curve.type as SourceMotion['easingType'],
+    easingFunction: [...recipe.curve.values] };
+  assertDuration(source);
+  // Validate on JS once, before a worklet is scheduled.
+  if (source.durationMs > 0) sampleSourceEasing(source, .5);
+  const spring = source.durationMs > 0 && recipe.curve.type.includes('SPRING');
+  const [mass, stiffness, damping, velocity] = recipe.curve.values;
+  const alpha = spring ? damping / (2 * mass) : 0;
+  const curve = { durationMs: recipe.durationMs, delayMs: recipe.delayMs, spring,
+    alpha, delta: spring ? stiffness / mass - alpha * alpha : 0,
+    initialVelocity: spring ? velocity : 0, source };
+  if (spring && recipe.durationMs > 0) {
+    const end = platformSpringBasis(curve, recipe.durationMs / 1000);
+    if (!Object.values(end).every(Number.isFinite) || Math.abs(1 - end.a) < 1e-8) throw new Error('Unresolvable platform spring duration');
+  }
+  return curve;
+}
+
+// Fundamental solutions of x'' + 2 alpha x' + omega^2 x = 0.
+// Value and velocity share the same analytic solution at interruption boundaries.
+export function platformSpringBasis(curve: PlatformCurve, seconds: number) {
+  'worklet';
+  const { alpha, delta } = curve;
+  let a: number, b: number, da: number, db: number;
+  if (Math.abs(delta) < 1e-8) {
+    const decay = Math.exp(-alpha * seconds);
+    a = decay * (1 + alpha * seconds); b = decay * seconds;
+    da = -alpha * alpha * seconds * decay; db = decay * (1 - alpha * seconds);
+  } else if (delta > 0) {
+    const omega = Math.sqrt(delta), decay = Math.exp(-alpha * seconds);
+    const sin = Math.sin(omega * seconds), cos = Math.cos(omega * seconds);
+    a = decay * (cos + alpha / omega * sin); b = decay * sin / omega;
+    da = -(alpha * alpha + delta) * b; db = decay * cos - alpha * b;
+  } else {
+    const root = Math.sqrt(-delta), r1 = -alpha + root, r2 = -alpha - root;
+    const e1 = Math.exp(r1 * seconds), e2 = Math.exp(r2 * seconds);
+    a = (-r2 * e1 + r1 * e2) / (r1 - r2); b = (e1 - e2) / (r1 - r2);
+    da = r1 * r2 * (-e1 + e2) / (r1 - r2); db = (r1 * e1 - r2 * e2) / (r1 - r2);
+  }
+  return { a, b, da, db };
 }

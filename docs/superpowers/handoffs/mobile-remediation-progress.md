@@ -648,3 +648,51 @@ Fresh-context review found one Critical and two Important issues in the original
 Corrective receipts are populated only from the isolated candidate/clean-head run; local fixture/unit output is not relabeled as native visual, motion, simulation performance, real-device performance or stability evidence.
 
 Isolated candidate verification, without product WIP: `focusMaterial.test.tsx` 5/5 PASS; the six Stage 2 target files 21/21 PASS; typecheck exit 0. Full frontend suite is FAIL: 85 files ran, 82 passed/3 failed; 555 tests passed, 4 failed and 3 existing DTO cases skipped. The four failures are `mobileRemediationContract.test.ts` reference status plus three contract/evidence/motion-ledger assertions reporting changed contract references. They are recorded rather than repaired because they pre-exist this rendering correction and fall outside T2.4-T2.6 Files. No final full-suite PASS is claimed.
+
+## T3.1 - UI Numeric Motion Representative - 2026-11-23
+
+Status: IMPLEMENTED locally / native acceptance NOT_RUN; consumer gate CLOSED, `release_ready=false`. Only T3.1 executed; T3.2/T3.3 not started. The explicit one-Task instruction takes precedence over the final request naming three Tasks. User states Stage 2 exit was reviewed; this does not relabel any earlier FAIL/NOT_RUN or approve the unavailable dynamic focus capability.
+
+### Scope And Identity
+
+- Inline owner: current executor. Entry `main@c4c81e20fa96f46569ba2feac6cdec87d7aa270e`; index empty. Planning ref verified at `978440874a389fd3faa2945ffb4918279582bcc2`.
+- Read CLAUDE.md; rechecked ancestors and frontend directories, no applicable AGENTS.md. Design, entry and Stage 3 plan read via git show without switching the dirty tree. Team TS coding index empty; security hooks consumed.
+- Owned files: usePlatformMotion.native.ts, sourceMotionPolicy.ts, SourceAnimatedControl.tsx, platformMotion.test.tsx, only motion-control registry row and this appended result. These files had no entry WIP. Existing home/renderer/native/resource/test/plan WIP remains untouched and unstaged.
+- Planning delta checked against current source: CircleAction and MotionRecipe were added/changed after planning; SourceAnimatedControl and sourceMotionPolicy were unchanged before this Task. T0.3 recipe is at design/runtime/motionRecipes.ts, not a guessed new interface.
+- Private local source-only receipts: `/private/tmp/intellideploy-T3.1-5GjO9e`. Before sourceHash `194d54327f58ba0df4a549baf81af01adc549043d87293f9c470eeda9d156a0c` (876 inputs); final sourceHash `dec16f0cf8b41770582e07013f185579c8fae1521cd94edf49557f5a63b12185` (878 inputs). Both sourceStatus PASS; snapshot overall NOT_RUN/exit2, artifact/build/loaded-bundle hashes null.
+- All 873 pre-existing source rows outside the three modified Task paths remained byte/mode/size identical. No dependencies installed/upgraded, remote API/database/device operation, native build/install, deployment, WIP cleanup or branch switch.
+
+### Delivery And Rulings
+
+MotionHandle owns UI shared progress, frame value/velocity, target and generation. Recipe validation/preparation is cached at a JS boundary. Worklet frames perform bounded numeric math, without React state, tree interpolation, JSON or raster work. Full source duration/delay and overshoot are preserved. Analytic spring value and velocity continue across reverse/cancel; a normalized equilibrium reaches the exact source endpoint without resetting presentation. Linear/cubic sources retain their curve and receive boundary velocity correction on interruption. Zero-duration recipes settle at the event boundary. Background/unmount invalidate completion; disabled restores rest; Reduce Motion is a separate explicit system boundary, not forced for normal runs.
+
+Ruling: T0.3 still records unapproved hover/reversal semantics and native trajectory review. Therefore the representative is **only explicit native `SourceAnimatedControl kind=settings visualOnly=true`**. Ordinary settings, Web and reaction callers retain the old hook/rendering. Native module loading is lazy so unselected callers do not initialize Reanimated. This is a partial Task delivery, not default product migration or global motion approval.
+
+The diagnostic uses uniform scale plus bounded alpha over two fixed decorative endpoints, with both layers at the same origin. It contains no text or duplicated hidden business views. Geometry progress is not clamped. Endpoint crossfade and source material optics may differ from per-paint interpolation: source/product native screenshots and trajectory review remain required, not inferred from numeric tests. The numeric worklets capture scalar geometry, not source trees. The motion-control row remains REVIEW_REQUIRED/NOT_RUN and requires complete approved input plus independent evidence.
+
+### Verification
+
+| Dimension | Result / scope |
+| --- | --- |
+| unit | Task 13/13 PASS; isolated exact-candidate related source/control set 22/22 PASS; dirty-worktree full 96 files /611 PASS /3 existing DTO skips. Isolated full: 83 files PASS/3 FAIL, 568 tests PASS/4 baseline contract-reference FAIL/3 SKIPPED; no exact-commit full-suite PASS claimed |
+| function | Offline value/velocity/generation/lifecycle/press contracts PASS; native settings touch and controlled safety/API function NOT_RUN |
+| visual | NOT_RUN: no two-platform five-width, source/product, endpoint optical/crossfade or human review |
+| motion | NOT_RUN: no native source 0/25/50/75/100% frames, continuous/reverse/press recording or UI-thread trace; scheduler-double numeric PASS is not native playback |
+| simulation performance | NOT_RUN: no matching controlled simulation package, App run or diagnostic trace |
+| real-device performance | NOT_RUN: no approved device/package/bundle, calibrated actual-presentation/input capture or three active rounds under JS load |
+| stability | NOT_RUN: no native 20min continuous operation, five lifecycle cycles, independent restart or resource trace |
+| typecheck | PASS: exact final candidate, exit0. Installed Babel/Worklets plugin transforms hook and sampler successfully; this is source compilation only, not an embedded native build |
+
+Initial runnable RED used an importable no-behavior adapter: five assertion failures, not absent-file errors. Representative RED exposed missing numeric presentation. Additional retained RED logs cover reverse/cancel velocity mutation and unresolvable spring rejection (`velocity-validation-red.log`), misplaced endpoint (`endpoint-placement-red.log`) and zero-duration admission (`instant-red.log`). All final Task assertions pass. Critical/overdamped, linear/cubic, source delay, second reverse and unchanged ordinary/reaction consumers are covered.
+
+The first full run failed four suites because eager Reanimated imports entered existing native mocks: jobVisualState, mobileNavigation, sourceMotionRendered, sourceRouteImmediateNavigation. The traced import boundary was corrected with lazy diagnostic loading, without modifying these tests; final worktree full suite passes. A related-source run initially omitted INTELLIDEPLOY_FIGMA_SOURCE and reported five source-check errors; rerun with the confirmed local design bundle passes 22/22. No source test was weakened.
+
+Exact candidate is materialized in a private local clone from entry HEAD plus only Task patches, using already installed dependencies, without product WIP. Its full suite retains four failures: mobileRemediationContract's intact-reference assertion; mobileRemediationEvidence's global-label and collection-gate assertions; mobileRemediationMotionLedger's scoped-mapping assertion. A separate untouched `c4c81e2` local clone reproduces the same four failures (51 PASS/4 FAIL), proving they predate T3.1. Contract references are not rewritten to hide them. Three DTO skips remain NOT_RUN. The initial archive-only diagnostic also lacked .git; a real local clone with its own index supersedes that harness-only result.
+
+Final logs: target-final.log, exact-target-final.log, exact-typecheck-final.log, full-suite-reviewed.log, exact-full-suite-reviewed.log, baseline-contract.log. Before/final source manifests preserve provenance separately from absent package identity. Full worktree PASS depends on existing WIP and is not substituted for isolated delivery evidence.
+
+### Handoff
+
+Only this Task's six allowed file changes are reviewed/staged for the independent `perf(mobile): drive representative motion on UI` commit; exact commit recorded in the plan-scoped local ledger and reported to the user. No full-stage review, later Task or stage exit is executed here.
+
+Before T3.2: obtain a new explicit single-Task instruction, re-read current WIP/identity design and plan, and re-lock source provenance. Review the above FAIL/NOT_RUN and explicitly scope any offline-only continuation. Do not enable the new motion representative/default consumers until T0.3 touch/reversal approval, matching controlled package/device input, native source/product visual and trajectory review, performance and stability gates are satisfied. Dynamic focus lease capability remains closed. Builds/installations and dependencies still need separate authorization.
