@@ -1,7 +1,7 @@
 import {createRequire} from 'node:module';
 import {createElement} from 'react';
 import {expect,test} from 'vitest';
-import {productGpuScene,createProductGpuResources} from '../components/mobile/glass/productGpuScene';
+import {productGpuScene,createProductGpuResources,interpolateProductMatrix,productUniforms} from '../components/mobile/glass/productGpuScene';
 import {renderNativeGroupScene} from '../components/mobile/glass/nativeGroupScene';
 import type {FigmaTreeNode} from '../components/mobile/FigmaTree';
 const require=createRequire(import.meta.url);
@@ -35,4 +35,21 @@ test('presentation changes reuse parsed source geometry while keeping per-pose t
  productGpuScene(api,node,resources,[1,0,0,1,8,2]);
  expect(parses).toBe(1);
  expect(transforms).toEqual([[1,0,0,0,1,0,0,0,1],[1,0,8,0,1,2,0,0,1]]);
+});
+
+test('ordered folder commands retain source paths and expose both world poses to the UI binder',()=>{
+ const template={copy(){throw Error('UI binder must receive immutable geometry');}};
+ const api={Path:{MakeFromSVGString:()=>template}} as unknown as Parameters<typeof productGpuScene>[0];
+ const transform={m00:1,m10:0,m01:0,m11:1,m02:2,m12:3};
+ const node={sourceNodeId:'root',visible:true,opacity:1,geometry:[],effects:[],children:[{sourceNodeId:'preview',transform,visible:true,opacity:1,effects:[],children:[],geometry:[{path:'M0 0 L1 1',fill:'#fff',opacity:1}]}]} as unknown as FigmaTreeNode;
+ const calls:{from:Parameters<typeof interpolateProductMatrix>[0];to:Parameters<typeof interpolateProductMatrix>[1]}[]=[];
+ const bind={endWorld:[2,0,0,2,0,30],endTransforms:{preview:[1,0,0,1,5,7]},path(props:any){calls.push(props);return createElement('skPath');},glass(){throw Error('unexpected glass');},opacity(){throw Error('unexpected opacity');}} as unknown as NonNullable<Parameters<typeof productGpuScene>[4]>;
+ productGpuScene(api,node,createProductGpuResources(),[2,0,0,2,0,0],bind);
+ expect(calls).toMatchObject([{path:template,from:[2,0,0,2,4,6],to:[2,0,0,2,10,44]}]);
+ const [{from,to}]=calls;
+ expect(interpolateProductMatrix(from,to,0)).toEqual(from);
+ expect(interpolateProductMatrix(from,to,1)).toEqual(to);
+ expect(interpolateProductMatrix(from,to,0.5)).toEqual([2,0,0,2,7,25]);
+ expect(interpolateProductMatrix(from,to,1.25)).toEqual([2,0,0,2,11.5,53.5]);
+ expect(productUniforms(interpolateProductMatrix(from,to,0.5)).world).toEqual([2,0,0,0,2,0,7,25,1]);
 });

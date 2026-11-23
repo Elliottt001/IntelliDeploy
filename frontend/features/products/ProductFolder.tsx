@@ -64,10 +64,11 @@ export function ProductFolder({ id, title, items, expanded, hasMore, onToggle }:
   // Open and close author the same spring tuple. Keeping one motion object lets
   // useSourceMotion reverse from the current presentation value without reset.
   const motion=useMemo(()=>getSourceMotion('280:26962','ON_CLICK','380:147'),[]);
-  const {animateTo,progress}=useSourceMotion(motion);
+  const native=Platform.OS==='ios'||Platform.OS==='android';
+  const {animateTo,progress}=useSourceMotion(native?null:motion);
   const [presentation,setPresentation]=useState(expanded?1:0);
-  useEffect(()=>{const listener=progress.addListener(({value})=>setPresentation(value));return()=>progress.removeListener(listener);},[progress]);
-  useEffect(()=>animateTo(expanded?1:0),[animateTo,expanded]);
+  useEffect(()=>{if(native)return;const listener=progress.addListener(({value})=>setPresentation(value));return()=>progress.removeListener(listener);},[native,progress]);
+  useEffect(()=>{if(!native)return animateTo(expanded?1:0);},[native,animateTo,expanded]);
   const folderWidth=fitSourceWidth(source.closed.size.width,source.sourceFrameWidth,viewport.width,'relative');
   const scale=folderWidth/source.closed.size.width;
   const localHeight=240+105*presentation;
@@ -85,9 +86,9 @@ export function ProductFolder({ id, title, items, expanded, hasMore, onToggle }:
     </G>;
   };
   return <Pressable accessibilityRole="button" accessibilityLabel={`${title}文件夹`} accessibilityState={{ expanded }} aria-expanded={expanded}
-    onPress={onToggle} style={[styles.folder,{width:folderWidth,marginTop:69-30*scale*presentation}]} testID={`product-folder-${id}`}>
-    <ProductFolderScene width={folderWidth} height={localHeight*scale} sourceHeight={localHeight} viewBoxY={-30*presentation} items={items} presentation={presentation} back={back} front={front}>
-    <Svg {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true })} width={folderWidth} height={localHeight*scale} viewBox={`0 ${-30*presentation} 260 ${localHeight}`} style={styles.folderArt}>
+    onPress={onToggle} style={[styles.folder,{width:folderWidth,marginTop:native?0:69-30*scale*presentation}]} testID={`product-folder-${id}`}>
+    <ProductFolderScene expanded={expanded} width={folderWidth} items={items}>
+    {!native&&<Svg {...(Platform.OS === 'web' ? { 'aria-hidden': true } : { accessibilityElementsHidden: true })} width={folderWidth} height={localHeight*scale} viewBox={`0 ${-30*presentation} 260 ${localHeight}`} style={styles.folderArt}>
       <G transform={back}>
         <SourceGlassLayer effects={source.closed.surfaceEffects} width={source.closed.size.width} height={source.closed.size.height} paths={source.closed.geometry} sourceNodeId={source.closed.surfaceNodeId}/>
         <FolderShape kind="closed" gradientId={`folder-gradient-${id}`} />
@@ -99,7 +100,7 @@ export function ProductFolder({ id, title, items, expanded, hasMore, onToggle }:
         <FolderShape kind="closedFront" gradientId={`folder-front-${id}`} />
         <G transform="translate(17 113)"><SourceText evidence={source.slogan} color="#FFFFFF" /></G>
       </G>
-    </Svg>
+    </Svg>}
     </ProductFolderScene>
     <Text style={styles.folderCount}>{hasMore ? '已加载 ' : ''}{items.length} 个应用 · {expanded ? '点击收起' : '点击展开'}</Text>
   </Pressable>;

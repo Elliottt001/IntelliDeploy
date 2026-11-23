@@ -8,6 +8,7 @@ vi.mock('react-native',()=>({PixelRatio:{get:()=>1},View:({children,ref}:any)=>{
  if(ref)ref.current={measureInWindow:(callback:(x:number,y:number)=>void)=>callback(0,0)};
  return createElement('div',null,children);
 }}));
+vi.mock('react-native-reanimated',()=>({default:{View:'div'},useAnimatedStyle:(style:()=>object)=>style(),useDerivedValue:(fn:()=>unknown)=>({value:fn()})}));
 vi.mock('@shopify/react-native-skia',()=>({Skia:{},Canvas:({children}:any)=>createElement('div',null,Children.toArray(children).filter(child=>!isValidElement(child)||child.type!=='skGroup')),Image:()=>createElement('div',{'data-image':'capture'})}));
 import {ProductGpuCanvas} from '../components/mobile/glass/ProductGpuCanvas.native';
 import type {FigmaTreeNode} from '../components/mobile/FigmaTree';
