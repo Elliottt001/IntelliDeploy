@@ -746,6 +746,21 @@
     {
       "name": "home-cloud-avatar",
       "task": "T3.4",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/homeCloudPlatformMotion.test.tsx",
+        "diagnosticOnly": true,
+        "nativeOptIn": "EXPO_PUBLIC_HOME_CLOUD_UI_DIAGNOSTIC=1",
+        "defaultMigrationStatus": "CLOSED",
+        "frames": ["270:26263", "188:16287", "188:16759"],
+        "inputs": ["cloud25-complete-glyphs-and-order", "five-source-affine-samples", "press-release-halfway-reverse-second-press", "avatar-hover-touch-contours", "refresh-live-word-selection", "long-username-horizontal-readability", "existing-suggestion-and-mibo-navigation", "JS-busy-native-presented-trace"],
+        "sourceDurationMs": 1022.0937728881836,
+        "sourceSpring": [1, 100, 15, 0],
+        "finiteOpticalLayersRequireNativeReview": true,
+        "functionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"

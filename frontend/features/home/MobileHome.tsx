@@ -48,6 +48,11 @@ import {
 import { HomeAvatar, HomeCardArtwork, matrix } from "./HomeArtwork";
 
 const sourceCardWidth = 321;
+const PlatformHomeCloud=lazy(()=>import('./HomeCloudMotion.native').then(module=>({default:module.HomeCloudMotion})));
+function LegacyHomeCloud({sourceNodeId,motion}:{sourceNodeId:string;motion:ReturnType<typeof getSourceMotion>}){
+ const state=useSourceTreeMotion(sourceControlStates[sourceNodeId],motion);
+ return <FigmaTree node={state} prefix="home-cloud-source-motion"/>;
+}
 
 type HomeCardProps = {
   card: (typeof homeCards)[number];
@@ -307,7 +312,8 @@ export function MobileHome() {
   const navigate = (href: string) => navigateMobileRoute(router,href,Platform.OS),
     cloud = source.clouds[cloudIndex];
   const cloudMotion=useMemo(()=>getSourceMotion('266:21221','ON_PRESS'),[]);
-  const cloudState=useSourceTreeMotion(sourceControlStates[cloudPressed?'188:16981':source.clouds[cloudIndex].sourceNodeId],cloudMotion);
+  const cloudState=sourceControlStates[cloudPressed?'188:16981':source.clouds[cloudIndex].sourceNodeId];
+  const cloudDiagnostic=Platform.OS!=='web'&&process.env.EXPO_PUBLIC_HOME_CLOUD_UI_DIAGNOSTIC==='1';
   const contentInvalidation=useBackdropInvalidation('home-content-prefix');
   const footerInvalidation=useBackdropInvalidation('home-footer-prefix');
   const cloudMotionMounted=useRef(false),scrollRelease=useRef<(()=>void)|null>(null),scrollEndTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -413,7 +419,7 @@ export function MobileHome() {
           </Pressable>
         </SourceRouteNode>
         <SourceRouteNode sourceNodeId="270:26318" style={[styles.wordCloud,{width:Math.min(303,Math.max(0,usableWidth-6))}]}><ScrollView horizontal showsHorizontalScrollIndicator={false} testID="home-cloud-scroll" contentContainerStyle={{width:303,height:111}}><Pressable style={{width:303,height:111}} testID="home-suggestions" nativeID={cloud.sourceNodeId} accessibilityLabel="词云源按压状态" onPressIn={()=>setCloudPressed(true)} onPressOut={()=>setCloudPressed(false)}>
-          <View pointerEvents="none" accessibilityElementsHidden style={StyleSheet.absoluteFill}><FigmaTree node={cloudState} prefix="home-cloud-source-motion"/></View>
+          <View pointerEvents="none" accessibilityElementsHidden style={StyleSheet.absoluteFill}>{cloudDiagnostic?<Suspense fallback={null}><PlatformHomeCloud active={cloudState.sourceNodeId==='188:16981'}/></Suspense>:<LegacyHomeCloud sourceNodeId={cloudState.sourceNodeId} motion={cloudMotion}/>}</View>
           {cloud.items.map((item) => {
             const suggestion = homeSuggestions.find(
               (s) => s.label === item.characters,
