@@ -539,6 +539,33 @@ async function loadExtractedModule(outputPath: string) {
 }
 
 describe('Figma component evidence', () => {
+  test('retains gradient matrix precision before inversion for skewed source paint', async () => {
+    const fixture = await createComponentFixture({ includePaintedLayers: true });
+    const sourcePath = path.join(fixture.designSource, 'design-data/document.kiwi.json');
+    const original = JSON.parse(await readFile(sourcePath, 'utf8'));
+    const gradientNode = original.nodeChanges.find((n: any) => n.guid.sessionID === 2 && n.guid.localID === 8);
+    const matrix = { m00: 1.0327102004856716, m10: -0.7846156032499726, m01: 1.572106202775764, m11: 7.938219858347459, m02: -0.8483582420967604, m12: -3.1588533768799563 };
+    gradientNode.fillPaints[0].transform = matrix;
+    await writeFile(sourcePath, JSON.stringify(original));
+    const { extractMobileComponentEvidence } = await import('../scripts/extract-mobile-component-evidence.mjs');
+    await extractMobileComponentEvidence({ auditedRoots: { settings: ['1:1'] } as any, iconRoots: { settings: '2:6' } as any, designSource: fixture.designSource, outputPath: fixture.outputPath });
+    const extracted = await loadExtractedModule(fixture.outputPath);
+    const paint = extracted.figmaMobileIcons.settings.layers.find((l: any) => l.sourceNodeId === '2:8').paint;
+    const values = paint.transform.slice(7, -1).split(' ').map(Number);
+    expect(values).toEqual([matrix.m00, matrix.m10, matrix.m01, matrix.m11, matrix.m02, matrix.m12]);
+  });
+
+  test('retains authored node paint dimensions independently of resolved path bounds', async () => {
+    const fixture = await createComponentFixture({includePaintedLayers:true});
+    const {extractMobileComponentEvidence} = await import('../scripts/extract-mobile-component-evidence.mjs');
+    await extractMobileComponentEvidence({auditedRoots:{settings:['1:1']} as any,designSource:fixture.designSource,outputPath:fixture.outputPath});
+    const extracted = await loadExtractedModule(fixture.outputPath);
+    const original = JSON.parse(await readFile(path.join(fixture.designSource,'design-data/document.kiwi.json'),'utf8'));
+    const byId = new Map(original.nodeChanges.map((node:any)=>[`${node.guid.sessionID}:${node.guid.localID}`,node]));
+    const layers = extracted.figmaComponentEvidence.settings.geometry;
+    expect(layers.length).toBeGreaterThan(0);
+    for(const layer of layers)expect(layer.sourceSize).toEqual((byId.get(layer.sourceNodeId) as any).size);
+  });
   test('resolves the known settings instance to its real Symbol', () => {
     expect(figmaComponentEvidence.settings).toMatchObject({
       instanceNodeIds: ['266:21480'],
@@ -598,6 +625,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0.75 -1.5 C0.335786 -1.5 0 -1.164214 0 -0.75 C0 -0.335786 0.335786 0 0.75 0 L0.75 -0.75 L0.75 -1.5 Z M12.25 0 C12.664213 0 13 -0.335786 13 -0.75 C13 -1.164214 12.664213 -1.5 12.25 -1.5 L12.25 -0.75 L12.25 0 Z M0.75 -0.75 L0.75 0 L12.25 0 L12.25 -0.75 L12.25 -1.5 L0.75 -1.5 L0.75 -0.75 Z',
         sourceNodeId: '845:3508',
+        sourceSize: { x: 13, y: 0 },
         strokeLinecap: 'round',
         strokeLinejoin: 'miter',
         transform: 'matrix(-1 0 0 -1 13 6)',
@@ -614,6 +642,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0.75 -1.5 C0.335786 -1.5 0 -1.164214 0 -0.75 C0 -0.335786 0.335786 0 0.75 0 L0.75 -0.75 L0.75 -1.5 Z M7.711104 0 C8.125318 0 8.461104 -0.335786 8.461104 -0.75 C8.461104 -1.164214 8.125318 -1.5 7.711104 -1.5 L7.711104 -0.75 L7.711104 0 Z M0.75 -0.75 L0.75 0 L7.711104 0 L7.711104 -0.75 L7.711104 -1.5 L0.75 -1.5 L0.75 -0.75 Z',
         sourceNodeId: '845:3506',
+        sourceSize: { x: 8.461104393005371, y: 0 },
         strokeLinecap: 'round',
         strokeLinejoin: 'miter',
         transform: 'matrix(-0.640184 0.768221 -0.768221 -0.640184 5.416687 0)',
@@ -630,6 +659,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0.75 -1.5 C0.335786 -1.5 0 -1.164214 0 -0.75 C0 -0.335786 0.335786 0 0.75 0 L0.75 -0.75 L0.75 -1.5 Z M7.711104 0 C8.125318 0 8.461104 -0.335786 8.461104 -0.75 C8.461104 -1.164214 8.125318 -1.5 7.711104 -1.5 L7.711104 -0.75 L7.711104 0 Z M0.75 -0.75 L0.75 0 L7.711104 0 L7.711104 -0.75 L7.711104 -1.5 L0.75 -1.5 L0.75 -0.75 Z',
         sourceNodeId: '845:3507',
+        sourceSize: { x: 8.461104393005371, y: 0 },
         strokeLinecap: 'round',
         strokeLinejoin: 'miter',
         transform: 'matrix(-0.640184 -0.768221 -0.768221 0.640184 5.416687 13.5)',
@@ -948,6 +978,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0 0 L10 0 L10 2 L0 2 Z',
         sourceNodeId: '2:4',
+        sourceSize: { x: 10, y: 2 },
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
         transform: 'matrix(1 0 0 1 4 5)',
@@ -964,6 +995,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M1 1 L9 1 L9 9 L1 9 Z',
         sourceNodeId: '2:3',
+        sourceSize: { x: 10, y: 10 },
         transform: 'matrix(1 0 0 1 4 5)',
       },
     ]);
@@ -997,6 +1029,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0 0 L10 0 L10 2 L0 2 Z',
         sourceNodeId: '2:4',
+        sourceSize: { x: 10, y: 2 },
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
       },
@@ -1012,6 +1045,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M1 1 L9 1 L9 9 L1 9 Z',
         sourceNodeId: '2:3',
+        sourceSize: { x: 10, y: 10 },
       },
     ]);
   });
@@ -1076,6 +1110,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M0 0 L10 0 L10 2 L0 2 Z',
         sourceNodeId: '2:4',
+        sourceSize: { x: 10, y: 2 },
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
         transform: 'matrix(0 2 -2 0 0 0)',
@@ -1092,6 +1127,7 @@ describe('Figma component evidence', () => {
         },
         path: 'M1 1 L9 1 L9 9 L1 9 Z',
         sourceNodeId: '2:3',
+        sourceSize: { x: 10, y: 10 },
         transform: 'matrix(0 2 -2 0 0 0)',
       },
     ]);

@@ -1093,3 +1093,5 @@ git status --short
 2026-11-19 补验：普通iOS页面的A/B迟到401、草稿与通知隔离/恢复经过官方XCTest完整602秒验证，Task12 Step3已闭环。按用户要求接入Device Hub的iPhone18Pro（5B9D3B60-8D3A-4A29-810A-445B00CBF19F），普通导航308秒通过。发现流健康动态窗口三轮before/after已通过；其余场景、完整源属性及iOS呈现帧工具不以此代签，继续未勾选。详细证据见[本次继续闭环记录](../handoffs/2026-11-19-mobile-completion-progress.md)。
 
 2026-11-19 Device Hub 与源审计最终更新：完整移动回归255 PASS，前端408 PASS/3 SKIP，26状态重采并修正字符级填色及父级绑定分类。完整源属性仍INCOMPLETE，当前构建全部场景显示帧仍NOT_RUN；此前发现流三轮为已记录源码版本的历史PASS，当前根布局哈希已变化。指定Device Hub普通迟到401复验初次登录FAIL，真实auth exchange与测试库均超时，未代签后续账号切换步骤。后端边界13 PASS/1 ERROR（数据库连接）。原稿严格比较仍2 PASS/24 FAIL，原阈值保留。详见[最新继续闭环记录](../handoffs/2026-11-19-mobile-completion-progress.md)。
+
+2026-11-20 续验：原节点 paint 尺寸和渐变矩阵精度已修复，实测渐变139 PASS/0 FAIL；完整源属性仍有缺观测。产品同 APK、同设备、同输入/预热三轮版本对照通过，after为58.04/58.24/58.87FPS，原门槛和所有失败保留。审查发现 XCTest app.open(URL) 使用启动语义，旧同进程迟到401和连续稳定性证据不据此签字；已用系统open替换并通过临时字段/返回栈RED/GREEN，新同进程复验进行中。详见[本次复验进度](../handoffs/2026-11-20-mobile-final-closure-progress.md)。

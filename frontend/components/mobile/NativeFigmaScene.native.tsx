@@ -34,7 +34,10 @@ export function NativeFigmaScene({geometry,width,height,transform,node,testID,so
  const image=useSharedValue<SkImage|null>(null),surface=useSharedValue<SkSurface|null>(null),requestedGeneration=useSharedValue(0),publishedGeneration=useSharedValue(0),picture=useSharedValue<SkPicture|null>(null);
  const publish=useCallback((next:SkImage,metrics:NativeSceneMetrics)=>{try{onMetrics?.(metrics);onImage?.(next);}finally{next.dispose();}},[onImage,onMetrics]);
  const diagnosticPublish=onImage||onMetrics?publish:undefined;
- const controller=useMemo(()=>createNativeSceneController({image,surface,requestedGeneration,publishedGeneration,program:compiled.program,onPublish:diagnosticPublish,...(sceneCommits?{onSettled,nativeViewId:nativeViewId??undefined,picture}:{})}),[diagnosticPublish,image,publishedGeneration,requestedGeneration,surface,!!sceneCommits,nativeViewId,onSettled,picture]);
+ const sourceId=tree.sourceNodeId;
+ const onTiming=useCallback((durationMs:number)=>console.info('MOBILE_NATIVE_COMPOSITION '+JSON.stringify({sourceId,durationMs})),[sourceId]);
+ const timing=process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE==='1'?onTiming:undefined;
+ const controller=useMemo(()=>createNativeSceneController({image,surface,requestedGeneration,publishedGeneration,program:compiled.program,onPublish:diagnosticPublish,onTiming:timing,...(sceneCommits?{onSettled,nativeViewId:nativeViewId??undefined,picture}:{})}),[diagnosticPublish,image,publishedGeneration,requestedGeneration,surface,timing,!!sceneCommits,nativeViewId,onSettled,picture]);
  useEffect(()=>{if(sceneCommits)return;const backdrops=layers.filter(l=>origins.has(l.root)).map(l=>({image:l.image,...origins.get(l.root)!,width:l.image.width()/dpr,height:l.image.height()/dpr}));controller.update(backdrops,++generation.current,compiled.program);},[compiled.program,controller,dpr,layers,origins,sceneCommits]);
  useLayoutEffect(()=>{
   if(!sceneCommits||nativeViewId===null||!ref.current)return;

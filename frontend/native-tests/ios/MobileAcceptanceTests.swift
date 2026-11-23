@@ -1,6 +1,7 @@
 import XCTest
 import Foundation
 import Vision
+import Darwin
 
 final class MobileAcceptanceTests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "cn.elliotttzhang.intellideploy")
@@ -13,7 +14,10 @@ final class MobileAcceptanceTests: XCTestCase {
     }
     func tap(_ id: String) { wait(id); element(id).tap() }
     func replaceText(_ id: String, with value: String) {
-        let field = element(id); field.tap()
+        let field = element(id)
+        let ready=XCTNSPredicateExpectation(predicate:NSPredicate{_,_ in field.isEnabled && field.isHittable},object:field)
+        XCTAssertEqual(XCTWaiter.wait(for:[ready],timeout:30),.completed,"Native field must be editable and reachable before typing")
+        field.tap()
         if let current = field.value as? String, current != field.placeholderValue, !current.isEmpty {
             if current != "在这里输入你的问题……" {
                 field.press(forDuration:1)
@@ -26,7 +30,25 @@ final class MobileAcceptanceTests: XCTestCase {
                 XCTAssertTrue(selected,"Use native Select All before replacing an existing value")
             }
         }
-        field.typeText(value)
+        if field.elementType == .textView || field.elementType == .textField || field.elementType == .secureTextField {
+            // UIKit typeText can outrun controlled onChangeText commits.
+            // Fence each ordinary key against the actual field, without retries
+            // or injected storage, before sending the next one.
+            var entered=""
+            for character in value {
+                field.typeText(String(character)); entered.append(character)
+                let expected=entered
+                let committed=XCTNSPredicateExpectation(predicate:NSPredicate{_,_ in
+                    if field.elementType == .secureTextField {return (field.value as? String)?.count == expected.count}
+                    return field.value as? String == expected
+                },object:field)
+                let result=XCTWaiter.wait(for:[committed],timeout:5)
+                if result != .completed {screenshot("incomplete-native-"+id)}
+                XCTAssertEqual(result,.completed,"Native text must commit each key")
+            }
+        } else {
+            field.typeText(value)
+        }
     }
     func secret(_ key: String) throws -> String {
         guard let value = ProcessInfo.processInfo.environment[key], !value.isEmpty else { throw NSError(domain: "Private test environment missing", code: 1) }
@@ -40,7 +62,7 @@ final class MobileAcceptanceTests: XCTestCase {
         }
     }
     func open(_ path: String) {
-        app.open(URL(string: "intellideploy://" + path)!)
+        XCUIDevice.shared.system.open(URL(string: "intellideploy://" + path)!)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for label in ["打开", "Open"] where system.buttons[label].exists { system.buttons[label].tap() }
     }
@@ -132,8 +154,13 @@ final class MobileAcceptanceTests: XCTestCase {
         back.tap()
         let system=XCUIApplication(bundleIdentifier:"com.apple.springboard")
         for label in ["打开","Open"] where system.buttons[label].exists {system.buttons[label].tap()}
-        wait("job-status");tap("chatbot-settings");tap("delivery-management-toggle")
-        XCTAssertTrue(app.staticTexts["受控本地交付夹具：未执行模型生成或生产部署"].waitForExistence(timeout:30))
+        wait("job-status")
+        let returnedDelivery=app.staticTexts["受控本地交付夹具：未执行模型生成或生产部署"]
+        if !returnedDelivery.exists {
+            if !element("delivery-management-toggle").exists {tap("chatbot-settings")}
+            tap("delivery-management-toggle")
+        }
+        XCTAssertTrue(returnedDelivery.waitForExistence(timeout:30))
         screenshot("controlled-delivery-returned-to-same-task")
     }
     func testLatePreviousAccount401KeepsReplacementSession() throws {
@@ -143,17 +170,23 @@ final class MobileAcceptanceTests: XCTestCase {
         replaceText("create-prompt",with:"account-a-private-draft")
         XCTAssertEqual(element("create-prompt").value as? String,"account-a-private-draft")
         open("notifications");wait("notification-"+(try secret("MAESTRO_JOB_ID")))
-        try faultControl("arm")
-        open("settings")
-        XCTAssertTrue(app.staticTexts["正在读取账号…"].waitForExistence(timeout:10))
-        // Use the ordinary public login route while A's real request stays pending.
-        // No internal fixture or injected token is used for the account switch.
+        // Prepare the ordinary replacement form before the 30-second real
+        // request deadline. Returning through the normal Back control must
+        // preserve those field values; the replacement is not signed in yet.
         open("login");wait("login-account");dismissPasswordOffer()
         let other=try secret("MAESTRO_OTHER_USERNAME")
         replaceText("login-account",with:other)
         replaceText("login-password",with:try secret("MAESTRO_OTHER_PASSWORD"))
         element("login-password").typeText("\n")
         tap("login-privacy");tap("login-remember")
+        open("settings");wait("support-back");tap("support-back");wait("login-account")
+        XCTAssertEqual(element("login-account").value as? String,other)
+        try faultControl("arm")
+        open("settings")
+        XCTAssertTrue(app.staticTexts["正在读取账号…"].waitForExistence(timeout:10))
+        // No internal fixture, injected token or changed transport deadline.
+        tap("support-back");wait("login-account")
+        XCTAssertEqual(element("login-account").value as? String,other)
         tap("login-submit")
         let deadline=Date().addingTimeInterval(8)
         while Date()<deadline {
@@ -273,18 +306,136 @@ final class MobileAcceptanceTests: XCTestCase {
         wait("product-folder-recent")
         XCTAssertFalse(app.staticTexts["分享成功"].exists); screenshot("native-share-cancelled")
     }
+    func testWarmSystemURLKeepsTransientLoginForm() throws {
+        app.terminate(); app.launch(); open("login"); wait("login-account")
+        replaceText("login-account", with: "warm-stack")
+        open("settings"); wait("support-back"); tap("support-back")
+        wait("login-account")
+        XCTAssertEqual(element("login-account").value as? String, "warm-stack", "A warm system URL must retain the live return stack and unsaved input")
+        screenshot("warm-system-url-retained-form")
+    }
+    func testOrdinarySettingsKeepsTransientLoginForm() throws {
+        app.terminate(); app.launch(); open("login"); wait("login-account")
+        replaceText("login-account", with: "warm-stack")
+        tap("login-settings"); wait("support-back"); tap("support-back")
+        wait("login-account")
+        XCTAssertEqual(element("login-account").value as? String, "warm-stack", "A warm system URL must retain the live return stack and unsaved input")
+        screenshot("ordinary-settings-retained-form")
+    }
+    func testHomeCardIdentityAndPresentation() throws {
+        app.terminate(); app.launch(); open(""); try login()
+        for key in ["store","products","community","profile"] {
+            let card=element("home-card-"+key)
+            for _ in 0..<5 { if card.exists && card.isHittable { break }; app.swipeUp() }
+            tap("home-card-"+key)
+            wait("home-card-"+key+"-open")
+            screenshot("home-expanded-"+key)
+            tap("home-card-"+key)
+        }
+        wait("home-bottom-nav"); screenshot("home-final-collapsed")
+    }
+    func tapHomeCardHeader(_ key:String) {
+        let card=element("home-card-"+key)
+        print("HOME_HEADER_TOUCH key=\(key) frame=\(card.frame)");fflush(stdout)
+        card.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0)).withOffset(CGVector(dx:0,dy:18)).tap()
+    }
+    func testHomeHeaderToggle() throws {
+        app.terminate();app.launch();wait("home-bottom-nav");wait("home-card-store")
+        tapHomeCardHeader("store");wait("home-card-store-open");screenshot("home-header-expanded")
+        tapHomeCardHeader("store")
+        let arrow=element("home-card-store-open")
+        let closed=arrow.waitForNonExistence(timeout:5)
+        print("HOME_HEADER_RESULT frame=\(element("home-card-store").frame) arrowExists=\(arrow.exists)");fflush(stdout)
+        screenshot("home-header-after-second-tap")
+        XCTAssertTrue(closed)
+    }
+    func testHomeCardTwentyMinuteStability() throws {
+        app.terminate(); app.launch()
+        open("login");wait("login-account");try login(persistent:true)
+        wait("home-bottom-nav")
+        let started=Date(); var backgrounds=0; var restarted=false; var cycles=0
+        func checkpoint() {
+            while backgrounds<5 && Date().timeIntervalSince(started)>=Double((backgrounds+1)*190) {
+                XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval:3); app.activate(); backgrounds+=1
+                print("NATIVE_STABILITY home-background=\(backgrounds) elapsed=\(Int(Date().timeIntervalSince(started)))"); fflush(stdout)
+            }
+            if !restarted && Date().timeIntervalSince(started)>=600 {
+                app.terminate(); app.launch(); restarted=true; wait("home-bottom-nav")
+                print("NATIVE_STABILITY home-process-restarted elapsed=\(Int(Date().timeIntervalSince(started)))"); fflush(stdout)
+            }
+        }
+        while Date().timeIntervalSince(started)<1200 {
+            for key in ["store","products","community","profile"] {
+                checkpoint()
+                let card=element("home-card-"+key)
+                for _ in 0..<5 {if card.exists && card.isHittable {break};app.swipeUp()}
+                tapHomeCardHeader(key)
+                wait("home-card-"+key+"-open")
+                tapHomeCardHeader(key)
+                XCTAssertTrue(element("home-card-"+key+"-open").waitForNonExistence(timeout:5))
+            }
+            checkpoint();app.swipeDown();app.swipeUp();app.swipeDown()
+            cycles+=1;print("NATIVE_STABILITY home-cycles=\(cycles) elapsed=\(Int(Date().timeIntervalSince(started)))");fflush(stdout)
+        }
+        checkpoint();XCTAssertEqual(backgrounds,5);XCTAssertTrue(restarted)
+        screenshot("home-stability-final")
+    }
+    func testHomeUiGpuParity() throws {
+        app.terminate();app.launch();open("home-ui-gpu")
+        wait("home-ui-gpu-run");tap("home-ui-gpu-run")
+        let result=element("home-ui-gpu-result")
+        let finished=XCTNSPredicateExpectation(predicate:NSPredicate{_,_ in result.label.contains("\"status\":\"PASS\"") || result.label.contains("\"status\":\"FAIL\"")},object:result)
+        XCTAssertEqual(XCTWaiter.wait(for:[finished],timeout:30),.completed)
+        screenshot("home-ui-gpu-parity");XCTAssertTrue(result.label.contains("\"status\":\"PASS\""),result.label)
+    }
+    func testHomeCaptureFixtureParity() throws {
+        app.terminate(); app.launch(); open("home-card-capture")
+        wait("home-capture-fixture-run"); tap("home-capture-fixture-run")
+        let result = element("home-capture-fixture-result")
+        let finished = XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in
+            result.label.contains("\"status\":\"PASS\"") || result.label.contains("\"status\":\"FAIL\"")
+        },object:result)
+        XCTAssertEqual(XCTWaiter.wait(for:[finished],timeout:45),.completed)
+        screenshot("home-capture-fixture")
+        XCTAssertTrue(result.label.contains("\"status\":\"PASS\""),result.label)
+    }
+    func testGpuOpticalParityDiagnostic() throws {
+        app.terminate(); app.launch(); open("gpu-parity")
+        tap("gpu-parity-compare")
+        let result = element("gpu-parity-result")
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            result.label.contains("\"status\":\"PASS\"") || result.label.contains("\"status\":\"FAIL\"") || result.label.contains("ERROR")
+        }, object: result)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 60), .completed)
+        print("NATIVE_GPU_PARITY_CHECK " + result.label)
+        screenshot("gpu-optics-native-dpr")
+        XCTAssertTrue(result.label.contains("\"status\":\"PASS\""), "Actual native GPU optical output must pass the existing production PNG limits")
+    }
     func testTwentyMinuteStability() throws {
         app.terminate(); app.launch(); open(""); try login()
         let started = Date(); var cycles = 0, backgrounds = 0; var restarted = false
-        while Date().timeIntervalSince(started) < 1200 {
-            let elapsed = Date().timeIntervalSince(started)
-            if backgrounds < 5 && elapsed >= Double((backgrounds + 1) * 190) {
+        func checkpoint() {
+            while backgrounds < 5 && Date().timeIntervalSince(started) >= Double((backgrounds + 1) * 190) {
                 XCUIDevice.shared.press(.home); Thread.sleep(forTimeInterval: 3); app.activate(); backgrounds += 1
+                print("NATIVE_STABILITY background=\(backgrounds) elapsed=\(Int(Date().timeIntervalSince(started)))"); fflush(stdout)
             }
-            if !restarted && elapsed >= 600 { app.terminate(); app.launch(); open(""); restarted = true }
-            tap("bottom-nav-store"); wait("store-search"); tap("store-category-open"); wait("store-filter-panel"); tap("store-category-open")
-            tap("bottom-nav-home"); wait("home-bottom-nav"); cycles += 1
-            print("NATIVE_STABILITY elapsed=\(Int(Date().timeIntervalSince(started))) cycles=\(cycles) backgrounds=\(backgrounds) restarted=\(restarted)")
+            if !restarted && Date().timeIntervalSince(started) >= 600 {
+                app.terminate(); app.launch(); restarted = true
+                print("NATIVE_STABILITY process-restarted elapsed=\(Int(Date().timeIntervalSince(started)))"); fflush(stdout)
+            }
+        }
+        while Date().timeIntervalSince(started) < 1200 {
+            checkpoint(); open(""); wait("home-bottom-nav")
+            tap("home-card-store"); tap("home-card-store")
+            checkpoint(); open("store"); wait("store-search")
+            tap("store-category-open"); wait("store-filter-panel"); tap("store-category-open")
+            element("store-main-scroll").swipeUp(); element("store-main-scroll").swipeDown()
+            checkpoint(); open("app-gallery"); wait("product-folder-created")
+            tap("product-folder-created"); tap("product-folder-created")
+            checkpoint(); open("chatbot"); wait("create-prompt")
+            replaceText("create-prompt", with: "stability-" + String(cycles))
+            tap("chatbot-back"); wait("home-bottom-nav"); cycles += 1
+            print("NATIVE_STABILITY elapsed=\(Int(Date().timeIntervalSince(started))) cycles=\(cycles) backgrounds=\(backgrounds) restarted=\(restarted)"); fflush(stdout)
         }
         XCTAssertEqual(backgrounds, 5); XCTAssertTrue(restarted); screenshot("stability-final")
     }

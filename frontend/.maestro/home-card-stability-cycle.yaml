@@ -1,0 +1,85 @@
+appId: cn.elliotttzhang.intellideploy
+name: Home card presentation transitions
+---
+- repeat:
+    times: 1
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: home-card-store
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-store
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-store
+          waitToSettleTimeoutMs: 0
+      - scrollUntilVisible:
+          element:
+            id: home-card-products
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-products
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-products
+          waitToSettleTimeoutMs: 0
+      - scrollUntilVisible:
+          element:
+            id: home-card-community
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-community
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-community
+          waitToSettleTimeoutMs: 0
+      - scrollUntilVisible:
+          element:
+            id: home-card-profile
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-profile
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-profile
+          waitToSettleTimeoutMs: 0
+      - scrollUntilVisible:
+          element:
+            id: home-card-store
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-store
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-store
+          waitToSettleTimeoutMs: 0
+      - scrollUntilVisible:
+          element:
+            id: home-card-community
+          direction: DOWN
+          timeout: 15000
+          speed: 70
+      - tapOn:
+          id: home-card-community
+          waitToSettleTimeoutMs: 0
+      - tapOn:
+          id: home-card-community
+          waitToSettleTimeoutMs: 0
+- scrollUntilVisible:
+    element:
+      id: home-card-store
+    direction: UP
+    timeout: 15000
+- assertVisible:
+    id: home-card-store

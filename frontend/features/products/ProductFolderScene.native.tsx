@@ -2,6 +2,7 @@ import {useMemo} from 'react';
 import {Skia,useFont} from '@shopify/react-native-skia';
 import {mobileFontAssets} from '../../theme/fonts';
 import {NativeFigmaScene,sceneMatrix} from '../../components/mobile/NativeFigmaScene.native';
+import {ProductGpuCanvas} from '../../components/mobile/glass/ProductGpuCanvas.native';
 import type {FigmaTreeNode} from '../../components/mobile/FigmaTree';
 import type {ProductFolderSceneProps} from './ProductFolderScene';
 import {productFolderEvidence as source} from './productFolderEvidence';
@@ -21,5 +22,5 @@ export function ProductFolderScene({height,sourceHeight,viewBoxY,items,presentat
   const face=shape('closedFront',front);face.children=[node('folder-source-slogan',{x:260,y:185},source.slogan.glyphs.map(g=>({sourceNodeId:'280:26962',path:g.path,fill:g.fill,opacity:g.opacity,sourceEffects:[],transform:`matrix(${g.fontSize} 0 0 ${-g.fontSize} ${17+g.position.x} ${113+g.position.y})`})))];
   return node('folder-ordered-root',{x:260,y:sourceHeight},[],sceneMatrix(),[],[shape('closed',back),...preview,face]);
  },[font,items,presentation,back,front,sourceHeight]);
- return <NativeFigmaScene node={tree} width={260} height={height} sourceHeight={sourceHeight} viewBoxY={viewBoxY}/>;
+ return <ProductGpuCanvas node={tree} width={260} height={height} sourceHeight={sourceHeight} viewBoxY={viewBoxY}/>;
 }

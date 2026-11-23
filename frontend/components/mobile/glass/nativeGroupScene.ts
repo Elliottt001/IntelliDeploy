@@ -7,6 +7,7 @@ import {glassEvidence} from '../../../design/glassEvidence';
 import {nativeGlassShader} from './nativeGlassShader';
 import {sourcePathSegments} from './sourcePathSegments';
 import {evaluateGlassField} from './sourceGlassModel';
+import {nativeNoiseTexture,disposeNativeNoiseTextures} from './nativeNoiseTexture';
 declare const _WORKLET:boolean|undefined;
 type Matrix=readonly [number,number,number,number,number,number];
 const identity:Matrix=[1,0,0,1,0,0];
@@ -15,7 +16,7 @@ const parse=(t?:string):Matrix=>{'worklet';return (t?.match(/-?\d+(?:\.\d+)?(?:e
 const columns=([a,b,c,d,x,y]:Matrix)=>{'worklet';return [a,b,0,c,d,0,x,y,1];};
 const inverse=([a,b,c,d,x,y]:Matrix):Matrix=>{'worklet';const det=a*d-b*c;return [d/det,-b/det,-c/det,a/det,(c*y-d*x)/det,(b*x-a*y)/det];};
 const matrix=(sk:typeof Skia,[a,b,c,d,x,y]:Matrix)=>{'worklet';return sk.Matrix([a,c,x,b,d,y,0,0,1]);};
-export type NativeGroupSceneOptions={width:number;height:number;dpr:number;world?:Matrix;includeBackdrop?:boolean;backdrops:readonly {image:SkImage;x:number;y:number;width:number;height:number}[];outputSurface?:{value:SkSurface|null}};
+export type NativeGroupSceneOptions={width:number;height:number;dpr:number;world?:Matrix;includeBackdrop?:boolean;surfaceBackend?:'raster'|'ui-gpu';backdrops:readonly {image:SkImage;x:number;y:number;width:number;height:number}[];outputSurface?:{value:SkSurface|null}};
 const shaders=new Map<string,SkRuntimeEffect>();
 const staticGroups=new Map<string,SkPicture>();
 const visible=(e:FigmaSourceEffect)=>{'worklet';return e.visible!==false;};
@@ -61,6 +62,7 @@ function effectFilter(sk:typeof Skia,effects:readonly FigmaSourceEffect[],world:
 // group never filters external backdrop or includes current optics in its input.
 export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,o:NativeGroupSceneOptions):SkImage{
  'worklet';
+ if(o.surfaceBackend==='ui-gpu'&&(typeof _WORKLET==='undefined'||!_WORKLET))throw Error('GPU source surfaces require the UI worklet');
  const frame=nativeFrameResources(nativeApi),sk=frame.api,release=frame.release;
  const worklet=typeof _WORKLET!=='undefined'&&_WORKLET;
  const canvases=new WeakMap<SkSurface,ReturnType<SkSurface['getCanvas']>>();
@@ -71,7 +73,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
  const W=Math.max(1,Math.ceil((o.width+2*pad)*o.dpr)),H=Math.max(1,Math.ceil((o.height+2*pad)*o.dpr));
  // Make is SkSurfaces::Raster in the official native factory; MakeOffscreen
  // shares Metal/Ganesh with UI and must never run on this JS composition path.
- const surface=()=>{const s=sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
+ const surface=()=>{const s=o.surfaceBackend==='ui-gpu'?sk.Surface.MakeOffscreen(W,H):sk.Surface.Make(W,H);if(!s)throw Error('Source group offscreen allocation failed');canvasOf(s).clear(sk.Color('transparent'));return s;};
  const snapshot=(s:SkSurface)=>{s.flush();return s.makeImageSnapshot();};
  const merge=(before:SkImage,current:SkSurface)=>{const s=surface();canvasOf(s).drawImage(before,0,0);const image=snapshot(current);canvasOf(s).drawImage(image,0,0);release(image);const result=snapshot(s);release(s);return result;};
  const drawImage=(target:SkSurface,image:SkImage,opacity=1,filter:SkImageFilter|null=null,blend?:string)=>{const p=sk.Paint();p.setAlphaf(opacity);if(blend&&blend!=='NORMAL'){const key=Object.keys(BlendMode).find(k=>k.toLowerCase()===blend.toLowerCase().replaceAll('_',''));if(key)p.setBlendMode(BlendMode[key as keyof typeof BlendMode] as BlendMode);}if(filter)p.setImageFilter(filter);canvasOf(target).drawImage(image,0,0,p);release(p);};
@@ -80,7 +82,7 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
   for(const l of n.geometry){const local=multiply(world,parse(l.transform)),p=path(l.path,local);if(!p)continue;if(l.fillRule==='evenodd')p.setFillType(1);
    const paint=sk.Paint();paint.setAntiAlias(true);const solid=sk.Color(l.fill??'transparent');solid[3]*=l.opacity;paint.setColor(solid);
    const fill=l.paint,stops=fill?.gradientStops??[];
-   if(fill?.type.startsWith('GRADIENT')&&stops.length){const size=glassEvidence[l.sourceNodeId]?.size??n.size;const fm=inverse(parse(fill.transform));const gradientWorld=multiply(local,multiply([size.x,0,0,size.y,0,0],fm));
+   if(fill?.type.startsWith('GRADIENT')&&stops.length){const size=l.sourceSize??glassEvidence[l.sourceNodeId]?.size??n.size;const fm=inverse(parse(fill.transform));const gradientWorld=multiply(local,multiply([size.x,0,0,size.y,0,0],fm));
     const colors=stops.map(s=>{const c=sk.Color(s.color??'#ffffff');c[3]=s.opacity;return c;}),positions=stops.map(s=>s.position);const m=matrix(sk,gradientWorld);
     const shader=fill.type==='GRADIENT_RADIAL'?sk.Shader.MakeRadialGradient(sk.Point(.5,.5),.5,colors,positions,TileMode.Clamp,m):fill.type==='GRADIENT_ANGULAR'?sk.Shader.MakeSweepGradient(.5,.5,colors,positions,TileMode.Clamp,m):sk.Shader.MakeLinearGradient(sk.Point(0,0),sk.Point(1,0),colors,positions,TileMode.Clamp,m);
     paint.setShader(shader);paint.setAlphaf(l.opacity);release(shader);
@@ -104,10 +106,8 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
     const shader=effect.makeShaderWithChildren([...columns(inverse(world)),...columns(world)],[child]);const p=sk.Paint();p.setAntiAlias(true);p.setShader(shader);
     canvasOf(target).drawPath(devicePath,p);release(p);release(shader);release(child);release(input);
    }else{
-    const w=Math.max(1,Math.ceil(n.size.x)),h=Math.max(1,Math.ceil(n.size.y)),bytes=new Uint8Array(w*h*4),c=color(sk,e);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=evaluateGlassField(e,{x,y,width:w,height:h,distance:0,normal:{x:0,y:0}}),i=(y*w+x)*4;bytes[i]=c[0]*255;bytes[i+1]=c[1]*255;bytes[i+2]=c[2]*255;bytes[i+3]=Math.round(f.noiseAlpha*(e.sourceColor?.a??(typeof e.color==='object'?e.color.a:1))*255);}
-    const image=sk.Image.MakeImage({width:w,height:h,colorType:ColorType.RGBA_8888,alphaType:AlphaType.Unpremul},sk.Data.fromBytes(bytes),w*4);
-    if(image){const canvas=canvasOf(target);canvas.save();if(e.clipToShape!==false)canvas.clipPath(devicePath,ClipOp.Intersect,true);canvas.concat(matrix(sk,world));canvas.drawImageRect(image,sk.XYWHRect(0,0,w,h),sk.XYWHRect(0,0,n.size.x,n.size.y),sk.Paint());canvas.restore();release(image);}
+    const image=nativeNoiseTexture(nativeApi,e,n.size.x,n.size.y),canvas=canvasOf(target),paint=sk.Paint();
+    canvas.save();if(e.clipToShape!==false)canvas.clipPath(devicePath,ClipOp.Intersect,true);canvas.concat(matrix(sk,world));canvas.drawImageRect(image,sk.XYWHRect(0,0,image.width(),image.height()),sk.XYWHRect(0,0,n.size.x,n.size.y),paint);canvas.restore();release(paint);
    }
   }
   release(localPath);release(devicePath);
@@ -147,4 +147,4 @@ export function renderNativeGroupScene(nativeApi:typeof Skia,node:FigmaTreeNode,
 }
 export let lastNativeFrameResources={created:0,released:0,live:0};
 
-export function disposeNativeGroupCaches(){for(const value of shaders.values())value.dispose();for(const value of staticGroups.values())value.dispose();shaders.clear();staticGroups.clear();}
+export function disposeNativeGroupCaches(){for(const value of shaders.values())value.dispose();for(const value of staticGroups.values())value.dispose();shaders.clear();staticGroups.clear();disposeNativeNoiseTextures();}

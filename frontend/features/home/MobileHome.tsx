@@ -160,12 +160,14 @@ function HomeCardContents({card,cardWidth,expanded,navigate,onOpen,onToggle,comm
           aria-expanded={expanded}
           testID={`home-card-${card.key}`}
           onHoverIn={() => {
+            if(process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE==='1')console.info('HOME_CARD_INPUT '+JSON.stringify({event:'hover',key:card.key,expanded,hoverOpened:hoverOpened.current}));
             if (!expanded) {
               hoverOpened.current = true;
               onOpen();
             }
           }}
           onPress={() => {
+            if(process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE==='1')console.info('HOME_CARD_INPUT '+JSON.stringify({event:'press',key:card.key,expanded,hoverOpened:hoverOpened.current}));
             if (expanded && hoverOpened.current) {
               hoverOpened.current = false;
               onOpen();

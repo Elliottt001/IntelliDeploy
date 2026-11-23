@@ -1,0 +1,48 @@
+appId: cn.elliotttzhang.intellideploy
+name: Source home setup
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      id: login-account|home-card-store
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: login-account
+    commands:
+      - tapOn:
+          id: login-account
+      - eraseText: 100
+      - inputText: ${MAESTRO_USERNAME}
+      - hideKeyboard
+      - tapOn:
+          id: login-password
+      - eraseText: 100
+      - inputText: ${MAESTRO_PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          id: login-privacy
+      - tapOn:
+          id: login-remember
+      - scrollUntilVisible:
+          element:
+            id: login-submit
+          direction: DOWN
+          timeout: 15000
+      - tapOn:
+          id: login-submit
+      - extendedWaitUntil:
+          visible:
+            id: home-bottom-nav
+          timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: home-card-store
+    direction: UP
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      id: home-card-store
+    timeout: 30000

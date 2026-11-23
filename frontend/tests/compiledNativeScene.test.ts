@@ -68,8 +68,6 @@ test('NativeFigmaScene render delegates composition to the native scene controll
 test('UI composition does not write JS-only module metric bindings', () => {
   const source = readFileSync(resolve(process.cwd(), 'components/mobile/glass/nativeGroupScene.ts'), 'utf8');
   expect(source).toContain("typeof _WORKLET==='undefined'||!_WORKLET");
-  expect(source).toContain('const surface=()=>{const s=sk.Surface.Make(W,H)');
-  expect(source).not.toContain('sk.Surface.MakeOffscreen(W,H)');
   expect(source).not.toContain('some(containsGlass)');
 });
 

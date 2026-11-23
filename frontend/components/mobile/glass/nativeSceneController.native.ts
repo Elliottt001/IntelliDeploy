@@ -30,6 +30,7 @@ const composeOnUI = (
   backdrops: readonly NativeBackdrop[],
   generation: number,
   onPublish?: (image: SkImage, metrics: NativeSceneMetrics) => void,
+  onTiming?: (durationMs:number)=>void,
   onSettled?: (event:{generation:number;outcome:'composed'|'discarded'})=>void,
   nativeViewId?:number,
   picture?:SharedValue<SkPicture|null>,
@@ -58,6 +59,7 @@ const composeOnUI = (
   }
   previous?.dispose();
   previousSurface?.dispose();
+  if(onTiming)runOnJS(onTiming)(performance.now()-started);
   if (onPublish) {
     const publication = next.image.makeNonTextureImage();
     runOnJS(onPublish)(publication, {
@@ -92,6 +94,7 @@ export function createNativeSceneController({
   publishedGeneration,
   program,
   onPublish,
+  onTiming,
   onSettled,
   nativeViewId,
   picture,
@@ -102,6 +105,7 @@ export function createNativeSceneController({
   publishedGeneration: SharedValue<number>;
   program: CompiledNativeSceneProgram;
   onPublish?: (image: SkImage, metrics: NativeSceneMetrics) => void;
+  onTiming?: (durationMs:number)=>void;
   onSettled?: (event:{generation:number;outcome:'composed'|'discarded'})=>void;
   nativeViewId?:number;
   picture?:SharedValue<SkPicture|null>;
@@ -123,6 +127,7 @@ export function createNativeSceneController({
         backdrops,
         generation,
         onPublish,
+        onTiming,
         onSettled,
         nativeViewId,
         picture,

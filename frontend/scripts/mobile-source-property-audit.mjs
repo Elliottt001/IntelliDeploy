@@ -89,10 +89,11 @@ async function main(){
   const nodes=record.source.nodes.map(raw=>{
    const node=compareNodeObservations(raw,observed);
    const measuredPaths=paths.filter(path=>path.nodeId===node.sourceId);
-   return {...node,measuredStructure:compareMeasuredNodeStructure(raw,observed),measuredPathChecks:measuredPaths.map(path=>({kind:path.kind,checks:path.checks,geometryIndexes:path.sourceGeometryIndexes,actualMatrix:path.actualMatrix,expectedMatrices:path.expectedMatrices}))};
+   return {...node,measuredStructure:compareMeasuredNodeStructure(raw,observed),measuredPathChecks:measuredPaths.map(path=>({kind:path.kind,checks:path.checks,geometryIndexes:path.sourceGeometryIndexes,actualMatrix:path.actualMatrix,expectedMatrices:path.expectedMatrices,gradientComparison:path.gradientComparison??null}))};
   });
   const measuredPathCoverage=Object.fromEntries(['placement','solidPaint','fillRule'].map(key=>[key,Object.fromEntries(['PASS','FAIL','INCOMPLETE'].map(status=>[status,paths.filter(p=>p.checks?.[key]===status).length]))]));
-  frames.push({frameId:record.frameId,sourceSha256:record.sourceSha256,coverage:summarizePropertyCoverage(nodes),measuredStructureCoverage:summarizePropertyCoverage(nodes.map(node=>node.measuredStructure)),measuredPathCoverage,nodes});
+  const measuredGradientCoverage=Object.fromEntries(['PASS','FAIL','INCOMPLETE'].map(status=>[status,paths.filter(path=>path.gradientComparison?.status===status).length]));
+  frames.push({frameId:record.frameId,sourceSha256:record.sourceSha256,coverage:summarizePropertyCoverage(nodes),measuredStructureCoverage:summarizePropertyCoverage(nodes.map(node=>node.measuredStructure)),measuredPathCoverage,measuredGradientCoverage,nodes});
  }
  await mkdir(output,{recursive:true});
  await writeFile(join(output,'property-audit.json'),JSON.stringify({schema:2,sourceSha256:records.sourceSha256,frames,scope:'Every source field except explicit document identity/editor metadata; normalized group renderer inputs do not certify DOM output or proprietary optics',excludedDescriptiveFields:['guid','phase','type','name','editInfo'],completePresentedPropertyAcceptance:'INCOMPLETE'},null,2)+'\n');

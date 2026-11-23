@@ -1,6 +1,20 @@
-const {withInfoPlist,withAppDelegate,withPodfileProperties,withPodfile,withXcodeProject}=require('@expo/config-plugins');
+const {withInfoPlist,withAppDelegate,withPodfileProperties,withPodfile,withXcodeProject,withProjectBuildGradle}=require('@expo/config-plugins');
 const {patchSceneDelegate}=require('../scripts/ios-scene-lifecycle-patch.mjs');
 module.exports=function withIntelliDeployIOS(config){
+ config=withProjectBuildGradle(config,value=>{
+  const marker='// IntelliDeploy RN screenshot clipping compatibility';
+  if(!value.modResults.contents.includes(marker))value.modResults.contents+=`\n${marker}
+project(':shopify_react-native-skia') {
+  afterEvaluate {
+    def originalScreenshot = new File(rootProject.projectDir, '../../node_modules/@shopify/react-native-skia/android/src/main/java/com/shopify/reactnative/skia/ViewScreenshotService.java').canonicalPath
+    android.sourceSets.main.java.srcDir(new File(rootProject.projectDir, '../native/android'))
+    android.sourceSets.main.java.exclude { element -> element.file.canonicalPath == originalScreenshot }
+  }
+}
+// End IntelliDeploy RN screenshot clipping compatibility
+`;
+  return value;
+ });
  config=withXcodeProject(config,value=>{
   const configurations=value.modResults.pbxXCBuildConfigurationSection();
   for(const item of Object.values(configurations)){

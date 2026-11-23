@@ -163,14 +163,14 @@ function isIdentityTransform(transform) {
   );
 }
 
-function toSvgMatrix(transform) {
+function toSvgMatrix(transform, format = formatNumber) {
   return `matrix(${[
-    formatNumber(transform.m00),
-    formatNumber(transform.m10),
-    formatNumber(transform.m01),
-    formatNumber(transform.m11),
-    formatNumber(transform.m02),
-    formatNumber(transform.m12),
+    format(transform.m00),
+    format(transform.m10),
+    format(transform.m01),
+    format(transform.m11),
+    format(transform.m02),
+    format(transform.m12),
   ].join(' ')})`;
 }
 
@@ -293,7 +293,7 @@ function normalizePaint(paint) {
     start,
     transform:
       paint.transform && !isIdentityTransform(paint.transform)
-        ? toSvgMatrix(paint.transform)
+        ? toSvgMatrix(paint.transform, String)
         : undefined,
     type: paint.type,
     variableIds: variableIdsFromPaint(paint),
@@ -862,6 +862,7 @@ function geometryLayersFromEntries(entries, blobs, derivedGeometryByPath = new M
         paint: normalizedFillPaint,
         path: parseCommandsBlob(blob),
         sourceNodeId: currentNodeId,
+        sourceSize: entry.node.size,
         transform: isIdentityTransform(entry.transform)
           ? undefined
           : toSvgMatrix(entry.transform),
@@ -890,6 +891,7 @@ function geometryLayersFromEntries(entries, blobs, derivedGeometryByPath = new M
         paint: normalizedStrokePaint,
         path: parseCommandsBlob(blob),
         sourceNodeId: currentNodeId,
+        sourceSize: entry.node.size,
         strokeLinecap: strokeLinecapFor(entry.node),
         strokeLinejoin: strokeLinejoinFor(entry.node),
         transform: isIdentityTransform(entry.transform)
@@ -1250,7 +1252,7 @@ async function renameIfPresent(from, to, renamePath) {
 }
 
 function createModuleText(evidence, icons) {
-  return `export type FigmaNodeId = \`${'${number}:${number}'}\`;\nexport type MobilePrimitiveKey =\n  | 'settings' | 'back' | 'share' | 'search' | 'bell'\n  | 'microphone' | 'send' | 'arrowRight'\n  | 'home' | 'store' | 'community' | 'products'\n  | 'brandMark' | 'circleAction' | 'bottomNav' | 'glassCard';\n\nexport type FigmaGradientStopEvidence = {\n  color?: string;\n  opacity: number;\n  position: number;\n  variableIds: readonly string[];\n};\n\nexport type FigmaPaintEvidence = {\n  type: 'SOLID' | 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'IMAGE';\n  color?: string;\n  end?: { x: number; y: number };\n  gradientStops?: readonly FigmaGradientStopEvidence[];\n  opacity: number;\n  start?: { x: number; y: number };\n  styleId?: string;\n  transform?: string;\n  variableIds: readonly string[];\n};\n\nexport type FigmaColorEvidence = { r: number; g: number; b: number; a: number };\n\nexport type FigmaEffectEvidence = {\n  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'FOREGROUND_BLUR' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'GLASS' | 'NOISE' | string;\n  radius: number;\n  bevelSize?: number;\n  blendMode?: string;\n  blurOpType?: string;\n  clipToShape?: boolean;\n  color?: string;\n  chromaticAberration?: number;\n  density?: number;\n  noiseSize?: { x: number; y: number };\n  noiseType?: string;\n  offset?: { x: number; y: number };\n  opacity?: number;\n  rawFields?: Record<string, unknown>;\n  rawPayload?: Record<string, unknown>;\n  rawType?: string;\n  reflectionDistance?: number;\n  refractionIntensity?: number;\n  refractionRadius?: number;\n  secondaryColor?: string;\n  secondaryOpacity?: number;\n  secondarySourceColor?: FigmaColorEvidence;\n  seed?: number;\n  showShadowBehindNode?: boolean;\n  sourceColor?: FigmaColorEvidence;\n  sourceNodeId?: FigmaNodeId;\n  spread?: number;\n  specularAngle?: number;\n  specularIntensity?: number;\n  styleId?: string;\n  visible?: boolean;\n};\n\nexport type FigmaVectorLayer = {\n  sourceNodeId: FigmaNodeId;\n  path: string;\n  fill?: string;\n  fillRule?: 'nonzero' | 'evenodd';\n  paint?: FigmaPaintEvidence;\n  stroke?: string;\n  strokeWidth?: number;\n  strokeLinecap?: 'butt' | 'round' | 'square';\n  strokeLinejoin?: 'miter' | 'round' | 'bevel';\n  opacity: number;\n  sourceEffects?: readonly FigmaEffectEvidence[];\n  transform?: string;\n};\n\nexport type FigmaOverrideEvidence = {\n  guidPath: readonly FigmaNodeId[];\n  property: string;\n  value: string | number | boolean | null;\n};\n\nexport type FigmaCornerRadiiEvidence = {\n  topLeft: number;\n  topRight: number;\n  bottomRight: number;\n  bottomLeft: number;\n};\n\nexport type FigmaBorderWidthsEvidence = {\n  top: number;\n  right: number;\n  bottom: number;\n  left: number;\n};\n\nexport type FigmaPrimitiveEvidence = {\n  key: MobilePrimitiveKey;\n  sourceKind: 'symbol' | 'node';\n  sourceNodeIds: readonly FigmaNodeId[];\n  instanceNodeIds: readonly FigmaNodeId[];\n  symbolNodeId?: FigmaNodeId;\n  noSymbolReason?: 'no-instance-or-symbol-in-audited-subtree';\n  size: { width: number; height: number };\n  sourceClipsContent?: boolean;\n  sourcePadding?: { top: number; right: number; bottom: number; left: number };\n  geometry: readonly FigmaVectorLayer[];\n  fills: readonly FigmaPaintEvidence[];\n  strokes: readonly FigmaPaintEvidence[];\n  effects: readonly FigmaEffectEvidence[];\n  overrides: readonly FigmaOverrideEvidence[];\n  componentValues?: readonly FigmaOverrideEvidence[];\n  derivedValues?: readonly FigmaOverrideEvidence[];\n  instanceTransform?: string;\n  surfaceNodeId?: FigmaNodeId;\n  surfaceFills?: readonly FigmaPaintEvidence[];\n  surfaceStrokes?: readonly FigmaPaintEvidence[];\n  surfaceEffects?: readonly FigmaEffectEvidence[];\n  cornerRadii?: FigmaCornerRadiiEvidence;\n  borderWidths?: FigmaBorderWidthsEvidence;\n};\n\nexport const auditedMobilePrimitiveKeys = ${stableSerialize(
+  return `export type FigmaNodeId = \`${'${number}:${number}'}\`;\nexport type MobilePrimitiveKey =\n  | 'settings' | 'back' | 'share' | 'search' | 'bell'\n  | 'microphone' | 'send' | 'arrowRight'\n  | 'home' | 'store' | 'community' | 'products'\n  | 'brandMark' | 'circleAction' | 'bottomNav' | 'glassCard';\n\nexport type FigmaGradientStopEvidence = {\n  color?: string;\n  opacity: number;\n  position: number;\n  variableIds: readonly string[];\n};\n\nexport type FigmaPaintEvidence = {\n  type: 'SOLID' | 'GRADIENT_LINEAR' | 'GRADIENT_RADIAL' | 'IMAGE';\n  color?: string;\n  end?: { x: number; y: number };\n  gradientStops?: readonly FigmaGradientStopEvidence[];\n  opacity: number;\n  start?: { x: number; y: number };\n  styleId?: string;\n  transform?: string;\n  variableIds: readonly string[];\n};\n\nexport type FigmaColorEvidence = { r: number; g: number; b: number; a: number };\n\nexport type FigmaEffectEvidence = {\n  type: 'DROP_SHADOW' | 'INNER_SHADOW' | 'FOREGROUND_BLUR' | 'LAYER_BLUR' | 'BACKGROUND_BLUR' | 'GLASS' | 'NOISE' | string;\n  radius: number;\n  bevelSize?: number;\n  blendMode?: string;\n  blurOpType?: string;\n  clipToShape?: boolean;\n  color?: string;\n  chromaticAberration?: number;\n  density?: number;\n  noiseSize?: { x: number; y: number };\n  noiseType?: string;\n  offset?: { x: number; y: number };\n  opacity?: number;\n  rawFields?: Record<string, unknown>;\n  rawPayload?: Record<string, unknown>;\n  rawType?: string;\n  reflectionDistance?: number;\n  refractionIntensity?: number;\n  refractionRadius?: number;\n  secondaryColor?: string;\n  secondaryOpacity?: number;\n  secondarySourceColor?: FigmaColorEvidence;\n  seed?: number;\n  showShadowBehindNode?: boolean;\n  sourceColor?: FigmaColorEvidence;\n  sourceNodeId?: FigmaNodeId;\n  spread?: number;\n  specularAngle?: number;\n  specularIntensity?: number;\n  styleId?: string;\n  visible?: boolean;\n};\n\nexport type FigmaVectorLayer = {\n  sourceNodeId: FigmaNodeId;\n  sourceSize?: { x: number; y: number };\n  path: string;\n  fill?: string;\n  fillRule?: 'nonzero' | 'evenodd';\n  paint?: FigmaPaintEvidence;\n  stroke?: string;\n  strokeWidth?: number;\n  strokeLinecap?: 'butt' | 'round' | 'square';\n  strokeLinejoin?: 'miter' | 'round' | 'bevel';\n  opacity: number;\n  sourceEffects?: readonly FigmaEffectEvidence[];\n  transform?: string;\n};\n\nexport type FigmaOverrideEvidence = {\n  guidPath: readonly FigmaNodeId[];\n  property: string;\n  value: string | number | boolean | null;\n};\n\nexport type FigmaCornerRadiiEvidence = {\n  topLeft: number;\n  topRight: number;\n  bottomRight: number;\n  bottomLeft: number;\n};\n\nexport type FigmaBorderWidthsEvidence = {\n  top: number;\n  right: number;\n  bottom: number;\n  left: number;\n};\n\nexport type FigmaPrimitiveEvidence = {\n  key: MobilePrimitiveKey;\n  sourceKind: 'symbol' | 'node';\n  sourceNodeIds: readonly FigmaNodeId[];\n  instanceNodeIds: readonly FigmaNodeId[];\n  symbolNodeId?: FigmaNodeId;\n  noSymbolReason?: 'no-instance-or-symbol-in-audited-subtree';\n  size: { width: number; height: number };\n  sourceClipsContent?: boolean;\n  sourcePadding?: { top: number; right: number; bottom: number; left: number };\n  geometry: readonly FigmaVectorLayer[];\n  fills: readonly FigmaPaintEvidence[];\n  strokes: readonly FigmaPaintEvidence[];\n  effects: readonly FigmaEffectEvidence[];\n  overrides: readonly FigmaOverrideEvidence[];\n  componentValues?: readonly FigmaOverrideEvidence[];\n  derivedValues?: readonly FigmaOverrideEvidence[];\n  instanceTransform?: string;\n  surfaceNodeId?: FigmaNodeId;\n  surfaceFills?: readonly FigmaPaintEvidence[];\n  surfaceStrokes?: readonly FigmaPaintEvidence[];\n  surfaceEffects?: readonly FigmaEffectEvidence[];\n  cornerRadii?: FigmaCornerRadiiEvidence;\n  borderWidths?: FigmaBorderWidthsEvidence;\n};\n\nexport const auditedMobilePrimitiveKeys = ${stableSerialize(
     primitiveOrder,
   )} as const;\n\nexport const figmaComponentEvidence = ${stableSerialize(
     evidence,

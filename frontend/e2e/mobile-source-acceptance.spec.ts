@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mobileEvidence, mobileApprovedFrameIds } from '../design/mobileEvidence';
 import { sourceAspects, summarizeSourceAcceptance, bindMeasuredSourcePath, sourceSolidPaints } from '../scripts/summarize-mobile-source-acceptance.mjs';
 import { sourceBox, sourceNode, sourceTransform } from '../tests/figmaSource';
+import { compareMeasuredGradient } from '../scripts/measured-source-paint.mjs';
 import { effectSupport } from '../design/sourceEffectSupport';
 import { installMobileSourceFixtures } from './sourceAssertions';
 import { makeVisualApp, visualJobStates, visualPrompt, visualRankingPublications } from './mobileVisualFixtures';
@@ -136,6 +137,10 @@ async function sample(page: Page) {
     const painted = await Promise.all(Array.from(document.querySelectorAll('svg path,svg stop,svg filter,svg mask,svg clipPath,svg linearGradient,svg radialGradient')).map(async element => ({
       tag: element.tagName, attributes: Object.fromEntries(Array.from(element.attributes).map(a => [a.name, a.value])),
       isDefinition: Boolean(element.closest('defs')),
+      parentId: element.parentElement?.id ?? null,
+      ownerMatrix: (()=>{const owner=element.closest('[data-source-node],[data-source-group]');if(!(owner instanceof SVGGraphicsElement))return null;const m=owner.getScreenCTM();return m?[m.a,m.b,m.c,m.d,m.e,m.f]:null;})(),
+      localBox: element instanceof SVGGraphicsElement ? (()=>{const b=element.getBBox();return {x:b.x,y:b.y,width:b.width,height:b.height};})() : null,
+      computedPaint: {stopColor:getComputedStyle(element).stopColor,stopOpacity:getComputedStyle(element).stopOpacity},
       effectiveOpacity: (()=>{let value=Number(getComputedStyle(element).fillOpacity);for(let p:Element|null=element;p;p=p.parentElement)value*=Number(getComputedStyle(p).opacity);return value;})(),
       effectiveVisible: presentation(element).effectiveVisible,
       sourceOwner: element.closest('[data-source-node], [data-source-group]')?.getAttribute('data-source-node')
@@ -289,22 +294,28 @@ test('collects actual 26 source states without upgrading partial or fixture evid
       // Some existing SVG renderers do not emit source-node attributes. Bind
       // their actual painted commands to the original frame inventory instead
       // of requiring a tag. Ambiguous candidates and unmatched paths stay visible.
-      const sourcePaths = new Map<string, Array<{nodeId:string;kind:string;path:string;nodeBox:ReturnType<typeof sourceBox>;screenMatrix:number[];geometryIndex:number;fillRule:string;solidPaints:Array<{color:string;effectiveOpacity:number}>}>>();
+      const sourcePaths = new Map<string, Array<{nodeId:string;kind:string;path:string;nodeBox:ReturnType<typeof sourceBox>;screenMatrix:number[];geometryIndex:number;fillRule:string;solidPaints:Array<{color:string;effectiveOpacity:number}>;gradientExpected:any}>>();
       for (const raw of rawNodes) for (const [kind, geometries] of Object.entries({ fill: raw.fillGeometry ?? [], stroke: raw.strokeGeometry ?? [], glyph: raw.derivedTextData?.glyphs ?? [] })) {
-        for (const [geometryIndex,g] of (geometries as Array<{commandsBlob:number;windingRule?:string;position?:{x:number;y:number};fontSize?:number}>).entries()) {
+        for (const [geometryIndex,g] of (geometries as Array<{commandsBlob:number;windingRule?:string;position?:{x:number;y:number};fontSize?:number;firstCharacter?:number}>).entries()) {
           const path = sourcePath(document.blobs[g.commandsBlob]), key = pathKey(path), nodeId = guid(raw.guid);
           const m=sourceTransform(frameId,nodeId);
           const screenMatrix=kind==='glyph'&&g.position&&g.fontSize!==undefined?[m.m00*g.fontSize,m.m10*g.fontSize,-m.m01*g.fontSize,-m.m11*g.fontSize,m.m00*g.position.x+m.m01*g.position.y+m.m02,m.m10*g.position.x+m.m11*g.position.y+m.m12]:[m.m00,m.m10,m.m01,m.m11,m.m02,m.m12];
           let inheritedOpacity=1;let current:Record<string,any>|undefined=raw;
           while(current){inheritedOpacity*=current.opacity??1;if(guid(current.guid)===frameId)break;current=current.parentIndex?.guid?nodes.get(guid(current.parentIndex.guid)):undefined;}
           const solidPaints=sourceSolidPaints(raw,kind,inheritedOpacity,g);
-          if (key) sourcePaths.set(key, [...(sourcePaths.get(key) ?? []), { nodeId,kind,path,nodeBox:sourceBox(frameId,nodeId),screenMatrix,geometryIndex,fillRule:g.windingRule==='ODD'?'evenodd':'nonzero',solidPaints }]);
+          const override=kind==='glyph'?raw.textData?.styleOverrideTable?.find((style:any)=>style.styleID===(raw.textData?.characterStyleIDs?.[g.firstCharacter??0]??0)):undefined;
+          const paints=(kind==='stroke'?raw.strokePaints:override?.fillPaints??raw.fillPaints)?.filter((paint:any)=>paint.visible!==false)??[];
+          const gradientExpected=paints.length===1&&paints[0].type?.startsWith('GRADIENT')?{paint:paints[0],nodeMatrix:[m.m00,m.m10,m.m01,m.m11,m.m02,m.m12],size:raw.size,inheritedOpacity}:null;
+          if (key) sourcePaths.set(key, [...(sourcePaths.get(key) ?? []), { nodeId,kind,path,nodeBox:sourceBox(frameId,nodeId),screenMatrix,geometryIndex,fillRule:g.windingRule==='ODD'?'evenodd':'nonzero',solidPaints,gradientExpected }]);
         }
       }
-      const runtimeSourcePathMatches = reference.painted.filter(p => p.tag === 'path' && p.attributes.d && !p.isDefinition).map(p => ({
-        actual: p, candidates: sourcePaths.get(pathKey(p.attributes.d)) ?? [],
-        ...bindMeasuredSourcePath({actual:p,candidates:sourcePaths.get(pathKey(p.attributes.d))??[]}),fullPaintStackCheck:'INCOMPLETE',
-      }));
+      const runtimeSourcePathMatches = reference.painted.filter(p => p.tag === 'path' && p.attributes.d && !p.isDefinition).map(p => {
+        const candidates=sourcePaths.get(pathKey(p.attributes.d))??[],binding=bindMeasuredSourcePath({actual:p,candidates});
+        const nodeId='nodeId' in binding?binding.nodeId:null;
+        const gradients=[...new Map(candidates.filter(c=>c.nodeId===nodeId&&c.gradientExpected).map(c=>[JSON.stringify(c.gradientExpected),c.gradientExpected])).values()];
+        const gradientComparison=gradients.length===1?compareMeasuredGradient({actual:p,definitions:reference.painted.filter(d=>['linearGradient','radialGradient'].includes(d.tag)),stops:reference.painted.filter(d=>d.tag==='stop'),expected:gradients[0]}):gradients.length?{status:'INCOMPLETE',reason:'Ambiguous authored paint stack'}:null;
+        return {actual:p,candidates,...binding,gradientComparison,fullPaintStackCheck:'INCOMPLETE'};
+      });
       record.runtime = { viewports: snapshots, runtimeSourcePathMatches, responses };
       // Compare actual runtime paths against original raw commands. Missing
       // IDs/unsupported paints are retained as gaps, not treated as PASS.

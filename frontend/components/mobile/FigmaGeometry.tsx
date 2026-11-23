@@ -109,7 +109,10 @@ export function FigmaGeometry({
               ?.map(Number),
             [a, b, c, d, e, f] = m ?? [1, 0, 0, 1, 0, 0],
             det = a * d - b * c;
-          const inverse = `matrix(${d / det} ${-b / det} ${-c / det} ${a / det} ${(c * f - d * e) / det} ${(b * e - a * f) / det})`;
+          const sourceSize=layer.sourceSize??glassEvidence[layer.sourceNodeId]?.size;
+          const inverse = sourceSize
+            ? `matrix(${sourceSize.x*d/det} ${-sourceSize.y*b/det} ${-sourceSize.x*c/det} ${sourceSize.y*a/det} ${sourceSize.x*(c*f-d*e)/det} ${sourceSize.y*(b*e-a*f)/det})`
+            : `matrix(${d / det} ${-b / det} ${-c / det} ${a / det} ${(c * f - d * e) / det} ${(b * e - a * f) / det})`;
           const stops = p.gradientStops?.map((stop, i) => (
             <Stop
               key={i}
@@ -125,6 +128,7 @@ export function FigmaGeometry({
               cx=".5"
               cy=".5"
               r=".5"
+              gradientUnits={sourceSize?'userSpaceOnUse':'objectBoundingBox'}
               gradientTransform={inverse}
             >
               {stops}
@@ -137,6 +141,7 @@ export function FigmaGeometry({
               y1="0"
               x2="1"
               y2="0"
+              gradientUnits={sourceSize?'userSpaceOnUse':'objectBoundingBox'}
               gradientTransform={inverse}
             >
               {stops}

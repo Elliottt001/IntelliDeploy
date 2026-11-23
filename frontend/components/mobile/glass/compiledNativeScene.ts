@@ -41,6 +41,7 @@ export function compileNativeGroupScene(
 export function composeCompiledNativeScene(
   program: CompiledNativeSceneProgram,
   backdrops: readonly NativeBackdrop[],
+  surfaceBackend:NativeGroupSceneOptions['surfaceBackend']='raster',
 ): SkImage {
   const nativeApi = nativeApis.get(program);
   if (!nativeApi) throw new Error('Compiled native scene has been disposed');
@@ -51,5 +52,6 @@ export function composeCompiledNativeScene(
     world: program.world,
     includeBackdrop: program.includeBackdrop,
     backdrops,
+    surfaceBackend,
   });
 }

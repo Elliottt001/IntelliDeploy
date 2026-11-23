@@ -101,3 +101,10 @@ frontend/assets/fonts/PingFangUI.ttc
 # Local mobile authentication acceptance outputs
 frontend/.mobile-auth-derived/
 frontend/dist-mobile-auth/
+
+# Local native render build caches and exports
+frontend/.native-baseline-derived/
+frontend/.native-render-final-derived/
+frontend/.native-scene-probe/
+frontend/dist-native-render-performance/
+/ios/build/

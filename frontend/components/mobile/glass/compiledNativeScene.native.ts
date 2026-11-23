@@ -43,6 +43,7 @@ export function compileNativeGroupScene(
 export function composeCompiledNativeScene(
   program: CompiledNativeSceneProgram,
   backdrops: readonly NativeBackdrop[],
+  surfaceBackend:NativeGroupSceneOptions['surfaceBackend']='raster',
 ): NativeSceneComposition {
   'worklet';
   const outputSurface = { value: null as SkSurface | null };
@@ -54,6 +55,7 @@ export function composeCompiledNativeScene(
     includeBackdrop: program.includeBackdrop,
     backdrops,
     outputSurface,
+    surfaceBackend,
   });
   if (!outputSurface.value) {
     image.dispose();

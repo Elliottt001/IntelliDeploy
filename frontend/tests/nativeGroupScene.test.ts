@@ -3,6 +3,10 @@ import {createRequire} from 'node:module';
 import {renderNativeGroupScene} from '../components/mobile/glass/nativeGroupScene';
 import type {FigmaTreeNode} from '../components/mobile/FigmaTree';
 const require=createRequire(import.meta.url);
+it('rejects UI GPU allocation from the JS compositor before touching the native API',()=>{
+ const node={sourceNodeId:'1:1'} as FigmaTreeNode;
+ expect(()=>renderNativeGroupScene({} as any,node,{width:10,height:10,dpr:1,backdrops:[],surfaceBackend:'ui-gpu'} as any)).toThrow(/UI|worklet/);
+});
 it('filters only group SourceGraphic while nested glass samples the real prior prefix and internal earlier paint',async()=>{
  const init=require('canvaskit-wasm/bin/full/canvaskit.js'),ck=await init({locateFile:(f:string)=>require.resolve(`canvaskit-wasm/bin/full/${f}`)});
  const {JsiSkApi}=require('@shopify/react-native-skia/lib/commonjs/skia/web/JsiSkia');const sk=JsiSkApi(ck);
