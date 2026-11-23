@@ -1669,6 +1669,7 @@
     {
       "name": "final-integration",
       "task": "T7.6",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1676,6 +1677,7 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
+        "Independent T7.3 design, T7.4 presentation/input, and T7.5 function/stability dispositions; missing receipts cannot authorize phase exit or release",
         "Explicit local/BOE environment/device/input approval",
         "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
         "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",

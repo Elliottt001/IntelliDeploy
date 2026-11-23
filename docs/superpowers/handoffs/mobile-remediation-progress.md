@@ -1249,3 +1249,19 @@ Base `06eac73`; final source PASS `b73881c0f2b0d9cf28b3459ef13643ca57d7f46dd2128
 | stability | NOT_RUN: no uninterrupted run, five lifecycle recoveries, explicit restart or graphics-resource evidence |
 
 [Stability results](mobile-remediation-stability-results.md) gives per-protection receipt requirements. T7.6 may consolidate offline without treating T7.5 as passed. No controlled/live service or device operations, `release_ready=false`.
+
+## 2026-11-23 T7.6 Evidence consolidation (offline handoff; runtime NOT_RUN)
+
+Base `b758ac5`; source PASS `3e393e75ef9ab46301a41762a9e391598faf835a4e5ec772de453aeae36ef87c`; artifact and loaded bundle hashes null. [Final results](mobile-remediation-final-results.md) joins 48 task IDs and local commit references, 21 assigned audit issues, the 26/98/17 design and route identities, and the separate runtime gaps. The execution entry retains the pinned planning text and appends the current handoff. No historical receipt was replaced.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 1 case (partial final flow generated); GREEN 8/8; full local frontend 114 files / 735 PASS / 3 existing skips; typecheck PASS |
+| function | Offline scope and missing-receipt refusal PASS; full Web/mobile E2E and actual native/API function NOT_RUN |
+| visual | NOT_RUN: no current screenshots/review; historical strict 2 PASS / 24 FAIL preserved |
+| motion | NOT_RUN: no full current Web/native trajectories |
+| simulation performance | NOT_RUN: no approved matching simulator package or trace |
+| real-device performance | NOT_RUN: T7.4 remains pending |
+| stability | NOT_RUN: T7.5 remains pending |
+
+Contract/motion policy REVIEW_REQUIRED, real-evidence verification still requires calibration. Reviewed reverse dependency order only; did not run rollback, stage exit, merge, push, build/install, device, remote/API/DB or release. Wait for explicit exit authorization and controlled evidence. `release_ready=false`.

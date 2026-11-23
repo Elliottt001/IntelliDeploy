@@ -1,6 +1,24 @@
 import {expect, test} from 'vitest';
 import {acceptanceContract, checkContract, deadlineMs, dimensionGate} from '../scripts/mobile-remediation-contract.mjs';
 
+import {compileScenarioInput, loadScenarioRegistry, verifyEvidence} from '../scripts/mobile-remediation-evidence.mjs';
+
+test('all 48 task identities are distinct, and integration without scoped evidence stays NOT_RUN', () => {
+  const {scenarios, errors} = loadScenarioRegistry();
+  expect(errors).toEqual([]);
+  expect(scenarios.map((row: {task: string}) => row.task).sort()).toEqual(
+    Array.from({length: 48}, (_, i) => `T${Math.floor(i / 6)}.${i % 6 + 1}`),
+  );
+  const scenario = scenarios.find((row: {task: string}) => row.task === 'T7.6');
+  for (const kind of ['function', 'visual', 'motion', 'performance', 'stability']) {
+    expect(verifyEvidence(null, {task: 'T7.6', kind})).toMatchObject({status: 'NOT_RUN', release_ready: false});
+  }
+  for (const platform of ['android', 'ios']) {
+    expect(compileScenarioInput({scenario, appId: 'example.offline', platform}))
+      .toMatchObject({status: 'NOT_RUN', flow: null, commands: []});
+  }
+});
+
 test('retains all formal frames, routes, widths and full motion tuples independently', () => {
   const contract = acceptanceContract('mobile-remediation-v1-candidate');
   expect(contract.requiredFrames).toHaveLength(26);
