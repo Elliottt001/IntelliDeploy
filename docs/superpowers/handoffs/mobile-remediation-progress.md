@@ -512,3 +512,21 @@ All checks run in private source-scope Web mirror with858 byte-verified inputs a
 Not only physical verification remains: four contract human scopes, five unresolved targets/hover/prototype semantics, controlled accounts/Job/data/sandbox scope and exact complete-input preparation, matching separately authorized package/build/install and existing input/trace tools. T0.4's actual raw-adapter completion/calibration and iOS recording readiness/export remain blocked on identified real tools/traces; its verifier cannot emit PASS from signed manifests alone. T0.5 has no valid unremediated before-baseline and must not use current post-T1 code as before. No fake approvals/flows/trace schema or fabricated functional data supplied. Missing-evidence performance CLI retains NOT_RUN/exit2 (offline-no-device-performance.json).
 
 All feasible offline work under current authorization/available dependencies is now performed or explicitly bounded by these missing external conditions. No remaining observed unaccepted new local unit/function failure. Historical strict visual FAIL and accepted billing FAIL remain visible. This is not twelve-task all-dimension completion or stage-exit approval. release_ready=false; stop before stage2/exit/build/install/production actions.
+
+## T2.1 Lightweight Circle Material - 2026-11-23
+
+BASE=`1687ea7`; source-only implementation uses the existing Expo/RN/linear-gradient dependencies and changes only the planned CircleAction material files, regression, `material-circle` registry row and this append. Entry hashes: CircleAction `90b41150c013300ca6b710ccf6d3d4f7bcf7c0df`, registry `0f1218c40395b47f6f0fdc91556b530a46f85cc9`, progress `218a9ea521705ce74af5a94edfa0172d4e887e28`. No build/package/embedded/loaded-bundle identity exists and no dependency, device, API, database or remote operation ran.
+
+TDD RED executed four runnable assertions: the existing circle recomposed the source glass shell on an unrelated parent update (1 -> 2) and the disabled primary action had no visible disabled opacity; geometry/alpha and the retained source oracle already passed. GREEN: `platformMaterial.test.tsx` 4/4 PASS. Related CircleAction/navigation regression: 28/28 PASS. Full frontend run with the reviewed local read-only `INTELLIDEPLOY_FIGMA_SOURCE` is 90/90 files, 581 PASS/3 existing DTO skips; the unbound-source run's 18 failures were environment-required source audits and are resolved by the reviewed path, not hidden. Typecheck PASS. The ordinary circle now consumes frozen `MaterialRecipe` values and native transparent Gradient/View layers; source glass oracle code remains unchanged and executable. This source result does not certify dynamic refraction or visual parity, and the candidate must not be expanded before native review.
+
+| Dimension | T2.1 status |
+| --- | --- |
+| unit | PASS: 4/4 targeted; 28/28 related; full 581 PASS/3 existing DTO skips |
+| function | PASS for offline hit/disabled/recipe/oracle assertions; native controlled scenario NOT_RUN |
+| visual | NOT_RUN: no two-platform source/product static and moving-background human review |
+| motion | NOT_RUN: no native press/continuous trajectory evidence |
+| simulation performance | NOT_RUN: no approved matching simulation package/trace |
+| real-device performance | NOT_RUN: no matching package/device/calibrated three-round display/input trace |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
+
+`material-circle` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection. Required next condition before T2.2 consumption is the explicit reviewed-plan allowance to continue with external dimensions recorded NOT_RUN; no material visual capability is marked approved, `release_ready=false`.

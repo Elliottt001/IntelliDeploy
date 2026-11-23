@@ -427,6 +427,18 @@
     {
       "name": "material-circle",
       "task": "T2.1",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/platformMaterial.test.tsx",
+        "inputs": ["moving-text-background", "moving-color-bars", "disabled-and-busy", "alpha-and-circle-at-multiple-dp", "retained-source-oracle"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-material-circle-input-overlay", "source-product-static-and-dynamic-review", "three-display-input-rounds-per-platform", "native-composition-trace-and-touch-feedback", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

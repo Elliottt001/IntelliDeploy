@@ -1,8 +1,6 @@
 import { SourceAnimatedControl } from './SourceAnimatedControl';
 import { SourceRouteAction } from './SourceRouteTransition';
 import type { SourceMotion } from '../../design/sourceMotionEvidence';
-import {SourceGlassSurface,sourceSurfacePaintStyle} from './glass/SourceGlassSurface';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   Platform,
   Pressable,
@@ -14,16 +12,14 @@ import {
 import Svg, { Path } from 'react-native-svg';
 
 import {
-  type FigmaEffectEvidence,
-  type FigmaPaintEvidence,
-  type FigmaPrimitiveEvidence,
   type FigmaVectorLayer,
-  figmaComponentEvidence,
   figmaMobileIcons,
   getFigmaMobileIcon,
 } from '../../design/figmaComponentEvidence';
+import { circleActionMaterialRecipes } from '../../design/runtime/materialRecipes';
 import { formalMobileControls } from '../../design/formalMobileControls';
 import { mobileColors, mobileSpacing } from '../../theme/tokens';
+import { PlatformMaterial } from './materials/PlatformMaterial.native';
 
 export type MobileIconName = keyof typeof figmaMobileIcons | 'home-arrow';
 
@@ -35,45 +31,6 @@ export type MobileIconProps = {
 };
 
 function iconDefinition(name:MobileIconName){return name==='home-arrow'?figmaMobileIcons.settings:name==='settings'?formalMobileControls.settings:getFigmaMobileIcon(name);}
-
-function toShadowOffset(effect?: FigmaEffectEvidence) {
-  return effect?.offset
-    ? { height: effect.offset.y, width: effect.offset.x }
-    : undefined;
-}
-
-function toRgba(color?: string, opacity = 1) {
-  if (!color) {
-    return undefined;
-  }
-  const normalized = color.replace('#', '');
-  if (normalized.length !== 6) {
-    return color;
-  }
-  const red = Number.parseInt(normalized.slice(0, 2), 16);
-  const green = Number.parseInt(normalized.slice(2, 4), 16);
-  const blue = Number.parseInt(normalized.slice(4, 6), 16);
-  return `rgba(${red}, ${green}, ${blue}, ${opacity.toFixed(2)})`;
-}
-
-function firstSolidPaint(paints: readonly FigmaPaintEvidence[]) {
-  return paints.find((paint) => paint.type === 'SOLID' && paint.color);
-}
-
-function firstGradientPaint(paints: readonly FigmaPaintEvidence[]) {
-  return paints.find(
-    (paint) =>
-      paint.type === 'GRADIENT_LINEAR' &&
-      (paint.gradientStops?.length ?? 0) >= 2,
-  );
-}
-
-export function figmaLinearGradientEndpoints(paint?:FigmaPaintEvidence) {
- const matrix=paint?.transform?.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)?.map(Number);
- if(!matrix)return {start:paint?.start,end:paint?.end};
- const [a,,c,,e]=matrix,denominator=a*a+c*c;
- return {start:{x:-e*a/denominator,y:-e*c/denominator},end:{x:(1-e)*a/denominator,y:(1-e)*c/denominator}};
-}
 
 function iconUsesSingleColor(name: MobileIconName) {
   const definition = iconDefinition(name);
@@ -158,42 +115,9 @@ export function CircleAction({
   if (icon === 'home-arrow' && !decorative) return <SourceAnimatedControl kind="settings" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={press} style={style} testID={testID}/>;
   const primary = variant === 'primary';
   const Container=decorative?View:Pressable;
-  const shellEvidence = (primary
-    ? figmaComponentEvidence.send
-    : figmaComponentEvidence.circleAction) as FigmaPrimitiveEvidence;
-  const surfaceFills = shellEvidence.surfaceFills as readonly FigmaPaintEvidence[] | undefined;
-  const surfaceStrokes =
-    shellEvidence.surfaceStrokes as readonly FigmaPaintEvidence[] | undefined;
-  const surfaceEffects =
-    shellEvidence.surfaceEffects as readonly FigmaEffectEvidence[] | undefined;
-  const shadow = (surfaceEffects ?? []).find(
-    (effect) => effect.type === 'DROP_SHADOW',
-  );
-  const shellStroke = (surfaceStrokes ?? []).find(
-    (paint) => paint.type === 'SOLID' && paint.color,
-  );
-  const gradient = primary ? firstGradientPaint(surfaceFills ?? []) : undefined;
-  const solidFill = firstSolidPaint(surfaceFills ?? []);
-  const surfaceSize = shellEvidence.size.width;
-  const backgroundColor = toRgba(solidFill?.color, solidFill?.opacity ?? 1);
-  const gradientColors: [string, string, ...string[]] = gradient?.gradientStops
-    ? [
-        toRgba(gradient.gradientStops[0]?.color, gradient.gradientStops[0]?.opacity) ??
-          '#FFFFFF',
-        toRgba(gradient.gradientStops[1]?.color, gradient.gradientStops[1]?.opacity) ??
-          '#FFFFFF',
-        ...gradient.gradientStops
-          .slice(2)
-          .map((stop) => toRgba(stop.color, stop.opacity) ?? '#FFFFFF'),
-      ]
-    : ['transparent', 'transparent'];
-  const gradientLocations = gradient?.gradientStops
-    ? (gradient.gradientStops.map((stop) => stop.position) as [
-        number,
-        number,
-        ...number[],
-      ])
-    : undefined;
+  const recipe = primary
+    ? circleActionMaterialRecipes.primary
+    : circleActionMaterialRecipes.glass;
 
   return (
     <Container
@@ -204,46 +128,22 @@ export function CircleAction({
       onPress={decorative?undefined:press}
       style={[
         styles.target,
-        disabled && !primary && styles.disabled,
+        disabled && styles.disabled,
         style,
         styles.minimumTarget,
       ]}
       testID={testID}
     >
-      <LinearGradient
-        colors={sourceSurfacePaintStyle(shellEvidence.surfaceNodeId)?['transparent','transparent']:gradientColors}
-        end={figmaLinearGradientEndpoints(gradient).end}
-        locations={gradientLocations}
-        start={figmaLinearGradientEndpoints(gradient).start}
-        style={[
-          styles.surface,
-          {
-            backgroundColor,
-            borderColor:
-              shellStroke?.opacity === 1
-                ? shellStroke.color
-                : toRgba(shellStroke?.color, shellStroke?.opacity ?? 1),
-            borderRadius: shellEvidence.cornerRadii?.topLeft,
-            borderWidth: shellStroke ? shellEvidence.borderWidths?.top : 0,
-            height: surfaceSize,
-            opacity: gradient?.opacity,
-            shadowColor: shadow?.color,
-            shadowOffset: toShadowOffset(shadow),
-            shadowOpacity: shadow?.opacity,
-            shadowRadius: shadow?.radius,
-            width: surfaceSize,
-            transform:surfaceOffset?[{translateX:surfaceOffset.x},{translateY:surfaceOffset.y}]:undefined,
-          },
-          sourceSurfacePaintStyle(shellEvidence.surfaceNodeId),
-        ]}
-      >
-        <SourceGlassSurface sourceNodeId={shellEvidence.surfaceNodeId} canvasSize={{width:surfaceSize,height:surfaceSize}} transform={shellEvidence.geometry.find(layer=>layer.sourceNodeId===shellEvidence.surfaceNodeId)?.transform}/>
+      {PlatformMaterial({
+        recipe,
+        offset: surfaceOffset,
+        children:
         <View style={iconOffset?{transform:[{translateX:iconOffset.x},{translateY:iconOffset.y}]}:undefined}><MobileIcon
           color={primary ? '#FFFFFF' : mobileColors.text}
           name={icon}
           size={primary?12:Math.max(...iconDefinition(icon).viewBox.split(' ').slice(2).map(Number))}
-        /></View>
-      </LinearGradient>
+        /></View>,
+      })}
     </Container>
   );
 }
@@ -259,9 +159,5 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.45,
-  },
-  surface: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
