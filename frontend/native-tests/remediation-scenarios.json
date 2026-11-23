@@ -1419,9 +1419,9 @@
       "repeat": 3,
       "requiredConditions": [
         "Explicit local/BOE environment/device/input approval",
-        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
-        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
-        "Native A/B probe requires separately approved alternative and matching source/material scope"
+        "Matching preinstalled embedded package and loaded JS; record Figma/Kiwi source hashes, five runtime revisions and source ledger (26 frames/98 tuples)",
+        "Approved home closed/open/crossover and ordinary workspace suggestion inputs; compare source and product paint/UV/clip/optics, not fixture output alone",
+        "Review local scope on both platforms and record actual module graph, active/idle traces and 20min lifecycle evidence separately"
       ],
       "windows": {
         "minimumActiveMs": 10000,

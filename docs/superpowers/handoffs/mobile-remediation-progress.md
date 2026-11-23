@@ -1100,3 +1100,22 @@ Store front/rear and community previews key the mounted request and error state 
 | typecheck | PASS |
 
 T6.3 can do independent offline design projection; it does not consume Android decode/visual acceptance. Historical visual failures unchanged; `release_ready=false`.
+
+## 2026-11-23 T6.3 Offline source / runtime geometry boundary (offline delivery)
+
+Base `828850b`; clean at entry; input source `fed674f61c5571a270e3f9d8401e8dd89096dcd029e4e78757f9844c5f429555`, final `6e7e2d4020ec9059d2a162165aac248af0f8715a584d73af4ad0a19595d5bf82`. Snapshot source PASS; package/build/embedded/loaded JS NOT_RUN. Private receipts: `/private/tmp/intellideploy-stage6-nMNz4l`.
+
+The offline compiler checks the pinned Figma and Kiwi hashes, verifies authored ID/asset bindings, and emits five component rows with numeric projected revisions. HomeArtwork now reads four card rows instead of scanning `homeRenderEvidence` for the artwork; direct asset IDs preserve the first source match. The representative workspace suggestion `845:3524` reuses its compiled node and at most one translated placement; no visual GLASS/paint parameters are removed. The separate focus path retains its source objects. Original exports, 26 formal frame IDs, exact 98 tuples / recipes and their approval requirements are unchanged. The 47,325-byte manifest is a source slice, not a measured bundle reduction: other consumers still import the full archive; the actual graph is a T6.4 check.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 assertions (unstable shell identity and direct archive dependency), 1 existing source check PASS. GREEN 7/7, related 23/23; source-enabled full 111 files, 708 PASS / 3 existing skips |
+| function | PASS offline only: exact draw inputs, asset/clip placement, stable shell, deterministic compiler and illegal-ID refusal; source ledger `sourceStatus=PASS`, product semantic approval `REVIEW_REQUIRED`. Native function NOT_RUN |
+| visual | NOT_RUN: no source/product native frame/width/paint/optics review |
+| motion | NOT_RUN: no native trajectories, interruption or crossover recording |
+| simulation performance | NOT_RUN: no identified simulator + matched loaded package/activity trace |
+| real-device performance | NOT_RUN: no controlled matching physical package and three calibrated rounds |
+| stability | NOT_RUN: no 20-min continuity, five foreground/background cycles or restart |
+| typecheck | PASS after correcting the generated-token type index |
+
+An initial supplemental source-glass run without `INTELLIDEPLOY_FIGMA_SOURCE` failed three source-only checks; the specified local design source was then used and those checks pass. Historical native/visual failures are unchanged; `release_ready=false`. Before T6.4: explicit next-task instruction, recheck the new baseline and evidence scope, obtain authorized local export/controlled package plus measured module graph and native visual evidence before enabling dependent runtime consumption. No T6.4 work, stage exit, build/install, API, device, database, remote or production operation in this task.
