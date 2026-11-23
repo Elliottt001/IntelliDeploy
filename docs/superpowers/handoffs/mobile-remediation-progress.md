@@ -548,3 +548,24 @@ Planning-postdate audit found BrandHeader custom copy already used native Text, 
 | stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
 
 `text-header` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection, VoiceOver and TalkBack. Unit/fixture semantics do not certify native baseline, fallback font, truncation or reader order. No T2.2 failure is hidden; `release_ready=false`.
+
+## T2.3 Static Atmosphere Decoration - 2026-11-23
+
+BASE=`ef54eb1`; only the planned decoration generator/runtime asset, default MobileBackdrop branch, regression, `background-login` registry row and this append are owned. Entry hashes: MobileBackdrop `c1c1e02386e44a690b71dc57e4eebe97c80ef774`, AppBackground.native `90b52a927ae5712bfbbad59df4dc35b50b5991f7`, registry `e83e37ec24f61b000b2ba34e00f272c7d99c8138`, progress `c163114f132949b0a547493c28c0e0eb1e5689f3`. AppBackground.native was reviewed and remains byte-identical to entry: its existing capture boundary is required by unmigrated glass consumers; only the default atmosphere underlay stops executing runtime SVG Gaussian blur. Chatbot/profile runtime paths, business text, cat/brand layers and dynamic glass are unchanged.
+
+TDD RED used runnable behavior rather than missing-file errors: the default atmosphere contained `Filter`/`FeGaussianBlur`, and native AppBackground exposed no `mobile-static-atmosphere`. A pre-commit geometry regression also proved the first draft stretched the static asset independently to a 430x900 viewport; GREEN preserves its 375pt logical canvas, fixed bounds and horizontal centering. The installed `sharp` dependency generated a deterministic RGBA PNG without dependency installation. Artifact SHA-256=`ef6250a1d7f5c671cc6e850352261c7094859323a41afb8bc09e0869d05c0ec8`; evidence source SHA-256=`3ad78d99653e8e208a979f3a9d6ec18b55e59a5b2cef7c4091703d18f6021b83`; reviewed Kiwi SHA-256=`378b0b88b0e2a5fa420f0178c830f25186b787efc5c1b9d77064aab505ff334e`. Provenance records RGBA/sRGB processing, source nodes `270:26264`/`270:26265`/`270:26266`, visible bounds, and 1x=`363x564`, 2x=`727x1127`, 3x=`1090x1691` targets. The 3x artifact is `1090x1691`; transparent edge bytes and deterministic regeneration pass. This metadata/local sanity inspection does not certify native color management or visual parity.
+
+GREEN: `decorativeAssets.test.ts` 2/2 PASS; asset plus registry regression 42/42 PASS; related responsive/navigation/capture graph set 31/31 PASS, with a fresh post-review capture subset 15/15 PASS. Full frontend run with the reviewed local read-only `INTELLIDEPLOY_FIGMA_SOURCE` is 92/92 files, 587 PASS/3 existing DTO skips; typecheck PASS. The Node module-type warning is retained and no package configuration was changed. No build/package/embedded/loaded-bundle identity, device, API, database, dependency, remote or production operation exists.
+
+| Dimension | T2.3 status |
+| --- | --- |
+| unit | PASS: 2/2 targeted; 42/42 asset/registry; related sets 31/31 and 15/15; full 587 PASS/3 existing DTO skips |
+| function | PASS for offline alpha-edge/target-size/source-hash/filter-count/live-child assertions; native controlled scenario NOT_RUN |
+| visual | NOT_RUN: no two-platform source/product static review, native color/safe-area review or human approval |
+| motion | NOT_RUN: no native continuous trajectory; static fixture identity does not certify motion |
+| simulation performance | NOT_RUN: no approved matching simulation package/trace |
+| real-device performance | NOT_RUN: no matching package/device/calibrated three-round display/input trace |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart |
+| typecheck | PASS: exit 0 |
+
+`background-login` remains `REVIEW_REQUIRED`/`NOT_RUN` for device collection. Required next conditions are an approved local/BOE input overlay, matching embedded package/source/bundle, controlled two-platform devices, calibrated display/input trace tooling, source-product review and lifecycle evidence. `release_ready=false`; stop after T2.3 and do not enter T2.4 or stage exit without a new instruction.

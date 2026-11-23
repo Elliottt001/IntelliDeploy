@@ -4,6 +4,7 @@ import {
   FeGaussianBlur,
   Filter,
   G,
+  Image,
   LinearGradient,
   Path,
   Rect,
@@ -11,6 +12,7 @@ import {
 } from "react-native-svg";
 import { mobileAtmosphereEvidence as source } from "../../design/mobileAtmosphereEvidence";
 import type { FigmaVectorLayer } from "../../design/figmaComponentEvidence";
+import { decorativeAssets } from "../../design/runtime/decorativeAssets";
 export function MobileBackdrop({
   width,
   height,
@@ -37,6 +39,37 @@ export function MobileBackdrop({
   const blur = source.effects.find(
     (effect) => effect.rawType === "FOREGROUND_BLUR",
   )!;
+  if (variant === "default") {
+    const asset = decorativeAssets.atmosphere;
+    const centeredX = asset.visibleBounds.x + (width - 375) / 2;
+    return (
+      <>
+        <Defs>
+          <LinearGradient
+            id={`${prefix}-background-gradient`}
+            x1="0"
+            y1="0"
+            x2="1"
+            y2="0"
+            gradientTransform={inverse}
+          >
+            <Stop offset="0" stopColor="#EFF3FF" />
+            <Stop offset="1" stopColor="#FFFFFF" />
+          </LinearGradient>
+        </Defs>
+        <Rect width={width} height={height} fill={`url(#${prefix}-background-gradient)`} />
+        <Image
+          href={asset.source}
+          height={asset.visibleBounds.height}
+          preserveAspectRatio="none"
+          testID="mobile-static-atmosphere"
+          width={asset.visibleBounds.width}
+          x={centeredX}
+          y={asset.visibleBounds.y}
+        />
+      </>
+    );
+  }
   return (
     <>
       <Defs>

@@ -502,6 +502,18 @@
     {
       "name": "background-login",
       "task": "T2.3",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/decorativeAssets.test.ts",
+        "inputs": ["alpha-edge-without-black-fringe", "recorded-1x-2x-3x-targets", "traceable-source-hash", "default-static-filter-count-zero", "live-content-updates-above-decoration"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-background-login-input-overlay", "two-platform-source-product-static-review", "native-alpha-color-space-and-safe-area-review", "three-display-input-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

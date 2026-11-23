@@ -1,0 +1,57 @@
+{
+  "id": "atmosphere",
+  "alpha": true,
+  "artifactHash": "ef6250a1d7f5c671cc6e850352261c7094859323a41afb8bc09e0869d05c0ec8",
+  "colorSpace": "sRGB",
+  "designSourceHash": "378b0b88b0e2a5fa420f0178c830f25186b787efc5c1b9d77064aab505ff334e",
+  "excludedLayers": [
+    "brand-mark",
+    "cat",
+    "business-content",
+    "interactive-text"
+  ],
+  "generatedBy": "frontend/scripts/prepare-mobile-decorations.mjs",
+  "logicalCanvas": {
+    "width": 375,
+    "height": 812
+  },
+  "logicalSize": {
+    "width": 363.3333333333333,
+    "height": 563.6666666666666
+  },
+  "pixelSize": {
+    "width": 1090,
+    "height": 1691
+  },
+  "scale": 3,
+  "source": "design/mobileAtmosphereEvidence.ts",
+  "sourceHash": "3ad78d99653e8e208a979f3a9d6ec18b55e59a5b2cef7c4091703d18f6021b83",
+  "sourceNodeIds": [
+    "270:26264",
+    "270:26265",
+    "270:26266"
+  ],
+  "targets": [
+    {
+      "scale": 1,
+      "width": 363,
+      "height": 564
+    },
+    {
+      "scale": 2,
+      "width": 727,
+      "height": 1127
+    },
+    {
+      "scale": 3,
+      "width": 1090,
+      "height": 1691
+    }
+  ],
+  "visibleBounds": {
+    "x": 2,
+    "y": 126.66666666666666,
+    "width": 363.3333333333333,
+    "height": 563.6666666666666
+  }
+}
