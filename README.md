@@ -1,40 +1,87 @@
-# IntelliDeploy
+<div align="center">
+  <img src="web/public/marketing/mibo-hero.png" width="168" alt="Mibo，IntelliDeploy 的 AI 助手" />
+  <h1>IntelliDeploy</h1>
+  <p><strong>一句话找到能用的应用。能复用，就不重写。</strong></p>
+  <p>先找官方服务，需要时再部署开源项目；只有现成方案不够，才考虑改造或生成。</p>
+  <p>
+    <a href="https://github.com/Elliottt001/IntelliDeploy/actions/workflows/phase1-ci.yml"><img src="https://github.com/Elliottt001/IntelliDeploy/actions/workflows/phase1-ci.yml/badge.svg" alt="Phase 1 CI" /></a>
+    <a href="https://github.com/Elliottt001/IntelliDeploy/stargazers"><img src="https://img.shields.io/github/stars/Elliottt001/IntelliDeploy?style=flat" alt="GitHub Stars" /></a>
+  </p>
+  <p>
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#工作原理">工作原理</a> ·
+    <a href="#项目状态">项目状态</a> ·
+    <a href="#参与贡献">参与贡献</a>
+  </p>
+</div>
 
-IntelliDeploy 是一期中的 AI 应用生成与托管平台。当前仓库已经接通持久应用/任务、四路线检索与生成、候选验证和发布适配、实例与社区、额度与三渠道支付协议、Web/Expo 客户端、平台运维，以及固定质量/故障与Baseline/Hybrid paired验收套件。
+## 你想用什么，不一定要从头做什么
 
-本地实现完成不等于真实交付完成。算法融合当前仅处于Shadow / Evaluation Only / Developer Allowlist阶段，Hybrid不是默认。真实 DeepSeek、GitHub、可信 runner mTLS、固定digest registry、Linux/Sealos、价格/评测预算、支付宝/微信/Stripe 商户、iOS/Android 设备和平台生产演练仍为 `NOT_RUN`，当前 `release_ready=false`、`hybrid_default_ready=false`。进度和证据分别见[一期实施进度](docs/一期实施进度.md)与[一期真实验收记录](docs/一期真实验收记录.md)。
+> “我想要一个能实时预览的 Markdown 编辑器，打开浏览器就能用。不用注册，也不需要保存。”
 
-## 目录
+如果已有符合要求的官方在线服务，IntelliDeploy 就给你**可直接打开的链接**，而不是再生成一个编辑器。如果你的需求变成“只允许我登录，重启后笔记还在”，它就需要重新判断账号、权限和持久化，而不是把同一个公开链接当成答案。
 
-| 目录 | 职责 |
+类似场景已经跑通：在一次真实 API 验收中，IntelliDeploy 找到了 [Doocs Markdown 编辑器](https://github.com/doocs/md)，并交付了[官方在线入口](https://md.doocs.org/)。这个结果是**外部服务链接**，不是 IntelliDeploy 托管的实例。[查看验收记录](docs/algorithm/reuse-first-delivery-acceptance-2026-11-14.md)
+
+<p align="center">
+  <img src="frontend/artifacts/figma/mobile/reference/page-29.png" width="28%" alt="IntelliDeploy 移动端首页设计" />
+  <img src="frontend/artifacts/figma/mobile/reference/page-46.png" width="28%" alt="Mibo 对话界面设计" />
+  <img src="frontend/artifacts/figma/mobile/reference/page-59.png" width="28%" alt="应用广场设计" />
+  <br />
+  <sub>移动端设计预览 · 首页 / Mibo 对话 / 应用广场</sub>
+</p>
+
+## 工作原理
+
+1. **描述需求。** 用自然语言说明想完成的事；账号、数据保存或访问范围不明确时，先追问。任务保存到后端，离开页面后可回来继续查看。
+2. **先找，再决定做不做。** 检索 GitHub 项目和官方服务，核对核心功能与部署材料。Stars 只是参考，不能替代需求匹配。
+3. **交付链接，或验证后发布实例。** 符合需求的官方服务优先交付链接；需要独立实例时，按下表选择路径。构建通过、容器启动，都不等于应用已经可用。
+
+| 路线 | 什么时候用 |
 | --- | --- |
-| `backend/` | FastAPI 产品 API、Python Worker、Alembic 迁移 |
-| `web/` | Next.js Web 与服务端认证代理 |
-| `frontend/` | Expo/React Native 客户端 |
-| `packages/api-client/` | OpenAPI 生成的共享类型与请求函数 |
-| `tests/phase1/` | 一期协议、数据库、集成与验收测试 |
-| `infra/` | 本地数据库、runner 和平台运行配置 |
+| **A · 直接部署** | 已有项目覆盖核心需求，优先沿用官方镜像、Compose 或安装说明。 |
+| **B · 局部改造** | 已有项目可以作为主体，只补真正影响使用的缺口。 |
+| **C · 组合项目或组件** | 单个项目不够，但现有组件能组合出完整应用。 |
+| **D · 从脚手架生成** | 没有合适的复用方案，且用户明确同意从头做。 |
 
-## 本地环境
+Web 和移动端共用同一套应用与任务 API。托管应用可以继续对话调整；已验证的运行版本可以发布到社区，供其他人体验或创建独立副本。
 
-要求 Python 3.13、Node.js 24、npm 和 Docker/Compose。所有命令从仓库根目录运行。
+## 快速开始
+
+以下步骤启动**本地开发环境**，不是生产部署。需要 [uv](https://docs.astral.sh/uv/getting-started/installation/)、Python 3.13、Node.js 24（含 npm）和 Docker Compose。所有命令在仓库根目录运行。
+
+### 1. 安装依赖
 
 ```bash
+git clone https://github.com/Elliottt001/IntelliDeploy.git
+cd IntelliDeploy
 uv python install 3.13
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -r backend/requirements.txt -r backend/requirements-dev.txt
 npm ci
+```
+
+### 2. 配置本地服务
+
+将 [`backend/.env.example`](backend/.env.example) 复制为 `backend/.env`，把 `SECRET_KEY` 换成随机值，并保留示例中的本地开发数据库地址。在 `web/.env.local` 加入：
+
+```dotenv
+API_BASE_URL=http://127.0.0.1:9000
+WEB_ORIGIN=http://localhost:3000
+SESSION_SECRET=replace-with-a-random-secret-at-least-32-characters-long
+```
+
+把 `SESSION_SECRET` 换成另一份随机值（至少 32 字符）。然后启动 PostgreSQL、升级**开发库**并生成共享 API 客户端：
+
+```bash
 docker compose -p intellideploy-dev -f infra/compose.dev.yml up -d --wait postgres
-DATABASE_URL=postgresql+psycopg://intellideploy:dev-only@127.0.0.1:55432/intellideploy_test \
-  PYTHONPATH=backend .venv/bin/python -m alembic -c backend/alembic.ini upgrade head
+PYTHONPATH=backend .venv/bin/python -m alembic -c backend/alembic.ini upgrade head
 npm run api:generate
 ```
 
-按 `backend/.env.example` 配置 `backend/.env` 和随机 `SECRET_KEY`；Web 配置 `API_BASE_URL`、`WEB_ORIGIN`、`SESSION_SECRET`。API 启动只检查数据库是否位于唯一 Alembic head，不会自动建表或修改旧 SQLite。
+### 3. 启动 API、Worker 和客户端
 
-## 启动
-
-分别在四个终端启动：
+每行在一个独立终端运行；只用 Web 时可跳过移动端。
 
 ```bash
 npm run dev:api
@@ -43,60 +90,29 @@ npm run dev:web
 npm run dev:mobile
 ```
 
-API 文档默认位于 `http://localhost:9000/docs`。`POST /api/apps` 需要 `Idempotency-Key`；返回 `QUEUED` 只表示任务已持久化，不能当成应用已经生成或交付。
+打开 [Web 工作台](http://localhost:3000) 或 [API 文档](http://localhost:9000/docs)。用手机连接本地 API 时，将 `EXPO_PUBLIC_API_BASE_URL` 指向电脑的局域网地址，而不是手机自己的 `localhost`。
 
-## 旧数据审计与迁移
+> 本地启动不需要配置所有外部服务。实际检索、模型调用和独立实例交付需要对应资源；见[开发运行指南](docs/开发运行指南.md)和[外部资源准备清单](docs/一期外部资源准备清单.md)。调用 `POST /api/apps` 时需携带 `Idempotency-Key`；`QUEUED` 只表示任务已入队。
 
-先只读审计旧库。命令仅输出表计数、schema 差异和迁移阻塞项，不输出密码哈希或 kubeconfig。
+## 项目状态
 
-```bash
-PYTHONPATH=backend .venv/bin/python scripts/audit_legacy_state.py backend/intellideploy.db
-```
+**开发中，尚未达到生产发布条件。** 已有真实官方链接交付记录，也有在受控 Linux 环境沿用上游 Compose 交付的独立实例样本。独立实例样本不等于私有数据持久化、所有部署路线、生产支付或移动端发布均已通过。Hybrid 检索仍是评估能力，未设为默认。
 
-实际迁移前必须停止旧写入、确认 `DATABASE_URL` 指向预期的非生产目标，并使用一个不存在的新快照路径。迁移会通过 SQLite backup 创建权限为 `0600` 的一致性快照；存在旧项目、部署、分析或 GitHub 账号时会拒绝继续；用户 ID、用户名、邮箱、密码哈希、启用状态和创建时间保持不变，不迁移 kubeconfig，也不授予开发者权限。
+| 想了解 | 从这里开始 |
+| --- | --- |
+| 产品范围与设计取舍 | [产品需求](docs/PRD.md) · [复用优先设计](docs/superpowers/specs/2026-11-13-reuse-first-delivery-design.md) |
+| 哪些交付有真实证据 | [一期真实验收](docs/一期真实验收记录.md) · [复用与独立实例验收](docs/algorithm/reuse-first-delivery-acceptance-2026-11-15.md) · [移动端证据与限制](docs/superpowers/handoffs/mobile-remediation-final-results.md) |
+| 本地测试、旧数据与部署 | [开发运行指南](docs/开发运行指南.md) · [旧库审计说明](CLAUDE.md#security-and-data-rules) · [平台运行指南](docs/平台上线运行指南.md) |
 
-```bash
-DATABASE_URL=postgresql+psycopg://... \
-  PYTHONPATH=backend .venv/bin/python scripts/migrate_legacy_users.py \
-  --source backend/intellideploy.db \
-  --snapshot /secure/path/intellideploy-legacy.snapshot.db
-```
+## 参与贡献
 
-仓库自动化只在专用 `intellideploy_test` 数据库验证迁移；不会自动对持久环境运行上述迁移命令。
+| 代码入口 | 负责什么 |
+| --- | --- |
+| [`backend/`](backend/) | FastAPI、异步 Worker、PostgreSQL 和 Alembic 迁移 |
+| [`web/`](web/) · [`frontend/`](frontend/) | Next.js Web 与 Expo / React Native 移动端 |
+| [`packages/api-client/`](packages/api-client/) | 从 OpenAPI 生成的共享 TypeScript 客户端 |
+| [`tests/phase1/`](tests/phase1/) · [`infra/`](infra/) | 测试与验收、本地环境与部署配置 |
 
-## 验证
+欢迎在 [Issues](https://github.com/Elliottt001/IntelliDeploy/issues) 分享一个你希望交付的真实需求。尤其欢迎这样的复现案例：**明明有现成项目，却没被找到，或者被过早判成需要重写。** 附上原始需求、期望的交付方式和候选项目，会更容易复现。提交代码前，按[开发运行指南](docs/开发运行指南.md)运行对应模块的测试。
 
-```bash
-PYTHONPATH=backend .venv/bin/python -m pytest tests/phase1 -q
-npm --workspace @intellideploy/api-client test
-npm --workspace web test
-npm --workspace web run typecheck
-npm --workspace web run build
-npm --workspace web run test:e2e
-npm --workspace frontend test
-npm --workspace frontend run typecheck
-npm --workspace frontend exec -- expo export --platform all --output-dir dist
-npm --workspace frontend run test:e2e
-```
-
-真实验收复用同一 API/Worker 流程，按 `smoke -> quality -> flow -> faults` 执行。缺外部资源时结果必须保持 `NOT_RUN`，不能使用 fixture、强制路线、构建成功或伪造 URL 补成 `PASS`。
-
-```bash
-PYTHONPATH=backend .venv/bin/python scripts/run_phase1_acceptance.py \
-  --suite smoke --api-url http://127.0.0.1:9000 \
-  --output artifacts/evaluations/smoke/records.json
-
-PYTHONPATH=backend .venv/bin/python scripts/run_phase1_acceptance.py \
-  --suite smoke --paired --api-url http://127.0.0.1:9000 \
-  --output artifacts/evaluations/algorithm-smoke
-
-PYTHONPATH=backend .venv/bin/python scripts/summarize_phase1_evaluations.py \
-  --records artifacts/evaluations/smoke/records.json \
-  --records artifacts/evaluations/quality/records.json \
-  --records artifacts/evaluations/flow/records.json \
-  --records artifacts/evaluations/faults/records.json \
-  --reviews artifacts/evaluations/reviews.json \
-  --output artifacts/evaluations/summary.json
-```
-
-外部资源、支付和原生设备准备要求见[一期外部资源准备清单](docs/一期外部资源准备清单.md)，完整运行细节见[开发运行指南](docs/开发运行指南.md)和[平台上线运行指南](docs/平台上线运行指南.md)。
+如果你也认同「先找得到，再决定要不要造」，欢迎给 [IntelliDeploy 点个 Star](https://github.com/Elliottt001/IntelliDeploy/stargazers)。
