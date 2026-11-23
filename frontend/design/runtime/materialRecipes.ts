@@ -58,3 +58,13 @@ export const ordinaryShellMaterialRecipes = Object.freeze({
     border: { width: 1.339601, color: '#FFFFFF' },
   }),
 });
+
+export const dynamicFocusMaterialRecipe = recipe({
+  id: 'focus-material-representative',
+  sourceNodeIds: ['270:26624'],
+  kind: 'dynamic-focus',
+  radius: 55.072464,
+  tint: '#FFFFFF',
+  opacity: 0.2,
+  border: { width: 1.652174, color: '#FFFFFF' },
+});

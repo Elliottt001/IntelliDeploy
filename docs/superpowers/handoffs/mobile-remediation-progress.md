@@ -592,3 +592,26 @@ Verification: targeted `ordinaryShellMigration.test.tsx` 3/3 PASS; related mater
 | typecheck | PASS: exit 0 |
 
 `ordinary-shells` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence; local zero-Raster scheduling does not certify device composition cost or visual parity. `release_ready=false`.
+
+## T2.5 Bounded Focus Material - 2026-11-23
+
+BASE=`b797a55`; entry hashes: materialRecipes `94f72092fc7a503459d2615af7c50ca34761f547`, app layout `8e3ab89e6cd1a1b49171c311ba0d9e3af5b1e186`, registry `aa4f1431cf9e87d20b69b02567dde84e42c516ba`, progress `967d3361a89f497e7fa5bd469e3a03553d66e2a6`. New owned files are FocusMaterial, platform policy, regression and native focus fixture. A minimal same-name Web notice is also included because the repository's Expo Router contract rejects native-only fixture routes without a fallback; it has no product/runtime behavior. Existing GPU/capture WIP is read-only and unstaged.
+
+TDD first created importable no-behavior stubs so RED was not a missing-file error. The runnable regression produced three behavioral failures: no moving local input was sampled, backgrounding released no input loan, and both platform policies always returned fallback. GREEN uses the installed Skia `2.4.18` API: one stable RuntimeEffect per mounted representative, fixed rounded geometry, selected local capture layer by explicit target id, explicit owner exclusion, image/revision uniform updates without effect recompilation, and borrow/release across target replacement, background and unmount. No CPU path parsing, image readback or noise generation is added.
+
+The recipe preserves source `270:26624` radius/tint/border. iOS policy uses source refraction/dispersion `0.74/0.31`; Android uses bounded `0.62/0.18`. Missing input, unsupported platform, failed shader compilation and Reduce Transparency use a native static fallback. iOS waits for the accessibility query before enabling dynamic rendering. Diagnostics contain only mode/platform/reason/target availability and emit once. The broad native-filter LogBox ignore was removed; unsupported effects must now use policy fallback rather than hidden warnings.
+
+The native fixture bounds its capture root to `240x96`, moves real RN text/color behind the focus surface, and exposes step/freeze controls plus a sanitized report. It was not built or run. The first full suite correctly failed only because the plan omitted the required Expo Router fallback; after the recorded ruling, fixture config is green. Verification: targeted 3/3 PASS; focus/fixture/registry 47/47 PASS; broader focus/root/material set 65/65 PASS; full frontend 94/94 files, 593 PASS/3 existing DTO skips; typecheck PASS.
+
+| Dimension | T2.5 status |
+| --- | --- |
+| unit | PASS: 3/3 targeted; 47/47 fixture/registry; 65/65 related; full 593 PASS/3 existing DTO skips |
+| function | PASS for offline selection/policy/compile-count/loan lifecycle assertions; actual native shader/capture function NOT_RUN |
+| visual | NOT_RUN: no iOS/Android moving-background source-product screenshots or human review |
+| motion | NOT_RUN: no native continuous/freeze/resume trajectory evidence |
+| simulation performance | NOT_RUN: native fixture was not built/run/profiled |
+| real-device performance | NOT_RUN: no matching package/device/Skia trace/three calibrated rounds |
+| stability | NOT_RUN: no 20min/five lifecycle cycles/independent restart or native resource count |
+| typecheck | PASS: exit 0 |
+
+`material-focus` remains `REVIEW_REQUIRED`/`NOT_RUN` for native evidence. Unit mocks prove controller contracts, not actual SkSL compilation, capture freshness, pixels, GPU cost or resource stability. This capability must not be promoted beyond the bounded representative before native review; `release_ready=false`.

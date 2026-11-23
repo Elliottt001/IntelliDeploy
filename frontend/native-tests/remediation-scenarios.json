@@ -576,6 +576,19 @@
     {
       "name": "material-focus",
       "task": "T2.5",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/focusMaterial.test.tsx",
+        "nativeFixture": "frontend/e2e/component-fixture-app/focus-material.native.tsx",
+        "inputs": ["moving-text-local-target", "owner-exclusion", "uniform-update-without-recompile", "background-loan-release", "ios-android-policy-and-trace"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-focus-material-input-overlay", "two-platform-moving-background-source-product-review", "native-skia-profile-and-resource-count", "three-display-input-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

@@ -5,15 +5,11 @@ import { Stack, usePathname, useRouter } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { useEffect, useRef, useState } from 'react';
 import {useLinkingURL} from 'expo-linking';
-import { ActivityIndicator, LogBox, Platform, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { isPublicPath,nativeProtectedLinkPath } from '../features/navigation/routePolicy';
 import {nativeTransitionPolicy} from '../features/navigation/nativeTransitionPolicy';
 import { authAPI } from '../services/api';
 import { mobileFontAssets } from '../theme/fonts';
-
-if (Platform.OS !== 'web') {
-  LogBox.ignoreLogs(['Some of the used filters are not yet supported on native platforms']);
-}
 
 export default function RootLayout() {
   const router = useRouter();
