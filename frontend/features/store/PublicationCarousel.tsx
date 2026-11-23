@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Platform,
@@ -49,16 +49,30 @@ export function PublicationCarousel({
   const interval = cardWidth + sourceGap;
   const list = useRef<FlatList<StoreCard>>(null);
   const userScrolling=useRef(false);
+  const itemsRef = useRef(items);
+  const callbacksRef = useRef({onFavorite, onOpen, onSelect});
+  itemsRef.current = items;
+  callbacksRef.current = {onFavorite, onOpen, onSelect};
   const [laidOutWidth, setLaidOutWidth] = useState(0);
-  const selectedIndex = useMemo(
-    () => Math.max(0, items.findIndex((item) => item.id === selectedId)),
+  const rawSelectedIndex = useMemo(
+    () => items.findIndex((item) => item.id === selectedId),
     [items, selectedId],
   );
+  const selectedIndex = Math.max(0, rawSelectedIndex);
+  const effectiveSelectedId = items[selectedIndex]?.id ?? null;
   const rearFive = items[selectedIndex + 1] ?? null;
   const rearTen = items[selectedIndex + 2] ?? null;
   useEffect(() => {
+    if (effectiveSelectedId && effectiveSelectedId !== selectedId) {
+      callbacksRef.current.onSelect(effectiveSelectedId);
+    }
+  }, [effectiveSelectedId, selectedId]);
+  useEffect(() => {
     if (!items.length || Math.abs(laidOutWidth - viewportWidth) > 0.5) return;
-    userScrolling.current = false;
+    if (userScrolling.current) {
+      userScrolling.current = false;
+      return;
+    }
     if (selectedIndex === 0) {
       list.current?.scrollToOffset({ animated: false, offset: 0 });
     } else {
@@ -69,6 +83,17 @@ export function PublicationCarousel({
       });
     }
   }, [laidOutWidth, selectedIndex, items.length, viewportWidth]);
+
+  const favorite = useCallback(
+    (id: string, enabled: boolean) => callbacksRef.current.onFavorite(id, enabled),
+    [],
+  );
+  const open = useCallback((id: string) => callbacksRef.current.onOpen(id), []);
+  const select = useCallback((id: string) => {
+    callbacksRef.current.onSelect(id);
+    const index = itemsRef.current.findIndex((candidate) => candidate.id === id);
+    if (index >= 0) list.current?.scrollToIndex({animated: true, index, viewPosition: .5});
+  }, []);
 
   const selectAtOffset = (
     event: NativeSyntheticEvent<NativeScrollEvent>,
@@ -82,7 +107,7 @@ export function PublicationCarousel({
   };
 
   return (
-    <View style={[styles.viewport, { width: viewportWidth }]} onTouchMove={()=>{userScrolling.current=true;}} {...(Platform.OS==='web'?{onWheel:()=>{userScrolling.current=true;}}:{})}>
+    <View testID="store-carousel-viewport" style={[styles.viewport, { width: viewportWidth }]} onTouchMove={()=>{userScrolling.current=true;}} {...(Platform.OS==='web'?{onWheel:()=>{userScrolling.current=true;}}:{})}>
       {rearTen ? (
         <View
           {...(Platform.OS === 'web'
@@ -176,14 +201,10 @@ export function PublicationCarousel({
               favorite={favoriteIds.has(item.id)}
               favoriteBusy={favoriteBusyId === item.id}
               item={item}
-              onFavorite={onFavorite}
-              onOpen={onOpen}
-              onSelect={(id) => {
-                onSelect(id);
-                const index = items.findIndex((candidate) => candidate.id === id);
-                if (index >= 0) list.current?.scrollToIndex({ animated: true, index, viewPosition:.5 });
-              }}
-              selected={item.id === selectedId}
+              onFavorite={favorite}
+              onOpen={open}
+              onSelect={select}
+              selected={item.id === effectiveSelectedId}
               width={cardWidth}
             />
           </View>

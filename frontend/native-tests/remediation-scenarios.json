@@ -874,6 +874,19 @@
     {
       "name": "store-carousel",
       "task": "T4.1",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/storeCarouselIsolation.test.tsx",
+        "inputs": ["unchanged-query", "favorite-one-id", "filter-removes-selected", "first-last-rear", "native-momentum-selection"],
+        "assertions": ["stable-id-content-revision", "unrelated-card-and-rear-zero-recommit", "selected-id-always-legal", "rear-only-current-neighbors", "no-post-momentum-programmatic-scroll"],
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN",
+        "requiredEvidence": ["approved-real-catalog-search-favorite-input", "page03-page40-source-product-review", "native-snap-and-touch-recording", "three-actual-presentation-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"

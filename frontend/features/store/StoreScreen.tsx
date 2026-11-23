@@ -3,7 +3,7 @@ import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigatio
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
 import { ApiError, type components } from '@intellideploy/api-client';
 import { Stack, useRouter, type Href } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -88,6 +88,7 @@ export default function StoreScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const cardCache = useRef(new Map<string, ReturnType<typeof toStoreCard>>());
 
   const load = async () => {
     setLoading(true);
@@ -125,11 +126,14 @@ export default function StoreScreen() {
     [items, query,feature,availability],
   );
 
-  useEffect(() => {
-    if (!filteredItems.some((item) => item.id === selectedId)) {
-      setSelectedId(filteredItems[0]?.id ?? null);
-    }
-  }, [filteredItems, selectedId]);
+  const storeCards = useMemo(
+    () => filteredItems.map((item) => {
+      const card = toStoreCard(item, cardCache.current.get(item.id));
+      cardCache.current.set(item.id, card);
+      return card;
+    }),
+    [filteredItems],
+  );
 
   const loadMore = async () => {
     if (!nextCursor || loadingMore) return;
@@ -296,7 +300,7 @@ export default function StoreScreen() {
               availableWidth={layout.contentWidth}
               favoriteBusyId={favoriteBusy}
               favoriteIds={favoriteIds}
-              items={filteredItems.map(toStoreCard)}
+              items={storeCards}
               onFavorite={(id, enabled) => void setFavorite(id, enabled)}
               onOpen={(id) =>
                 router.push({ pathname: '/community/[id]', params: { id } })

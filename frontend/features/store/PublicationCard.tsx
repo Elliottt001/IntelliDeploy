@@ -1,5 +1,5 @@
 import {SourceGlassSurface} from '../../components/mobile/glass/SourceGlassSurface';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import {
   Image,
   Platform,
@@ -117,7 +117,7 @@ function RearPreview({
   );
 }
 
-export function RearPublicationCard({
+export const RearPublicationCard = memo(function RearPublicationCard({
   item,
   layer,
   layerKey,
@@ -280,9 +280,9 @@ export function RearPublicationCard({
       </View>
     </View>
   );
-}
+});
 
-export function PublicationCard({
+export const PublicationCard = memo(function PublicationCard({
   favorite,
   favoriteBusy,
   item,
@@ -359,7 +359,7 @@ export function PublicationCard({
       </View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

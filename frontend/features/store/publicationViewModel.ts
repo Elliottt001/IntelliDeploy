@@ -4,6 +4,7 @@ export type Publication = components['schemas']['PublicationResponse'];
 
 export type StoreCard = {
   id: string;
+  contentRevision: string;
   name: string;
   summary: string;
   creator: string;
@@ -48,15 +49,32 @@ export const storeFigmaEvidence = {
   },
 } as const;
 
-export const toStoreCard = (item: Publication): StoreCard => ({
-  id: item.id,
-  name: item.name,
-  summary: item.summary,
-  creator: item.creator,
-  previewUrl: item.preview_url ?? null,
-  availability: item.available ? '可使用' : '暂不可用',
-  updatedAt: item.updated_at,
-});
+const publicationContentRevision = (item: Publication) =>
+  JSON.stringify([
+    item.updated_at,
+    item.name,
+    item.summary,
+    item.creator,
+    item.preview_url ?? null,
+    item.available,
+  ]);
+
+export const toStoreCard = (item: Publication, previous?: StoreCard): StoreCard => {
+  const contentRevision = publicationContentRevision(item);
+  if (previous?.id === item.id && previous.contentRevision === contentRevision) return previous;
+  const card = {
+    id: item.id,
+    name: item.name,
+    summary: item.summary,
+    creator: item.creator,
+    previewUrl: item.preview_url ?? null,
+    availability: item.available ? '可使用' as const : '暂不可用' as const,
+    updatedAt: item.updated_at,
+  } as StoreCard;
+  // Keep the revision available to renderers without changing the serialized API model.
+  Object.defineProperty(card, 'contentRevision', {value: contentRevision, enumerable: false});
+  return card;
+};
 
 export const filterLoadedPublications = (items: Publication[], query: string) => {
   const needle = query.trim().toLocaleLowerCase();

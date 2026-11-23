@@ -836,3 +836,22 @@ Private input test RED3/1 existing WIP hash PASS ->GREEN4: five separate windows
 Only remediation-home.yaml, Stage3 results, this append and home-integration registry row are owned. No WIP adoption/cleanup/reset/checkout/install/native/remote actions. Stop after independent Task commit; await explicit stage-exit instruction.
 
 Final T3.6 exact related7 files/49 PASS, private input4 PASS, exact typecheck PASS, exact full627 PASS/4 baseline contract-reference FAIL/3 skips. Current WIP supplemental646 PASS/3 skips; no exact full/native PASS claimed. Exact sourceHash81c2b709caee311cac482f44b207e7c0736601d6b8e3511de0bb97d9499c6470/776 files; actual sourceHashdd27205d5400e4f6247cd17bbe9dc92a88fb3594a620e90f1e2a916549eb3186/884 files. Source snapshots PASS but overall NOT_RUN/exit2; native artifact/build/embedded+loaded bundle absent.45 unrelated protected source WIP rows byte-identical, two MobileHome log hunks unchanged/unstaged, build/generated caches untouched. All six native categories remain NOT_RUN. Stage3 not complete; do not execute stage exit/T4 without new instruction.
+
+## 2026-11-23 T4.1 Store Carousel Update Isolation
+
+BASE `3013cd5`; planning ref `9784408`. The user explicitly authorized T4.1-T4.3 after reviewing the Stage 3 exit; prior native acceptance gaps remain NOT_RUN and `release_ready=false`. Current dirty checkout and unrelated product WIP were retained. No branch switch, cleanup, reset, dependency change, build, device, remote/API/database, deployment or production operation occurred.
+
+TDD RED produced four behavioral failures: unchanged publications lost model identity, a favorite update recommitted unrelated cards/rear artwork, a filtered-out selection was not corrected, and native momentum selection issued a second programmatic scroll. GREEN gives StoreCard a non-serialized content revision and reuses models by id/revision, memoizes foreground/rear cards, forwards callbacks through stable event boundaries, resolves a legal selected id, and consumes the native user-scroll marker before any positioning effect. Existing FlatList, native momentum, `getItemLayout`, three-layer design, real preview/text, API ordering and favorite semantics remain intact.
+
+| Dimension | T4.1 status |
+| --- | --- |
+| unit | PASS: target 4/4; related store 12 PASS/9 source-dependent skips; source-enabled full frontend 100 files, 650 PASS/3 existing DTO skips |
+| function | PASS for offline stable model, isolated favorite props, legal selection, bounded rear neighbors and no post-momentum reposition; native real catalog/search/favorite/error flow NOT_RUN |
+| visual | NOT_RUN: no page03/page40 iOS/Android source-product screenshots, five-width/large-font or human review |
+| motion | NOT_RUN: no native snap/continuous scroll/reaction trajectory or touch recording |
+| simulation performance | NOT_RUN: no identified matching simulator package, active scenario or trace |
+| real-device performance | NOT_RUN: no approved device/package/bundle and no three calibrated active rounds per platform |
+| stability | NOT_RUN: no 20min continuous, five lifecycle cycles, independent restart or resource evidence |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The first full run without the local source environment recorded 94 files PASS/6 files FAIL, 615 PASS/18 source-input FAIL/20 skips; every failure required `INTELLIDEPLOY_FIGMA_SOURCE`. The confirmed local design bundle rerun superseded that environment-only result at 650 PASS/3 skips. The `store-carousel` registry row maps the exact offline inputs and keeps every native evidence field NOT_RUN. Collection was not attempted because no controlled device, matching build, private run root or approved real catalog input was provided.
