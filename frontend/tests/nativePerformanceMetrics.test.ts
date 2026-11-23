@@ -1,7 +1,13 @@
 import {expect,test} from 'vitest';
+import {compileScenarioInput, loadScenarioRegistry} from '../scripts/mobile-remediation-evidence.mjs';
 import {summarizeDisplayedFrames,summarizeCaptureEvents,parseSurfaceFlingerLatency} from '../scripts/native-performance-metrics.mjs';
 const identity={device:'synthetic-device',build:'synthetic-build',refreshHz:60,source:'android-frame-timeline',tool:'synthetic-unit-test',traceHash:'a'.repeat(64)};
 const frames=()=>Array.from({length:721},(_,i)=>({presentedAtMs:i*1000/60}));
+
+test.each(['android','ios'])('native decision on %s refuses atomic input without a calibrated round overlay',platform=>{
+ const scenario=loadScenarioRegistry().scenarios.find((row:{name:string})=>row.name==='native-decision');
+ expect(compileScenarioInput({scenario,appId:'example.offline',platform})).toMatchObject({status:'NOT_RUN',flow:null,commands:[]});
+});
 test('a full synthetic 60Hz trace passes arithmetic only',()=>expect(summarizeDisplayedFrames(frames(),identity)).toMatchObject({status:'PASS',fps:60,samples:721}));
 test('capture cadence cannot become display FPS',()=>expect(summarizeDisplayedFrames(frames(),{...identity,source:'capture-callback'})).toMatchObject({status:'NOT_RUN',fps:null}));
 test('missing events remain not run',()=>expect(summarizeDisplayedFrames([],identity).status).toBe('NOT_RUN'));

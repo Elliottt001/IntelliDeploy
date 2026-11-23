@@ -1,0 +1,10 @@
+# Manual orchestration only. Do not run before local/BOE device, package and
+# candidate input approval. For evidence collection inline the reviewed child
+# commands in each private, hash-bound round overlay; never collect this wrapper.
+# Keep the candidate's background moving, exercise touch and revision replacement,
+# and correlate its actual presentation layer with the thread/graphics trace.
+appId: ${MAESTRO_APP_ID}
+name: T7.1 controlled single-candidate input
+---
+- {"assertTrue":"${MOBILE_NATIVE_DECISION_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_NATIVE_DECISION_FLOW}"}}

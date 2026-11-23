@@ -1169,3 +1169,19 @@ The composition controller counts its actual image/surface/picture outputs and r
 | stability | NOT_RUN: no GPU memory recovery trace, 20-min continuity, five lifecycle cycles or separate restart |
 
 Initial test typecheck omitted SharedValue methods on the fixture; typed boundary corrected and final typecheck passed. No export/build/install, device, API, database or production operation. Stage exit not executed. Before exit: explicit instruction, controlled native export/bundle graph, approved matching packages and platform/device scope; run the exit matrix and record each independent gate. Existing font redistribution evidence and prior visual gaps remain unresolved, `release_ready=false`.
+
+## 2026-11-23 T7.1 Residual native decision (NOT_RUN; offline gate delivered)
+
+Base `47c6f5e`, plan `9784408`; clean index and tracked checkout at entry. Source `b900caa90b8f5e9a28756ac9c341c960a84fc16f9e8725f4337637a681e6c05b` → `0a3d5b0a82c45d59a71e9ab09d1aa2df06b664b31b2f3a403655266025e69fdc`, source PASS; package/embedded/loaded bundle hashes null. Protected pre-existing ignored native/font inputs unchanged. Stage 6 review supplied by the user is not a native PASS receipt.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 platform assertions: atomic home actions produced a draft flow; GREEN 15 metrics + 40 evidence checks; typecheck PASS |
+| function | Offline missing-overlay refusal PASS; candidate/runtime function NOT_RUN |
+| visual | NOT_RUN: no controlled optical comparison or human review |
+| motion | NOT_RUN: no native trajectory |
+| simulation performance | NOT_RUN: no matched simulator/package/trace |
+| real-device performance | NOT_RUN: no approved physical scope, aligned clocks/layer, matched package or three calibrated rounds |
+| stability | NOT_RUN: no native lifecycle/GPU retention trace |
+
+Decision: no candidate selected or approved; existing implementation unchanged, not a signed no-native result. See [decision](mobile-remediation-native-decision.md). T7.2 runtime requires valid measured decision (and human approval if native), plus matching approved package, environment, and inputs. Local offline logs `/private/tmp/intellideploy-stage7.5fKG4l`; no remote/API/device/DB/build/install, `release_ready=false`.

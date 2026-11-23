@@ -1516,6 +1516,7 @@
     {
       "name": "native-decision",
       "task": "T7.1",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1526,6 +1527,8 @@
         "Explicit local/BOE environment/device/input approval",
         "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
         "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
+        "At most one component; correlate its actual target layer with UI/GPU/readback or touch timing",
+        "Three independent physical Release rounds at identical component/input/data/package/refresh scope; no-native also requires valid evidence",
         "Native A/B probe requires separately approved alternative and matching source/material scope"
       ],
       "windows": {
