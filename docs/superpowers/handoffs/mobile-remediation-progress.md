@@ -716,3 +716,23 @@ Private receipts: /private/tmp/intellideploy-T3.2-T3.3-aY2ztO. Original source W
 | stability | NOT_RUN: no native 20min/lifecycle/restart/resource run |
 
 Full-suite supplement: source-enabled exact candidate 88 files PASS /3 FAIL; 592 tests PASS /4 FAIL /3 SKIPPED. Four pre-existing contract-reference assertions remain: mobileRemediationContract intact references, mobileRemediationEvidence global labels and collection gate, mobileRemediationMotionLedger scoped mapping (independently reproduced before T3.1). Initial full run omitted the design source environment and had extra source-input failures; preserved as harness NOT_RUN, superseded by source-enabled run. No contracts or tests weakened. Prerequisite adoption is local partial delivery, not T3.2 completion or capability approval. release_ready=false; default numeric motion consumers remain CLOSED pending native gates. Stop after T3.3, do not enter T3.4 or stage exit.
+
+## 2026-11-23 T3.2 Stable Home Host Validation
+
+BASE 171e825, prerequisite adoption committed separately. Only HomeCardCaptureScope publication fence, orderedHomeCardIdentity regressions, home-identity registry mapping and this result changed. Existing fixed hosts/70pt slots/z10-z1/capture graph already GREEN and retained, no coordinator/material/motion rewrite.
+
+Behavioral RED: old revision replaced the current displayed image; old topology acquired and retained an unwanted loan (fallback alone hid this). Corrected test initially used profile, whose paint-last order equals the closed graph; changed to community to actually transact topology. Final RED has two assertion failures, not import errors. Minimal ingress fence accepts only the current topology and nondecreasing per-ID revisions, before borrowing/releasing/refreshing. Image and null publications share the fence. Regressions retain four mounts, zero operation unmounts, stable local refs/capture DOM roots and internal scroll offsets over 50 rounds of all five orders; zIndex and fixed slot placement checked without claiming real native hit.
+
+| Dimension | T3.2 status |
+| --- | --- |
+| unit | Target capture/identity set 5 files /38 PASS; exact-candidate final results below |
+| function | Offline identity, graph and stale/borrow behavior PASS; real native overlapping top-hit/arrow/scroll and controlled API NOT_RUN |
+| visual | NOT_RUN: two-platform five-width/source-product optical and z review unavailable |
+| motion | NOT_RUN: no native trajectories/reversal recording |
+| simulation performance | NOT_RUN: no identified controlled package/run/trace |
+| real-device performance | NOT_RUN: no authorized device/build/bundle or three real active rounds |
+| stability | NOT_RUN: no 20min/five lifecycle/restart native resource evidence |
+
+Receipts under /private/tmp/intellideploy-T3.2-T3.3-aY2ztO (T3.2-red-final.log and T3.2-green.log). Partial local delivery only, release_ready=false; native identity/hit/optical acceptance is not complete. User authorized offline continuation into T3.3, not automatic admission of failed or unreviewed visual capabilities. Default numeric consumers remain gated; no native build/install, remote call or dependency change.
+
+Final T3.2 verification: exact candidate target38 PASS, typecheck PASS after Array.from test-only compatibility correction (initial TS2488 retained); exact source-enabled full594 PASS/4 pre-existing contract-reference FAIL/3 DTO skips across91 files. Same four named failures as prerequisite; no native evidence and no full-suite PASS claimed. Staged scope reviewed for independent fix(mobile): complete stable home host validation commit.

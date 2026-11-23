@@ -13,6 +13,7 @@ export function HomeCardCaptureScope({plan,children}:PropsWithChildren<{plan:Hom
  const base=useLiveGlassBackdrop(),{coordinator}=useBackdropCaptureContext(),entries=useRef(new Map<string,Entry>()),inputs=useRef(new Map<HomeCardKey,Input>()),registered=useRef(new Set<string>());
  const [revision,refresh]=useState(0),[topologyVersion,setTopologyVersion]=useState(0);
  const planKey=JSON.stringify(plan.updates),previousPlan=useRef(planKey),version=useRef(0);
+ const publications=useRef(new Map<string,PublicationKey>());
  useLayoutEffect(()=>{
   if(previousPlan.current===planKey||!plan.updates.every(row=>registered.current.has(row.id)))return;
   const next=coordinator.updateDependencies(plan.updates);previousPlan.current=planKey;version.current=next;setTopologyVersion(next);
@@ -23,6 +24,9 @@ export function HomeCardCaptureScope({plan,children}:PropsWithChildren<{plan:Hom
   topologyVersion,
   registered(id,active){if(active)registered.current.add(id);else registered.current.delete(id);refresh(n=>n+1);},
   publish(id,layer,key){
+   const accepted=publications.current.get(id);
+   if(key.topology!==version.current||(accepted&&key.topology===accepted.topology&&key.revision<accepted.revision))return;
+   publications.current.set(id,key);
    const previous=entries.current.get(id);if(layer){const loan=layer.borrow?.();entries.current.set(id,{layer:{...layer,...(loan?{borrow:()=>loan.borrow()}: {})},key,loan});}else entries.current.delete(id);
    previous?.loan?.release();refresh(n=>n+1);
   },
