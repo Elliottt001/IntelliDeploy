@@ -1,7 +1,8 @@
 import {SourceRouteNode} from '../../components/mobile/sourceRouteShared';
 import { getSourceMotion } from '../../design/sourceMotionEvidence';
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
-import { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { Children, Fragment, isValidElement, cloneElement, useEffect, useRef, useState, type ReactNode, type ReactElement, type PropsWithChildren } from "react";
+import { AppConversationView, type AppConversationViewProps } from "./AppConversationView";
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -140,6 +141,9 @@ export function ChatbotPage({
         chatbotLayoutEvidence.gutter * 2,
     ),
   );
+  const creation = Children.toArray(children).find(node => isValidElement(node) && node.type === CreateWorkspaceView) as ReactElement<CreateWorkspaceViewProps> | undefined;
+  const pageFooter = footer ?? (creation ? <CreateComposer {...creation.props} anchored /> : undefined);
+  const pageChildren = creation ? cloneElement(creation, {composerInPage: true}) : children;
   const composerLayout = composerViewportLayout(
     keyboardViewport.unobscuredHeight,
     keyboardViewport.effectiveKeyboardHeight,
@@ -147,6 +151,14 @@ export function ChatbotPage({
     chatComposerFigmaEvidence.height,
     29,
   );
+  // The detail screen supplies a Fragment. Lift its known conversation child
+  // into the scroll owner without changing business props or duplicating views.
+  const flatten = (nodes: ReactNode): ReactNode[] => Children.toArray(nodes).flatMap(node =>
+    isValidElement<{children?: ReactNode}>(node) && node.type === Fragment ? flatten(node.props.children) : [node]);
+  const parts = flatten(pageChildren);
+  const conversationIndex = parts.findIndex(node => isValidElement(node) && node.type === AppConversationView);
+  const scrollStyle = pageFooter ? {marginBottom: Math.max(0, keyboardViewport.unobscuredHeight - composerLayout.contentBottom)} : undefined;
+  const scrollContentStyle = [viewStyles.scroll, {paddingBottom: pageFooter ? 24 : Math.max(insets.bottom, 29)}];
   return (
     <AppBackground
       atmosphere="chatbot"
@@ -240,27 +252,15 @@ export function ChatbotPage({
             </Pressable>
           </View>
         )}
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          style={
-            footer
-              ? {
-                  marginBottom: Math.max(
-                    0,
-                    keyboardViewport.unobscuredHeight -
-                      composerLayout.contentBottom,
-                  ),
-                }
-              : undefined
-          }
-          contentContainerStyle={[
-            viewStyles.scroll,
-            { paddingBottom: footer ? 24 : Math.max(insets.bottom, 29) },
-          ]}
-        >
-          {children}
-        </ScrollView>
-        {footer && (
+        {conversationIndex >= 0 ? cloneElement(parts[conversationIndex] as ReactElement<AppConversationViewProps & {
+          listHeader?: ReactNode; listFooter?: ReactNode; listStyle?: object; listContentStyle?: import("react-native").StyleProp<import("react-native").ViewStyle>;
+        }>, {listHeader: parts.slice(0, conversationIndex), listFooter: parts.slice(conversationIndex + 1),
+          listStyle: scrollStyle, listContentStyle: scrollContentStyle}) : (
+          <ScrollView keyboardShouldPersistTaps="handled" style={scrollStyle} contentContainerStyle={scrollContentStyle}>
+            {pageChildren}
+          </ScrollView>
+        )}
+        {pageFooter && (
           <View
             testID="chatbot-composer-anchor"
             style={{
@@ -270,7 +270,7 @@ export function ChatbotPage({
               top: composerLayout.footerTop,
             }}
           >
-            {footer}
+            {pageFooter}
           </View>
         )}
       </KeyboardAvoidingView>
@@ -289,6 +289,7 @@ export type CreateWorkspaceViewProps = {
   onChangePrompt: (value: string) => void;
   onCreate: () => void;
   onContinue: () => void;
+  composerInPage?: boolean;
 };
 export function CreateWorkspaceView({
   prompt,
@@ -301,6 +302,7 @@ export function CreateWorkspaceView({
   onChangePrompt,
   onCreate,
   onContinue,
+  composerInPage = false,
 }: CreateWorkspaceViewProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const initialState = getJobVisualState(null);
@@ -374,19 +376,7 @@ export function CreateWorkspaceView({
           {error}
         </Text>
       )}
-      <SourceRouteNode sourceNodeId="845:3530" style={{ marginTop: "auto", paddingTop: 16 }}>
-        <ChatComposer
-          value={prompt}
-          editable={editable}
-          busy={busy}
-          onChangeText={onChangePrompt}
-          onSubmit={onCreate}
-          inputTestID="create-prompt"
-          submitTestID="create-app"
-          inputLabel="你想做什么应用"
-          submitLabel="开始创建"
-        />
-      </SourceRouteNode>
+      {!composerInPage && <CreateComposer prompt={prompt} editable={editable} busy={busy} onChangePrompt={onChangePrompt} onCreate={onCreate} />}
       {lastApp && (
         <Pressable
           accessibilityRole="button"
@@ -399,6 +389,22 @@ export function CreateWorkspaceView({
       )}
     </View>
   );
+}
+
+function CreateComposer({prompt, editable, busy, onChangePrompt, onCreate, anchored = false}: Pick<CreateWorkspaceViewProps, 'prompt' | 'editable' | 'busy' | 'onChangePrompt' | 'onCreate'> & {anchored?: boolean}) {
+  return (<SourceRouteNode sourceNodeId="845:3530" style={anchored ? undefined : { marginTop: "auto", paddingTop: 16 }}>
+        <ChatComposer
+          value={prompt}
+          editable={editable}
+          busy={busy}
+          onChangeText={onChangePrompt}
+          onSubmit={onCreate}
+          inputTestID="create-prompt"
+          submitTestID="create-app"
+          inputLabel="你想做什么应用"
+          submitLabel="开始创建"
+        />
+      </SourceRouteNode>);
 }
 
 export const viewStyles = StyleSheet.create({

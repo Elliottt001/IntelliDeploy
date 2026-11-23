@@ -954,3 +954,22 @@ Offline inspection parsed all 15 commands and confirmed 11 child flows, all thre
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The `market-integration` row binds the four frames, independent round policy, real-pagination requirement, mixed keyboard/gesture requirement, ordinary resource fallback and stable motion identities. `mobile-remediation-stage-4-results.md` records the stage-wide local results and keeps `release_ready=false`. No collect/verify command was attempted, and no dependency, build, install, remote/API/database, deployment or production operation occurred. Stop after T4.6; Stage 5 and the Stage 4 exit await explicit user instruction.
+
+## 2026-11-23 T5.1 Conversation Virtualization And Keyboard Reading Anchor
+
+BASE `0fb9d81`, planning commit `9784408`. User's final scope explicitly authorizes T5.1-T5.3 sequentially after Stage 4 exit review. Main and linked mobile worktree were inspected; main contains Stage4 and the later product WIP integration, linked worktree is older. Current main index/tree were clean; no applicable AGENTS.md found. Following this remediation lane's current-checkout ruling, no checkout/reset/cleanup/worktree/dependency/build/remote/API/database/device operation occurred. Actual current source, not the planning WIP snapshot, was checked.
+
+TDD RED: four runnable behavior failures because existing AppConversationView had no FlatList; create composer follow-up RED: one missing independent keyboard anchor. GREEN replaces full-history map with a bounded FlatList (12 initial/batch, window5), stable message ids, dynamic selectable native Text and memoized rows. App id owns a fresh reading scope; only bottom readers follow content growth. ChatbotPage lifts the known conversation element from the actual detail Fragment, placing preceding source/Mibo/actions in its header and subsequent delivery/management in its footer; no nested vertical ScrollView or duplicate business view remains. Business props/event content and ordering are retained. Create composer is extracted into the same independently positioned page footer; detail uses its existing footer and viewport contract.
+
+| Dimension | T5.1 status |
+| --- | --- |
+| unit | PASS: new5/5; source-enabled full frontend105 files,667 PASS/3 existing DTO skips |
+| function | PASS only offline:500-message bounded adapter window, stable dynamic full/selectable rows, append/read policy, typing row isolation, actual detail Fragment scroll ownership, create/detail independent composer and app-scope reset. Native bounded mounts, real append/keyboard/selection/large-font/screen-reader and A/B API flow NOT_RUN |
+| visual | NOT_RUN: no controlled native11-frame source/product screenshots, five widths/dp/large font or human review |
+| motion | NOT_RUN: no keyboard/append/reading trajectory on a native device |
+| simulation performance | NOT_RUN: fixture projection is not real virtualization/render performance; no matching controlled simulator/package/activity trace |
+| real-device performance | NOT_RUN: no controlled physical devices, embedded/loaded build or three calibrated active rounds |
+| stability | NOT_RUN: no20min continuous operation/five lifecycle cycles/separate restart/retained-anchor resources |
+| typecheck | PASS: tsc --noEmit exit0 |
+
+Private originals: `/private/tmp/intellideploy-stage5-yOzeqg` (`T5.1-red.log`, `T5.1-create-red.log`, `T5.1-green.log`, `T5.1-full-final.log`, `T5.1-typecheck.log`, source manifests). Source snapshot is PASS, aggregate/package NOT_RUN with artifactHash=null; this does not prove a loaded package. Registry changes only chat-conversation. No collect/verify attempted without controlled inputs. Historical visual failures remain unchanged, release_ready=false. T5.2 may consume the local list contract, not claim native acceptance; T3.1 numeric handle exists and must be checked at current source before consumption.

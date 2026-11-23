@@ -1128,7 +1128,9 @@
         "Explicit local/BOE environment/device/input approval",
         "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
         "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
-        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default",
+        "Real long conversation append while reading; keyboard composer at five widths/dp/large font/screen reader; switch A/B without old messages",
+        "500-message fixture is offline only; bounded native mounts and presented performance require independent device traces"
       ],
       "windows": {
         "minimumActiveMs": 10000,
@@ -1139,7 +1141,23 @@
       "coverageStatus": "NOT_RUN",
       "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
       "actionSet": "actions-3",
-      "sourceSet": "sourceKeys-2"
+      "sourceSet": "sourceKeys-2",
+      "offlineEvidence": {
+        "regression": "tests/conversationVirtualization.test.tsx",
+        "fixtureMessages": 500,
+        "claims": [
+          "single vertical FlatList; source/management header and delivery footer",
+          "stable ids, dynamic selectable full body, bottom-only append follow",
+          "input row commit isolation and app-scope anchor reset",
+          "create/detail composer outside primary scroll owner"
+        ],
+        "nativeFunction": "NOT_RUN",
+        "visual": "NOT_RUN",
+        "motion": "NOT_RUN",
+        "simulationPerformance": "NOT_RUN",
+        "realDevicePerformance": "NOT_RUN",
+        "stability": "NOT_RUN"
+      }
     },
     {
       "name": "mibo-states",
