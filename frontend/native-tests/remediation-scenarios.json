@@ -1495,10 +1495,9 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
-        "Explicit local/BOE environment/device/input approval",
-        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
-        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
-        "Native A/B probe requires separately approved alternative and matching source/material scope"
+        "Approved devices and matching embedded/loaded package; record controller outputs, path cache charges, capture leases and unknown native bytes independently",
+        "20min continuously open/close and reverse focal content; measure process and GPU memory, five foreground/background cycles and one explicit restart",
+        "Check late generation, borrowed-image retirement and fixed-geometry dynamic edge/optics without substituting host cadence or zero counters"
       ],
       "windows": {
         "minimumActiveMs": 10000,

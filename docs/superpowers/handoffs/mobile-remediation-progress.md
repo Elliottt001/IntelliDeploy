@@ -1151,3 +1151,21 @@ Base `55cfadd`, clean index/tree. Source snapshot PASS `cc094d32a0f7adac03740959
 | stability | NOT_RUN: no continuous/lifecycle/restart evidence |
 
 Private receipts `/private/tmp/intellideploy-stage6-next.YHUjT5`. No service, database, device, export, build, install or remote operation. T6.6 offline resource accounting does not consume native acceptance of these caches. `release_ready=false`.
+
+## 2026-11-23 T6.6 Retained resource accounting and bounded lookup ownership (partial acceptance)
+
+Base `163533b`; entry source `cc094d32a0f7adac037409590620f2d2fc9e03d196e4ce60c0b01456f85d38f7`, final `b900caa90b8f5e9a28756ac9c341c960a84fc16f9e8725f4337637a681e6c05b` (snapshot source PASS). Build and bundle hashes null. Private logs: `/private/tmp/intellideploy-stage6-next.YHUjT5`.
+
+The composition controller counts its actual image/surface/picture outputs and replaced/discarded handles rather than emitting 0/0/0. Unknown backing storage is reported with `totalBytes=null` and an unknown count; this is not global Skia/driver accounting. The frame factory tracks unique temporary handles and counts actual traced releases. Folder templates use an entry/byte-charge budget (128/4 MiB, reserve 64 KiB per unknown template); borrowed handles survive eviction and the Canvas receives a separate path copy. Background/unmount retire the owned templates and drop shader lookup references. Shader lookup is separately bounded by 32 entries and an estimated 256 KiB of lookup keys, not a GPU memory limit. Canvas-owned draw objects are not force-disposed by the cache; their real backing lifecycle remains unmeasured. The existing capture-lease path and numeric pose binding are retained. Without a calibrated hotspot trace and native optical comparisons, the authored path field/GLASS math and renderer are unchanged; simplified fields and actual GPU-memory recovery remain NOT_RUN.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 3 expected assertions; GREEN 5 budget/controller + 12 related tests; source-enabled full 114 files, 722 PASS / 3 existing skips; final typecheck PASS |
+| function | PASS offline: real controller wiring with scheduled composition fixture, stale dispose once, borrowed eviction, unknown/known accounting, detached Canvas path copy, static CanvasKit ordering/numeric pose regressions. Native lifecycle NOT_RUN |
+| visual | NOT_RUN: no matching native comparison of focal edges, refraction or dispersion |
+| motion | NOT_RUN: no matching device continuous trajectories/capture freshness review |
+| simulation performance | NOT_RUN: no matched simulator/package and actual trace |
+| real-device performance | NOT_RUN: no matched loaded package, devices or calibrated rounds |
+| stability | NOT_RUN: no GPU memory recovery trace, 20-min continuity, five lifecycle cycles or separate restart |
+
+Initial test typecheck omitted SharedValue methods on the fixture; typed boundary corrected and final typecheck passed. No export/build/install, device, API, database or production operation. Stage exit not executed. Before exit: explicit instruction, controlled native export/bundle graph, approved matching packages and platform/device scope; run the exit matrix and record each independent gate. Existing font redistribution evidence and prior visual gaps remain unresolved, `release_ready=false`.

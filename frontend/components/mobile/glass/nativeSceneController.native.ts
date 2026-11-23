@@ -1,5 +1,5 @@
 import {Skia,type SkImage,type SkSurface,type SkPicture} from '@shopify/react-native-skia';
-import { runOnJS, runOnUI, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, runOnJS, runOnUI, type SharedValue } from 'react-native-reanimated';
 import {nativeImagePicture} from './nativeImagePicture';
 
 import {
@@ -10,9 +10,10 @@ import {
 
 type NativeSceneComposition = { image: SkImage; surface: SkSurface };
 
+type OutputCounters = {created:number;released:number;owned:number};
 export type NativeSceneMetrics = {
   compositionMs: number;
-  resources: { created: number; released: number; live: number };
+  resources: { created: number; released: number; live: number; knownBytes: number; totalBytes: number | null; unknown: number; byKind: { image: number; surface: number; picture: number } };
 };
 
 export type NativeSceneController = {
@@ -26,6 +27,7 @@ const composeOnUI = (
   surface: SharedValue<SkSurface | null>,
   requestedGeneration: SharedValue<number>,
   publishedGeneration: SharedValue<number>,
+  counters: SharedValue<OutputCounters>,
   program: CompiledNativeSceneProgram,
   backdrops: readonly NativeBackdrop[],
   generation: number,
@@ -41,9 +43,13 @@ const composeOnUI = (
   if(generation<requestedGeneration.value)return;
   const started = performance.now();
   const next = composeCompiledNativeScene(program, backdrops) as unknown as NativeSceneComposition;
+  const totals = {...counters.value};
+  totals.created += 2;
   if (generation < requestedGeneration.value) {
     next.image.dispose();
     next.surface.dispose();
+    totals.released += 2;
+    counters.value = totals;
     return;
   }
   const previous = output.value;
@@ -54,17 +60,24 @@ const composeOnUI = (
   if(nativeViewId!==undefined&&picture){
     const previousPicture=picture.value;
     const nextPicture=nativeImagePicture(Skia,next.image,program.width,program.height);
+    totals.created++;
     SkiaViewApi.setJsiProperty(nativeViewId,'picture',nextPicture);
     picture.value=nextPicture;previousPicture?.dispose();
   }
   previous?.dispose();
   previousSurface?.dispose();
+  totals.released += totals.owned;
+  const byKind={image:1,surface:1,picture:nativeViewId!==undefined&&picture?1:0};
+  totals.owned=byKind.image+byKind.surface+byKind.picture;
+  counters.value=totals;
   if(onTiming)runOnJS(onTiming)(performance.now()-started);
   if (onPublish) {
     const publication = next.image.makeNonTextureImage();
     runOnJS(onPublish)(publication, {
       compositionMs: performance.now() - started,
-      resources: { created: 0, released: 0, live: 0 },
+      // Only controller-owned outputs, not transient/cache internals or the
+      // diagnostic copy transferred to JS. Skia does not expose backing bytes.
+      resources: {created:totals.created,released:totals.released,live:totals.owned,knownBytes:0,totalBytes:null,unknown:totals.owned,byKind},
     });
   }
   outcome='composed';
@@ -110,6 +123,7 @@ export function createNativeSceneController({
   nativeViewId?:number;
   picture?:SharedValue<SkPicture|null>;
 }): NativeSceneController {
+  const counters=makeMutable<OutputCounters>({created:0,released:0,owned:0});
   let latestGeneration = 0;
   let disposed = false;
   return {
@@ -123,6 +137,7 @@ export function createNativeSceneController({
         surface,
         requestedGeneration,
         publishedGeneration,
+        counters,
         nextProgram,
         backdrops,
         generation,

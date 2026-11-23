@@ -6,3 +6,14 @@ it('reclaims every temporary native factory result while retaining only explicit
  frame.release(a);frame.retain(b);frame.api.Factory.Make();const stats=frame.finish();
  expect(allocated).toBe(3);expect(disposed).toBe(2);expect(stats).toEqual({created:3,released:2,live:0});b.dispose();expect(disposed).toBe(3);
 });
+
+
+it('counts the release of a transferred handle if the same frame evicts it',()=>{
+ let disposed=0;
+ const frame=nativeFrameResources({Make:()=>({dispose:()=>{disposed++;}})});
+ const resource=frame.api.Make();
+ frame.retain(resource);
+ frame.release(resource);
+ expect(disposed).toBe(1);
+ expect(frame.finish()).toEqual({created:1,released:1,live:0});
+});

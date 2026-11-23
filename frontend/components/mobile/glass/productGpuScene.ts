@@ -2,6 +2,7 @@ import {createElement,type ReactElement} from 'react';
 import type {Skia,SkPath,SkRuntimeEffect,SkPaint} from '@shopify/react-native-skia';
 import type {FigmaTreeNode} from '../FigmaTree';
 import {nativeGlassShader} from './nativeGlassShader';
+import type {createRetainedResourceBudget} from './nativeFrameResources';
 import {sourcePathSegments} from './sourcePathSegments';
 
 export type Matrix=readonly [number,number,number,number,number,number];
@@ -21,7 +22,7 @@ export type ProductPoseBinder={endWorld:Matrix;endTransforms:Readonly<Record<str
  opacity:(key:string,children:ReactElement[])=>ReactElement;
 };
 const visible=(e:{visible?:boolean})=>e.visible!==false;
-export type ProductGpuResources={paths:SkPath[];templates:Map<string,SkPath>;effects:Map<string,SkRuntimeEffect>;paints:SkPaint[]};
+export type ProductGpuResources={paths:SkPath[];templates:Map<string,SkPath>;effects:Map<string,SkRuntimeEffect>;paints:SkPaint[];templateBudget?:ReturnType<typeof createRetainedResourceBudget>};
 export function createProductGpuResources():ProductGpuResources{return {paths:[],templates:new Map(),effects:new Map(),paints:[]};}
 
 /** Same source paths, shader and ordered prefix as the raster oracle; draw on Canvas' render thread. */
@@ -29,7 +30,14 @@ export function productGpuScene(api:typeof Skia,node:FigmaTreeNode,resources:Pro
  const template=(data:string,evenOdd=false)=>{
   const key=evenOdd?'evenodd:'+data:data;
   let p=resources.templates.get(key);
-  if(!p){p=api.Path.MakeFromSVGString(data)??undefined;if(!p)throw Error('Invalid source folder path');if(evenOdd)p.setFillType(1);resources.templates.set(key,p);}
+  if(!p){
+   const parseTemplate=()=>{const path=api.Path.MakeFromSVGString(data);if(!path)throw Error('Invalid source folder path');if(evenOdd)path.setFillType(1);return path;};
+   const loan=resources.templateBudget?.acquire(key,'path',null,parseTemplate);
+   if(loan){try{p=loan.value.copy();}finally{loan.release();}}
+   else p=parseTemplate();
+   // Only the scene copy can reach the Canvas. Cache eviction cannot destroy it.
+   resources.templates.set(key,p);
+  }
   return p;
  };
  const path=(data:string,m:Matrix)=>{const p=template(data).copy();p.transform(api.Matrix(values(m)));resources.paths.push(p);return p;};
@@ -44,7 +52,19 @@ export function productGpuScene(api:typeof Skia,node:FigmaTreeNode,resources:Pro
    for(const g of n.geometry)local.addPath(template(g.path));
    const key=JSON.stringify([e,n.geometry.map(g=>g.path)]);
    let effect=resources.effects.get(key);
-   if(!effect){effect=api.RuntimeEffect.Make(nativeGlassShader(e,sourcePathSegments(local.toCmds())))??undefined;if(!effect)throw Error('Source folder glass shader failed');resources.effects.set(key,effect);}
+   if(!effect){
+    effect=api.RuntimeEffect.Make(nativeGlassShader(e,sourcePathSegments(local.toCmds())))??undefined;
+    if(!effect)throw Error('Source folder glass shader failed');
+    resources.effects.set(key,effect);
+    // The render tree can still own an effect after our lookup reference is
+    // dropped. Never dispose these shared JSI objects from the JS cache.
+    let lookupBytes=0;
+    for(const lookupKey of resources.effects.keys())lookupBytes+=lookupKey.length*2;
+    for(const oldest of resources.effects.keys()){
+     if(resources.effects.size<=32&&lookupBytes<=256*1024)break;
+     lookupBytes-=oldest.length*2;resources.effects.delete(oldest);
+    }
+   }
    if(bind){children.push(bind.glass({key:'glass-'+children.length,clip:local,source:effect,radius:(e.radius??0)/2,from:m,to:end}));continue;}
    const clip=local.copy();clip.transform(api.Matrix(values(m)));resources.paths.push(clip);
    const blur=(e.radius??0)/2*Math.hypot(m[0],m[1]);

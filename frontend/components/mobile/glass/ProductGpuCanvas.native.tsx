@@ -1,9 +1,10 @@
-import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {PixelRatio,View} from 'react-native';
 import {BackdropFilter,Blur,Canvas,Group,Image,Paint,Path,RuntimeShader,Skia,usePathValue,type SkRuntimeEffect} from '@shopify/react-native-skia';
 import Animated,{useAnimatedStyle,useDerivedValue,type SharedValue} from 'react-native-reanimated';
 import type {FigmaTreeNode} from '../FigmaTree';
 import {useLiveGlassBackdrop,type CaptureLayer} from './LiveGlassBackdrop.native';
+import {createRetainedResourceBudget} from './nativeFrameResources';
 import {productGpuScene,createProductGpuResources,interpolateProductMatrix,productMatrixValues,productUniforms,type ProductPoseBinder,type Matrix} from './productGpuScene';
 const multiply=(l:Matrix,r:Matrix):Matrix=>[l[0]*r[0]+l[2]*r[1],l[1]*r[0]+l[3]*r[1],l[0]*r[2]+l[2]*r[3],l[1]*r[2]+l[3]*r[3],l[0]*r[4]+l[2]*r[5]+l[4],l[1]*r[4]+l[3]*r[5]+l[5]];
 function padding(node:FigmaTreeNode,parent:Matrix,root=false):number{
@@ -35,6 +36,7 @@ function MotionCapture({layer,x,y,pad,dpr,motion}:{layer:CaptureLayer;x:number;y
 /** Native Canvas owns all GPU work. No shared offscreen GPU context runs on JS. */
 export function ProductGpuCanvas({node,width,height,sourceHeight,viewBoxY,revision,motion}:{motion?:Motion;revision:object;node:FigmaTreeNode;width:number;height:number;sourceHeight:number;viewBoxY:number}){
  const ref=useRef<View>(null),[layoutWidth,setWidth]=useState(width),[origins,setOrigins]=useState<ReadonlyMap<View,{x:number;y:number}>>(new Map());
+ const [templateBudget]=useState(()=>createRetainedResourceBudget(128,4*1024*1024,64*1024));
  const [leased,setLeased]=useState<readonly CaptureLayer[]>([]);
  const {layers,appState}=useLiveGlassBackdrop(),generation=useRef(0),effects=useRef(new Map<string,SkRuntimeEffect>()),dpr=PixelRatio.get();
  useEffect(()=>{
@@ -53,9 +55,15 @@ export function ProductGpuCanvas({node,width,height,sourceHeight,viewBoxY,revisi
  const world:Matrix=[layoutWidth/width,0,0,height/sourceHeight,0,-viewBoxY*height/sourceHeight],pad=Math.ceil(padding(node,world,true));
  const progress=motion?.progress, scale=motion?.scale??1;
  const viewportMotion=useAnimatedStyle(()=>({height:(240+105*(progress?.value??0))*scale,marginTop:69-30*scale*(progress?.value??0)}));
- const templates=useMemo(()=>createProductGpuResources().templates,[revision]);
+ const templates=useMemo(()=>createProductGpuResources().templates,[revision,appState]);
+ const clearLookups=useCallback(()=>{templateBudget.clear();effects.current.clear();
+  if(process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE==='1')console.info('MOBILE_FOLDER_RESOURCE_RETIRE '+JSON.stringify(templateBudget.snapshot()));
+ },[templateBudget]);
+ useEffect(()=>clearLookups,[clearLookups]);
+ useEffect(()=>{if(appState!=='active')clearLookups();},[appState,clearLookups]);
  const content=useMemo(()=>{
-  const resources=createProductGpuResources();resources.effects=effects.current;resources.templates=templates;
+  if(appState!=='active')return null;
+  const resources=createProductGpuResources();resources.effects=effects.current;resources.templates=templates;resources.templateBudget=templateBudget;
   const bind:ProductPoseBinder|undefined=motion?{
    endWorld:[world[0],0,0,world[3],pad,pad+30*world[3]],endTransforms:motion.endTransforms,fadeIds:motion.fadeIds,
    path:({key,...props})=><MotionPath key={key} {...props} progress={motion.progress}/>,
@@ -63,7 +71,11 @@ export function ProductGpuCanvas({node,width,height,sourceHeight,viewBoxY,revisi
    opacity:(key,children)=><MotionOpacity key={key} progress={motion.progress}>{children}</MotionOpacity>,
   }:undefined;
   return productGpuScene(Skia,node,resources,[world[0],0,0,world[3],pad,world[5]+pad],bind);
- },[node,layoutWidth,height,sourceHeight,viewBoxY,pad,templates,motion]);
+ },[appState,node,layoutWidth,height,sourceHeight,viewBoxY,pad,templates,motion,templateBudget]);
+ useEffect(()=>{if(process.env.EXPO_PUBLIC_MOBILE_PERFORMANCE_TRACE==='1')console.info('MOBILE_FOLDER_RESOURCES '+JSON.stringify({
+  templates:templateBudget.snapshot(),shaderLookupEntries:effects.current.size,
+  captureLoans:appState==='active'?leased.length:0,
+ }));},[appState,content,leased,templateBudget]);
  const canvas=<Canvas style={{position:'absolute',left:-pad,top:-pad,width:layoutWidth+pad*2,height:(motion?450*scale:height)+pad*2}}>
   {(appState==='active'?leased:[]).filter(layer=>layers.includes(layer)&&origins.has(layer.root)).map((layer,index)=>{
    const {x,y}=origins.get(layer.root)!;
