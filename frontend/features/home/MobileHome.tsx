@@ -1,6 +1,6 @@
 import {navigateMobileRoute} from '../../features/navigation/nativeRootNavigation';
 import {useCommunityPosts} from '../community/useCommunityPosts';
-import {getHomeMiboMotion} from './homeMotionPolicy';
+import {getHomeCardMotion,getHomeCardMotionSlot,getHomeMiboMotion} from './homeMotionPolicy';
 import {SourceRouteNode} from '../../components/mobile/sourceRouteShared';
 import {useSourceTreeMotion} from '../../components/mobile/useSourceTreeMotion';
 import {sourceControlStates,sourceRouteNodes} from '../../design/sourceControlMotionEvidence';
@@ -9,7 +9,7 @@ import {HomeFooterBackdrop,HomeControlBackdrop} from './HomeMotionBackdrop';
 import { useSourceRouteTransition } from '../../components/mobile/SourceRouteTransition';
 import {OrderedHomeCards} from './OrderedHomeCards';
 import {LiveGlassBackdrop} from '../../components/mobile/glass/LiveGlassBackdrop';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from "react";
 import { useBackdropInvalidation } from '../../components/mobile/glass/useBackdropInvalidation';
 import {
   Animated,
@@ -49,15 +49,7 @@ import { HomeAvatar, HomeCardArtwork, matrix } from "./HomeArtwork";
 
 const sourceCardWidth = 321;
 
-function HomeCard({
-  card,
-  cardWidth,
-  expanded,
-  navigate,
-  onOpen,
-  onToggle,
-  communityPosts,
-}: {
+type HomeCardProps = {
   card: (typeof homeCards)[number];
   cardWidth: number;
   expanded: boolean;
@@ -65,8 +57,32 @@ function HomeCard({
   onOpen: () => void;
   onToggle: () => void;
   communityPosts: ReturnType<typeof useCommunityPosts>;
-}) {
-  const sourceNavigate = useSourceRouteTransition();
+};
+const PlatformHomeCard = lazy(() => import('./HomeCardMotion.native').then(module => ({
+  default: function PlatformHomeCard(props: HomeCardProps) {
+    const slot = getHomeCardMotionSlot(props.card.key, props.cardWidth);
+    return <module.HomeCardMotion recipe={getHomeCardMotion(props.card.key)} slot={slot} expanded={props.expanded}>
+      <HomeCardContents {...props} artwork={<module.HomeCardMotionArtwork slot={slot} />} Interaction={module.HomeCardMotionPressable} />
+    </module.HomeCardMotion>;
+  },
+})));
+function HomeCard(props: HomeCardProps) {
+  // Explicit diagnostic only. Default/Web keep the source oracle until native
+  // source/product, trajectory, hit and resource gates are independently passed.
+  const diagnostic = Platform.OS !== 'web' && process.env.EXPO_PUBLIC_HOME_CARD_UI_DIAGNOSTIC === '1';
+  return <View testID={`home-card-${props.card.key}-shell`} style={[styles.cardSlot, {width: props.cardWidth, zIndex: props.expanded ? 10 : 1}]}>
+    {diagnostic ? <Suspense fallback={null}><PlatformHomeCard {...props} /></Suspense> : <LegacyHomeCard {...props} />}
+  </View>;
+}
+function LegacyHomeCard({
+  card,
+  cardWidth,
+  expanded,
+  navigate,
+  onOpen,
+  onToggle,
+  communityPosts,
+}: HomeCardProps) {
   const e = homeFigmaEvidence.cards.find((item) => item.key === card.key)!;
   const target = homeFigmaEvidence.homeStateTargets.find(
     (item) => item.card === card.key,
@@ -80,12 +96,6 @@ function HomeCard({
       ),
     [target.interactionNodeId, target.motionTargetNodeId],
   );
-  const hoverOpened = useRef(false);
-  const right = card.key === "products" || card.key === "profile";
-  const sourceCopy =
-    card.key === "profile" ? null : source.cardCopy[card.key];
-  const sourceX = (value: number) => (value / sourceCardWidth) * cardWidth;
-  const copyWidth = Math.max(160, cardWidth - sourceX(right ? 49 : 48) - 44.5);
   const controlInvalidation = useBackdropInvalidation(`home-control:${card.key}`);
   const releaseMotionCapture = useRef<(() => void) | null>(null);
   const { animateTo, cancel, progress } = useSourceMotion(motion, {
@@ -123,16 +133,22 @@ function HomeCard({
     ],
   };
 
+  return <Animated.View style={[styles.card,animatedStyle]}>
+    <HomeCardContents {...{card,cardWidth,expanded,navigate,onOpen,onToggle,communityPosts}} progress={progress} contentHeight={animatedStyle.height}/>
+  </Animated.View>;
+}
+
+function HomeCardContents({card,cardWidth,expanded,navigate,onOpen,onToggle,communityPosts,progress,contentHeight,artwork,Interaction=Pressable}:HomeCardProps&{
+ progress?:Animated.Value;contentHeight?:ComponentProps<typeof SourceRouteNode>['contentHeight'];artwork?:ReactNode;Interaction?:ComponentType<ComponentProps<typeof Pressable>>;
+}){
+ const hoverOpened=useRef(false),right=card.key==='products'||card.key==='profile';
+ const e=homeFigmaEvidence.cards.find(item=>item.key===card.key)!;
+ const sourceCopy=card.key==='profile'?null:source.cardCopy[card.key];
+ const sourceX=(value:number)=>value/sourceCardWidth*cardWidth;
+ const copyWidth=Math.max(160,cardWidth-sourceX(right?49:48)-44.5);
+
   return (
-    <View
-      testID={`home-card-${card.key}-shell`}
-      style={[
-        styles.cardSlot,
-        { width: cardWidth, zIndex: expanded ? 10 : 1 },
-      ]}
-    >
-      <Animated.View style={[styles.card, animatedStyle]}>
-        <SourceRouteNode sourceNodeId={({store:"270:26345",products:"270:26431",community:"270:26460",profile:"270:26504"} as Record<string,string>)[card.key]} captureHeight={e.expandedSurface.height} contentHeight={animatedStyle.height} style={StyleSheet.absoluteFill}><Pressable
+        <SourceRouteNode sourceNodeId={({store:"270:26345",products:"270:26431",community:"270:26460",profile:"270:26504"} as Record<string,string>)[card.key]} captureHeight={e.expandedSurface.height} contentHeight={contentHeight} style={StyleSheet.absoluteFill}><Interaction
           accessibilityRole="button"
           accessibilityLabel={`${sourceCopy?.title.characters ?? card.title}，${sourceCopy?.description.characters ?? card.description}`}
           accessibilityState={{ expanded }}
@@ -155,11 +171,11 @@ function HomeCard({
           style={StyleSheet.absoluteFill}
         />
         <HomeControlBackdrop cardKey={card.key} artwork={<>
-        <HomeCardArtwork
+        {artwork??<HomeCardArtwork
           cardWidth={cardWidth}
           kind={card.key}
-          progress={progress}
-        />
+          progress={progress!}
+        />}
         <View
           pointerEvents="none"
           testID={`home-card-${card.key}-copy`}
@@ -258,8 +274,6 @@ function HomeCard({
           </ScrollView>
         )}
         </SourceRouteNode>
-      </Animated.View>
-    </View>
   );
 }
 

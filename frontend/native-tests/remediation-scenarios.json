@@ -727,7 +727,10 @@
       "requiredConditions": [
         "Explicit local/BOE environment/device/input approval",
         "Authenticated controlled user, long username, real latest posts",
-        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration"
+        "50 switches/five z-orders; native hit/scroll/trajectory evidence;20min for integration",
+        "Four-card full roundtrip and 0/25/50/75/100 percent source frames at 638.8086080551147ms; midway reverse continuity; left/right geometry and overlap",
+        "Independent native text metrics at five widths and large fonts; latest posts/loading/error/empty/navigation still live; no shell frame React commits",
+        "Explicit EXPO_PUBLIC_HOME_CARD_UI_DIAGNOSTIC=1 local diagnostic build; wait for all four loaded motion hosts before counting activity; default/Web legacy path remains gated"
       ],
       "windows": {
         "minimumActiveMs": 10000,
