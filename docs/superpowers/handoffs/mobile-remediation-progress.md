@@ -792,3 +792,25 @@ TDD: importable static source adapter produced4 behavioral affine/reverse FAIL a
 Partial local delivery, not overall Task PASS. T3.5 may inspect/test the existing dependency boundary but must not consume unapproved dynamic/material capability or remove old capture leases. No source contracts or baseline failures rewritten.
 
 Final T3.4 verification: exact target2 files/26 PASS (cloud/avatar9 +card17), exact typecheck PASS, Babel worklets source compilation PASS (not native build). Exact full620 PASS/4 known contract-reference FAIL/3 DTO skips; dirty-worktree supplemental639 PASS/3 skips. The four named failures are mobileRemediationContract unapproved-version historical bytes; mobileRemediationEvidence global APPROVED labels and actual collection gate; mobileRemediationMotionLedger raw chatbot scoped approval. Entry candidate baseline611 PASS/4 FAIL/3 skips completed before candidate mutation; no baseline regeneration. No full exact-suite PASS claimed. All native gates NOT_RUN; seven scoped files only, original MobileHome input logs excluded.
+
+## 2026-11-23 T3.5 Home Backdrop Dependency Boundary
+
+BASE60d012a (T3.4 independent commit). Ruling: T2.5 native dynamic capability has not passed and ordinaryShellMaterialRecipes.glassCard covers825:6570, not home cards. Do not invent/admit a home recipe, replace material, freeze dynamic input, or remove old footer/card/control captures and scroll leases. This Task is a bounded local safety delivery, NOT the planned material/depth optimization; migration and downstream runtime acceptance CLOSED. Cost: full legacy prefix depth/scroll work remains until the owning material capability is approved.
+
+Behavioral RED retained for footer self feedback and four graph-base exclusions -> GREEN. Default footer keeps the required nine existing optical dependencies; explicit scoped dependencies remain supported and deduplicated. Self feedback is rejected before capture mount. Graph earlier base inputs reject owned card/control prefixes and later footer input rather than laundering them into every card. Required paint topology, four stable slots, contents, source coverage/DPR and capture coordinator remain unchanged. No new capture system or material consumer; HomeCardCaptureScope and MobileHome need no edits. Existing revision fence/borrow teardown tests reused, not rewritten. Initial self-rejection test assumed React onUncaughtError would run within act; React act instead rejects with the production error. Assertion corrected to rejects.toThrow and exact RED reproduced on clean60d012a.
+
+Ruling after full-suite review: initial additive-only footer candidate broke liveGlassTopology's existing scoped one-control input. Explicit dependencies are a valid public scoped-input interface, not an approval switch for material migration. Preserve that interface and default full chain, remove the two newly proposed forced-chain assertions. Initial RED7 includes those two rejected assumptions; final behavioral RED5 is self feedback +4 owned/later exclusions. The initial exact full626 PASS/5 FAIL/3 skips (four baseline +one introduced topology regression) is retained; final source fixes the introduced regression without editing old tests. No Task completion claimed from the initial run.
+
+| Dimension | T3.5 status |
+| --- | --- |
+| unit | Safety target13 PASS; related topology/identity/publication set23 PASS; exact verification follows |
+| function | Offline dependency exclusion/retention and existing revision/loan contracts only; planned scroll-depth/current-focus/idle/exit native behavior NOT_RUN, blocked by material capability |
+| visual | NOT_RUN: approved home recipe and native moving-background optical/overlap/footer review missing |
+| motion | NOT_RUN: no native trace; legacy scrolling/animation preserved |
+| simulation performance | NOT_RUN: no authorized matching simulator/package/trace; no optimization measurement claimed |
+| real-device performance | NOT_RUN: no controlled build/device/three actual active rounds |
+| stability | NOT_RUN: no native idle10s or continuous20min/lifecycle/loan resource observation |
+
+Material/depth goal remains unimplemented, release_ready=false. T3.6 can prepare controlled input/result documentation only, not certify an unapproved consumer. Private receipts /private/tmp/intellideploy-T3.4-T3.6-xWY33v; unrelated WIP retained; no installs/builds/devices/remote operations.
+
+Final T3.5 exact related5 files/23 PASS, exact typecheck PASS, exact full627 PASS/4 pre-existing contract-reference FAIL/3 skips (same four names as T3.4); introduced liveGlassTopology regression fixed and original tests unchanged. Native function/visual/motion/simulation performance/real-device performance/stability all NOT_RUN. Six allowed files staged, no MobileHome/Scope/WIP changes. Safety delivery only, material/depth acceptance remains blocked.

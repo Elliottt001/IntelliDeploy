@@ -23,3 +23,7 @@ test.each(['store','products','community','profile'] as const)('has no current o
   for(const later of plan.order.slice(plan.order.indexOf(card.key)+1))expect(card.inputIds).not.toContain('home-card-prefix:'+later);
  }
 });
+
+test.each(['home-card-prefix:store','home-card-prefix:profile','home-control:products','home-footer-prefix'])('rejects owned/later %s injected as an earlier base input',id=>{
+ expect(()=>homeCardCapturePlan(null,[...base,id])).toThrow('home capture base');
+});

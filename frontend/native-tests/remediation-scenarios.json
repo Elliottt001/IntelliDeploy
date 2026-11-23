@@ -786,6 +786,19 @@
     {
       "name": "home-backdrop",
       "task": "T3.5",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regression": "frontend/tests/homeBackdropScope.test.tsx",
+        "graphRegression": "frontend/tests/homeCardCaptureGraph.test.ts",
+        "materialMigrationStatus": "CLOSED",
+        "dependencyStatus": "NOT_RUN",
+        "missingPrerequisites": ["approved-home-card-MaterialRecipe", "T2.5-native-safe-dynamic-focus-optical-approval"],
+        "legacyCaptureAndScrollLeasesRetained": true,
+        "inputs": ["scroll-no-full-prefix-after-approved-migration", "dynamic-focus-current-revision", "no-self-or-later-input", "idle10s-no-invalid-work", "exit-leases-return-to-baseline"],
+        "functionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"
