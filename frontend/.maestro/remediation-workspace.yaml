@@ -1,0 +1,15 @@
+# Review template only. Inline private child commands into a separately approved
+# per-platform/round input; never run this template with unbound variables.
+appId: ${MAESTRO_APP_ID}
+name: T5.6 controlled workspace acceptance
+---
+- {"assertTrue":"${MOBILE_WORKSPACE_INPUT_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_WORKSPACE_TARGET_ENV == \"local\" || MOBILE_WORKSPACE_TARGET_ENV == \"boe\"}"}
+- {"assertTrue":"${MOBILE_WORKSPACE_SOURCE_BUILD_DEVICE_SCOPE_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_WORKSPACE_SOURCE_FIXTURE_FLOW}","env":{"WORKSPACE_ROUND":"${MOBILE_WORKSPACE_ROUND}","WORKSPACE_DATA_MODE":"source-fixture-only","WORKSPACE_REQUIRED_ACTIONS":"mibo-11,folder-2,folder-reverse,folder-scroll-to"}}}
+- {"assertTrue":"${MOBILE_WORKSPACE_REAL_DATA_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_WORKSPACE_REAL_FLOW}","env":{"WORKSPACE_ROUND":"${MOBILE_WORKSPACE_ROUND}","WORKSPACE_MINIMUM_ACTIVE_MS":"10000","WORKSPACE_DATA_MODE":"controlled-real-api","WORKSPACE_REQUIRED_ACTIONS":"latest-draft-flush,flush-failure,idempotent-submit,real-job-events,cancel,resume,late-401,long-conversation-anchor,keyboard,folder-reverse,favorites,recent,notifications"}}}
+- {"runFlow":{"when":{"true":"${MOBILE_WORKSPACE_DELIVERY_APPROVED == \"true\"}"},"file":"${MOBILE_WORKSPACE_DELIVERY_FLOW}","env":{"WORKSPACE_ROUND":"${MOBILE_WORKSPACE_ROUND}","WORKSPACE_MINIMUM_ACTIVE_MS":"10000","WORKSPACE_REQUIRED_ACTIONS":"real-delivery,external-link-return,no-implicit-restart"}}}
+# Review and approve stability as independent inputs, not part of a 10s round.
+- {"runFlow":{"when":{"true":"${MOBILE_WORKSPACE_CONTINUOUS_APPROVED == \"true\"}"},"file":"${MOBILE_WORKSPACE_CONTINUOUS_FLOW}","env":{"WORKSPACE_MINIMUM_CONTINUOUS_MS":"1200000","WORKSPACE_BACKGROUND_CYCLES":"5","WORKSPACE_IMPLICIT_RESTART_ALLOWED":"false"}}}
+- {"runFlow":{"when":{"true":"${MOBILE_WORKSPACE_RESTART_APPROVED == \"true\"}"},"file":"${MOBILE_WORKSPACE_RESTART_FLOW}","env":{"WORKSPACE_EXPLICIT_RESTART_REQUIRED":"true"}}}

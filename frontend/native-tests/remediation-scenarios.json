@@ -1251,6 +1251,23 @@
     {
       "name": "workspace-integration",
       "task": "T5.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-workspace.yaml",
+      "evidenceMapping": {
+        "formalFrames": ["page46:845:3479", "page47:846:3544", "page48:849:3608", "page49:849:3705", "page50:849:3794", "page51:849:3883", "page52:849:3972", "page53:852:4061", "page54:852:4150", "page55:852:4242", "page56:168:6299", "page57:380:147", "page58:852:4391"],
+        "subscenarios": ["source-fixture", "real-workspace", "real-delivery"],
+        "roundPolicy": "EACH_SUBSCENARIO_PLATFORM_ROUND_INDEPENDENT_NO_AVERAGING",
+        "fixturePolicy": "SOURCE_FIXTURE_ONLY_NEVER_REAL_JOB_OR_DELIVERY_EVIDENCE",
+        "deliveryPolicy": "SEPARATE_APPROVAL_AND_RETURN_WITHOUT_IMPLICIT_RESTART",
+        "stabilityPolicy": "CONTINUOUS_20MIN_FIVE_LIFECYCLE_CYCLES_AND_SEPARATE_EXPLICIT_RESTART",
+        "dependencyStatus": "BLOCKED_PENDING_T2.5_T5.4_T5.5",
+        "nativeFunctionStatus": "NOT_RUN",
+        "visualStatus": "NOT_RUN",
+        "motionStatus": "NOT_RUN",
+        "simulationPerformanceStatus": "NOT_RUN",
+        "realDevicePerformanceStatus": "NOT_RUN",
+        "stabilityStatus": "NOT_RUN"
+      },
       "platforms": [
         "android",
         "ios"
