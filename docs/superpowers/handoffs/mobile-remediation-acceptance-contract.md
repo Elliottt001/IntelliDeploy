@@ -1044,3 +1044,18 @@ Machine-readable frozen contract (contractHash is SHA-256 of JSON.stringify of t
   "contractHash": "d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891"
 }
 ```
+
+## Pending Human Review Package - 2026-11-23
+
+The offline reference/hash check passes for all134 frozen references. The machine-readable candidate above is unchanged, including its four null approval fields. Completing offline implementation is not approval of these policies. Review the following scopes separately against contractHash d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891:
+
+| Scope | Decision required | Current status |
+| --- | --- | --- |
+| performance | Actual-refresh deadline1000/Hz; missed-deadline ratio <=0.05; consecutive late frames <=3; preserve existing60Hz lower line | REVIEW_REQUIRED |
+| input | Native touch/display clock alignment; p95 <=100ms and max <=200ms; complete per-device/per-round input and >=10s activity | REVIEW_REQUIRED |
+| material | Per-component source/product visual differences, five widths/Android dp/large fonts; do not grant a blanket rendering exception | REVIEW_REQUIRED |
+| motion | First-play duration relative error <=0.05, exact source curves,0/25/50/75/100% shape, interruption/reversal/touch/prototype semantics | REVIEW_REQUIRED |
+
+Each eventual private approval record must supply status=APPROVED, this contractHash, exact scope, nonempty reviewer, real ISO timestamp at, and SHA-256 evidenceHash of the reviewed evidence. Do not prefill reviewer/time/evidence or put credentials here. A record makes prerequisites approved, not native verification PASS. Source/input/registry changes require matching scoped review; private complete-input approval additionally binds the exact flow, expanded registry row, source, task/scenario/device/platform/appId/round as documented in mobile-remediation-progress.md.
+
+The user's164:6118 -> /chatbot approval is T1.3 route semantics only. The five billing Web fixture differences have a separate HUMAN_ACCEPTED_LOCAL_EXCEPTION; original pixel FAILs remain. Neither decision fills these four policy scopes or approves native geometry, material, playback, latency, stability or release. No stage exit/build/install/production operation is authorized by this package.
