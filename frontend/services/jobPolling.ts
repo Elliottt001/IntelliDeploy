@@ -1,5 +1,7 @@
 import { ApiError, type components } from '@intellideploy/api-client';
 
+import {sameContent} from './scopedContentStore';
+
 type Snapshot = components['schemas']['JobSnapshot'];
 type PollingOptions<T> = {
   readJob: (jobId: string, signal?: AbortSignal) => Promise<T>;
@@ -67,4 +69,15 @@ export function subscribeJob<T extends {status:string}=Snapshot>(jobId: string, 
   });
   void read();
   return stop;
+}
+
+// The poller still delivers every snapshot. Only the secondary detail request
+// is skipped, and a failed/aborted attempt never acknowledges a revision.
+export function refreshOnJobRevision(initial: Snapshot, refresh: (value: Snapshot, signal: AbortSignal) => Promise<void>) {
+  let acknowledged = initial;
+  return async (value: Snapshot, signal: AbortSignal) => {
+    if (signal.aborted || sameContent(acknowledged, value)) return;
+    await refresh(value, signal);
+    if (!signal.aborted) acknowledged = value;
+  };
 }

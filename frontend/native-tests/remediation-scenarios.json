@@ -1470,10 +1470,9 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
-        "Explicit local/BOE environment/device/input approval",
-        "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
-        "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
-        "Native A/B probe requires separately approved alternative and matching source/material scope"
+        "Approved local/BOE accounts A/B and real library, notifications and ordered Job events; matching loaded package",
+        "Same-session blur/refocus with held refresh, A-to-B while unfocused, delayed A response/401 and unchanged revision identity",
+        "Real cancel/resume, offline backoff, foreground abort/retry and changed revision detail reads; capture interaction and 20min lifecycle separately"
       ],
       "windows": {
         "minimumActiveMs": 10000,

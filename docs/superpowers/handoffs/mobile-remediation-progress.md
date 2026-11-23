@@ -1135,3 +1135,19 @@ Base `df68b0d`, clean index/tree. Source snapshot PASS `549ba97a7e89f9e1a6df61b6
 | stability | NOT_RUN: no continuous/lifecycle/restart evidence |
 
 Private receipts `/private/tmp/intellideploy-stage6-next.YHUjT5`. No separately authorized local Metro export or native build; no actual module exclusion, size or startup gain claimed. Required to close: authorized Android/iOS export including source maps and exact source/map/bundle hashes, then controlled loaded package and startup/visual evidence. T6.5 offline account-boundary work does not consume the unverified module graph or change the platform entries. `release_ready=false`.
+
+## 2026-11-23 T6.5 Session-scoped focus refresh (offline delivery)
+
+Base `55cfadd`, clean index/tree. Source snapshot PASS `cc094d32a0f7adac037409590620f2d2fc9e03d196e4ce60c0b01456f85d38f7`, build/bundle hashes null. Library and notifications retain same-scope rows through refocus, invalidate both visible state and request epochs on session replacement (even while blurred), and reuse identical rows; no token persistence. Library keeps a loaded tail when refreshed head IDs and next cursor remain stable, otherwise replaces the invalidated tail. Detail retains its authorized same-route view during refocus; route/account transitions reset protected state and reject late work. The Job poller still reports every observation; only identical acknowledged snapshots suppress the secondary detail read. Failed/aborted detail refreshes are retryable. Existing drafts, pagination and notification concurrency limits are unchanged.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 3 initial assertions plus one notification refocus assertion; GREEN 5 target / 33 including polling, library, draft and safety sentinels; typecheck PASS |
+| function | PASS offline: refocus without clear, expansion and reference retention, account replacement/late read, notification blur boundary, unchanged/change/terminal observations, aborted/failed detail retry. Native double-account, actual Job and API flows NOT_RUN |
+| visual | NOT_RUN: no controlled native initial/refresh/error/empty state review |
+| motion | NOT_RUN: no native focus/return, scroll anchor or keyboard recording |
+| simulation performance | NOT_RUN: no controlled matching simulator and commit/interaction trace |
+| real-device performance | NOT_RUN: no matching loaded package, identified devices or active rounds |
+| stability | NOT_RUN: no continuous/lifecycle/restart evidence |
+
+Private receipts `/private/tmp/intellideploy-stage6-next.YHUjT5`. No service, database, device, export, build, install or remote operation. T6.6 offline resource accounting does not consume native acceptance of these caches. `release_ready=false`.

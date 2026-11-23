@@ -15,8 +15,9 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { ApiError, type components } from "@intellideploy/api-client";
 import { authAPI, phase1Api } from "../../services/api";
+import {sameContent} from "../../services/scopedContentStore";
 import {draftBuffer} from "../../services/draftBuffer";
-import { subscribeJob } from "../../services/jobPolling";
+import { refreshOnJobRevision, subscribeJob } from "../../services/jobPolling";
 import {
   clearDraft,
   readDraft,
@@ -174,14 +175,21 @@ function LatestReply({
 }
 
 export default function AppDetailScreen({ appId }: { appId: string }) {
+  return <ScopedAppDetail key={appId} appId={appId} />;
+}
+
+function ScopedAppDetail({ appId }: { appId: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [conversationExpanded, setConversationExpanded] = useState(false);
   const [phasesExpanded, setPhasesExpanded] = useState(false);
   const [managementOpen, setManagementOpen] = useState(false);
-  const [app, setApp] = useState<components["schemas"]["AppDetail"] | null>(
+  const [app, setAppValue] = useState<components["schemas"]["AppDetail"] | null>(
     null,
   );
+  const setApp = useCallback((value: components["schemas"]["AppDetail"] | null) => {
+    setAppValue(previous => sameContent(previous, value) ? previous : value);
+  }, []);
   const [content, setContent] = useState("");
   const [draftKey, setDraftKey] = useState("");
   const [focused, setFocused] = useState(false);
@@ -223,23 +231,27 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
     [appId, router],
   );
   const reload = useCallback(async () => {
+    const scope = focusScope.current;
+    if (!scope) return;
     const detail = await phase1Api.getApp(appId);
-    if (mounted.current) setApp(detail);
-  }, [appId]);
+    if (mounted.current && scope === focusScope.current) setApp(detail);
+  }, [appId, setApp]);
   const restore = useCallback(
     async (signal?: AbortSignal) => {
       const scope = focusScope.current;
       try {
         const token = await authAPI.getToken();
-        if (!token) return;
+        if (!token || !mounted.current || signal?.aborted || scope !== focusScope.current) return;
         const user = (await authAPI.getMe()).data;
+        if (token !== await authAPI.getToken() || !mounted.current || signal?.aborted || scope !== focusScope.current) return;
         const key = `intellideploy:${user.id}:message:${appId}`;
         await draftBuffer.dispose(key);
+        if (!mounted.current || signal?.aborted || scope !== focusScope.current) return;
         const [detail, draft] = await Promise.all([
           phase1Api.getApp(appId, signal),
           readDraft(key),
         ]);
-        if (!mounted.current || signal?.aborted || scope !== focusScope.current || token !== await authAPI.getToken()) return;
+        if (token !== await authAPI.getToken() || !mounted.current || signal?.aborted || scope !== focusScope.current) return;
         setApp(detail);
         currentDraftKey.current = key;
         latestInput.current = {content: draft?.content ?? '', revision: 0};
@@ -253,7 +265,7 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
         else setError(exc instanceof Error ? exc.message : "无法读取应用");
       }
     },
-    [appId, login],
+    [appId, login, setApp],
   );
   const retryLoad = useCallback(() => {
     setError("");
@@ -266,8 +278,8 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
       focusScope.current = scope;
       mounted.current = true;
       setFocused(true);
-      setApp(null);
-      setDraftKey(""); setContent(''); currentDraftKey.current = ''; latestInput.current = {content: '', revision: 0};
+      // Keep the last same-session detail and draft visible while focus refreshes.
+      setDraftKey("");
       setError("");
       setNetworkError("");
       setBusy(submitting.current);
@@ -286,13 +298,14 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
 
   useEffect(() => {
     const unsubscribe = authAPI.subscribe(() => {
-      if (!mounted.current) return;
-      focusScope.current = Symbol();
+      focusScope.current = mounted.current ? Symbol() : null;
       const key = currentDraftKey.current; currentDraftKey.current = '';
       latestInput.current = {content: '', revision: 0};
-      setApp(null); setDraftKey(''); setContent(''); setError('');
+      setApp(null); setDraftKey(''); setContent(''); setError(''); setNetworkError('');
+      setConversationExpanded(false); setPhasesExpanded(false); setManagementOpen(false);
+      setEpoch(value => value + 1);
       if (key) void draftBuffer.dispose(key).catch(() => {});
-      void restore();
+      if (mounted.current) void restore();
     });
     const listener = AppState.addEventListener('change', state => {
       const key = currentDraftKey.current, scope = focusScope.current;
@@ -301,29 +314,31 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
       });
     });
     return () => {unsubscribe(); listener.remove();};
-  }, [restore]);
+  }, [restore, setApp]);
 
   useEffect(() => {
-    if (!focused || !job) return;
+    if (!focused || !draftKey || !job) return;
     const scope = focusScope.current;
+    const refresh = refreshOnJobRevision(job, async (_snapshot, signal) => {
+      if (scope !== focusScope.current) return;
+      const detail = await phase1Api.getApp(appId, signal);
+      if (mounted.current && !signal.aborted && scope === focusScope.current) setApp(detail);
+    });
     return subscribeJob(
       job.id,
-      async (_snapshot, signal) => {
-        const detail = await phase1Api.getApp(appId, signal);
-        if (mounted.current && !signal.aborted && scope === focusScope.current) {
-          setApp(detail);
-          setNetworkError("");
-        }
+      async (snapshot, signal) => {
+        if (scope !== focusScope.current) return;
+        await refresh(snapshot, signal);
+        if (!signal.aborted && scope === focusScope.current) setNetworkError("");
       },
       {
         readJob: phase1Api.getJob,
         appState: AppState,
         onUnauthorized: () => {if (scope === focusScope.current) login();},
-        onError: () =>
-          setNetworkError("网络连接暂时中断，正在重试。任务进度仍保存在平台。"),
+        onError: () => {if (scope === focusScope.current) setNetworkError("网络连接暂时中断，正在重试。任务进度仍保存在平台。");},
       },
     );
-  }, [focused, job?.id, appId, login, epoch]);
+  }, [focused, draftKey, job?.id, appId, login, epoch, setApp]);
 
   async function rereadAfterConflict(scope: symbol | null) {
     setEpoch((value) => value + 1);
