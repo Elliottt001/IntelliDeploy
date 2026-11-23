@@ -1574,6 +1574,7 @@
     {
       "name": "full-design",
       "task": "T7.3",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1581,8 +1582,10 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
+        "Valid T7.2 disposition before consuming runtime evidence; Web and native results remain separate",
         "Explicit local/BOE environment/device/input approval",
         "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
+        "Per-tuple 0/25/50/75/100 percent and continuous timing, rapid reversal/interruption, high-frame-rate 63ms reactions; separate 45 auxiliary images",
         "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",
         "20min continuous,5 foreground/background cycles and independent restart for stability",
         "Approved task-specific input overlay and private real data; no input overlay means NOT_RUN"

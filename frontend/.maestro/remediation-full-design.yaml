@@ -1,0 +1,9 @@
+# Manual orchestration only. Use an approved local/BOE package and the private
+# child for the current platform/width/font/round. Device tooling and humans
+# capture and review separate pixel, continuous motion, and product receipts.
+# For collection inline the reviewed commands into the bound round overlay.
+appId: ${MAESTRO_APP_ID}
+name: T7.3 controlled full design input
+---
+- {"assertTrue":"${MOBILE_FULL_DESIGN_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_FULL_DESIGN_FLOW}"}}

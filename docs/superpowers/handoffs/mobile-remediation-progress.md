@@ -1201,3 +1201,19 @@ Base `92763d9`; source `0a3d5b0a82c45d59a71e9ab09d1aa2df06b664b31b2f3a4036552660
 | stability | NOT_RUN: no actual graphics-resource/lifecycle evidence |
 
 See [probe results](mobile-remediation-native-probe-results.md). T7.3 can verify source and tool refusal offline only; runtime acceptance needs a valid T7.2 disposition plus its own controlled design/real-data evidence. No remote/API/device/DB/build/install; `release_ready=false`.
+
+## 2026-11-23 T7.3 Complete design coverage (runtime NOT_RUN; source audit and offline gate delivered)
+
+Base `22eb823`; source `bccadcdb39e525a4a109962921f183d56f2b37dbcc6d1154d81c657592aa7f8e` → `c3d413ffd4c2dc52791fc13d4aec740e8b23a8994b9a3a1304f66eefb8c7db4c`, source PASS; package/embedded/loaded bundle hashes null. Verified 26 frame IDs, five widths, exact 98 tuple keys, event counts and 11 curve tuples, including four authored 63.3079ms reactions. Source data and passing historical reference hashes do not approve runtime mappings or optics.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 platform assertions: partial actions yielded a draft flow; GREEN 11/11; source-enabled full suite 114 files, 729 PASS / 3 existing skips; typecheck PASS |
+| function | Offline missing-overlay refusal and source coverage PASS; Web/native runtime and real API/Job/safety routes NOT_RUN |
+| visual | NOT_RUN: no 260 native frame/width cells, auxiliary review, Android dp, large text or optics receipts; historical strict 2 PASS / 24 FAIL unchanged |
+| motion | NOT_RUN: no native or Web runtime mapping/playback, continuous/interrupted/rapid reversal recordings or high-frame-rate short reactions |
+| simulation performance | NOT_RUN: no matched simulator/package/trace |
+| real-device performance | NOT_RUN: no matching physical scope or calibrated rounds |
+| stability | NOT_RUN: no lifecycle/continuous/restart receipts |
+
+[Design results](mobile-remediation-design-results.md) and private per-identity status index recorded; no staging of private receipts. Contract and per-tuple approvals still REVIEW_REQUIRED and the generic raw-evidence verifier is not calibrated to emit a device PASS. T7.2 runtime disposition is absent, so T7.3 runtime and T7.4 consumption remain blocked. No export/build/install, API, DB, device or remote operations; no T7.4 or stage exit; `release_ready=false`.

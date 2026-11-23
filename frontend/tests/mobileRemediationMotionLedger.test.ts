@@ -1,8 +1,38 @@
 import {expect, test} from 'vitest';
-import {sourceMotions, getSourceMotion} from '../design/sourceMotionEvidence';
+import {sourceMotions, getSourceMotion, sourceMotionFrameIds, type SourceMotion} from '../design/sourceMotionEvidence';
+import {acceptanceContract} from '../scripts/mobile-remediation-contract.mjs';
+import {compileScenarioInput, loadScenarioRegistry} from '../scripts/mobile-remediation-evidence.mjs';
 import {motionRecipe, productMotionRecipe} from '../design/runtime/motionRecipes';
 import {sampleSourceEasing} from '../features/navigation/sourceMotionPolicy';
 import {buildMotionLedger} from '../scripts/mobile-remediation-motion-ledger.mjs';
+
+test.each(['android', 'ios'])('full design on %s requires private complete input, not a subset of route taps', platform => {
+  const scenario = loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'full-design');
+  expect(compileScenarioInput({scenario, appId: 'example.offline', platform})).toMatchObject({status: 'NOT_RUN', flow: null, commands: []});
+});
+
+test('source identities and transient reaction timing are preserved without runtime sign-off', () => {
+  const contract = acceptanceContract();
+  const ledger = buildMotionLedger();
+  expect(new Set(sourceMotionFrameIds).size).toBe(26);
+  expect(sourceMotionFrameIds).toEqual(contract.requiredFrames);
+  expect(contract.widths).toEqual([320, 360, 375, 390, 430]);
+  expect(ledger).toMatchObject({sourceStatus: 'PASS', status: 'REVIEW_REQUIRED'});
+  const rows: (SourceMotion & {runtimeStatus: string})[] = ledger.rows;
+  expect(rows.every(row => ['NOT_RUN', 'REVIEW_REQUIRED'].includes(row.runtimeStatus))).toBe(true);
+  const eventCounts = rows.reduce<Record<string, number>>((counts, {event}) => {
+    counts[event] = (counts[event] ?? 0) + 1;
+    return counts;
+  }, {});
+  expect(eventCounts).toEqual({ON_CLICK: 36, ON_HOVER: 45, ON_PRESS: 5, DRAG: 2, AFTER_TIMEOUT: 10});
+  expect(new Set(rows.map(row => row.easingType))).toEqual(new Set([
+    'IN_CUBIC', 'GENTLE_SPRING', 'CUSTOM_SPRING', 'INOUT_CUBIC', 'SPRING_PRESET_THREE', null,
+  ]));
+  expect(new Set(rows.map(row => JSON.stringify([row.easingType, row.easingFunction]))).size).toBe(11);
+  const shortReactions = rows.filter(row => row.durationMs > 0 && row.durationMs < 64);
+  expect(shortReactions.map(row => row.nodeId)).toEqual(['270:26760', '825:6884', '228:19794', '228:19791']);
+  for (const row of shortReactions) expect(row.durationMs).toBe(63.307903707027435);
+});
 
 test('retains all 98 complete tuples and two nodes sharing an interactionId', () => {
   const ledger = buildMotionLedger();
