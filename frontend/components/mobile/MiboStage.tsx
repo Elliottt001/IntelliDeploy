@@ -2,6 +2,7 @@ import {jobSourceFrame} from '../../features/chatbot/jobSourceFrames';
 import {SourceRouteNode} from './sourceRouteShared';
 import {
   Animated,
+  AppState,
   Image,
   Platform,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
 } from "react-native";
 import {
   useEffect,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -36,6 +38,7 @@ import {
   type SourceTransitionReason,
 } from "../../features/navigation/sourceMotionPolicy";
 import { useSourceMotion } from "./useSourceMotion";
+import { motionRecipe } from "../../design/runtime/motionRecipes";
 
 export const miboStageFigmaEvidence = {
   frameIds: [
@@ -138,6 +141,7 @@ type MiboPresentation = {
 
 type MiboTransition = {
   id: number;
+  direction?: 0 | 1;
   from: MiboCompositionSnapshot;
   to: MiboCompositionSnapshot;
   motion: SourceMotion;
@@ -324,12 +328,77 @@ function resolvedPresentation(
   };
 }
 
+// Native modules are loaded only by native consumers; Web retains its oracle.
+function nativeAnimation() {
+  return require('react-native-reanimated') as typeof import('react-native-reanimated');
+}
+function useMiboMotion(transition: MiboTransition | null) {
+  if (Platform.OS === 'web') return useSourceMotion(transition?.motion ?? null);
+  const {usePlatformMotion} = require('./usePlatformMotion.native') as typeof import('./usePlatformMotion.native');
+  const {scheduleOnUI} = require('react-native-worklets') as typeof import('react-native-worklets');
+  const recipe = useMemo(() => transition ? motionRecipe(transition.motion) : {
+    key: 'mibo:idle', sourceKeys: [], durationMs: 0, delayMs: 0, curve: {type: 'NONE', values: []},
+  }, [transition?.motion]);
+  const done = useRef<(() => void) | undefined>(undefined);
+  const handle = usePlatformMotion(recipe, {onEvent: event => {if (event.type === 'settled') {const fn = done.current; done.current = undefined; fn?.();}}});
+  const direction = transition?.direction ?? 1;
+  const start = useCallback((fn?: () => void) => {
+    done.current = fn;
+    // A new endpoint pair starts at its captured pose. Same-pair reversal keeps
+    // both UI progress and velocity in the existing T3.1 handle.
+    if (transition?.direction === undefined) scheduleOnUI(() => {'worklet'; handle.progress.value = 0;});
+    handle.to(direction);
+  }, [transition?.id]);
+  return {progress: handle.progress, start, getCurrentValue: () => handle.progress.value};
+}
+function useNativeMiboStyles(transition: MiboTransition | null, current: MiboCompositionSnapshot,
+  progress: import('react-native-reanimated').SharedValue<number>, width: number, height: number): MiboMotionStyles {
+  const {useAnimatedStyle} = nativeAnimation();
+  // Resolve source evidence once at state boundaries. Worklets close over only
+  // these bounded numeric values, never the source tree, text, or layout parser.
+  const base = rawPresentation(current, width);
+  const target = transition ? rawPresentation(transition.to, width) : base;
+  const start = transition?.startPresentation ?? base;
+  const matching = start.character.name === target.character.name;
+  const statusMatches = !!(start.status && target.status && start.status.name === target.status.name);
+  const slide = transition?.motion.transition === 'SLIDE_FROM_BOTTOM';
+  const active = !!transition;
+  const currentStyle = useAnimatedStyle(() => ({transform: [{translateY: active && slide ? height * (1 - progress.value) : 0}]}));
+  const characterStyle = useAnimatedStyle(() => {
+    const p = active && matching && !slide ? progress.value : 1;
+    const x = start.character.left + (target.character.left - start.character.left) * p;
+    const y = start.character.top + (target.character.top - start.character.top) * p;
+    return {transformOrigin: 'top left', transform: [{translateX: x - base.character.left}, {translateY: y - base.character.top},
+      {scaleX: (start.character.width + (target.character.width - start.character.width) * p) / base.character.width},
+      {scaleY: (start.character.height + (target.character.height - start.character.height) * p) / base.character.height}],
+      opacity: start.character.opacity + (target.character.opacity - start.character.opacity) * p};
+  });
+  const statusStyle = useAnimatedStyle(() => {
+    const p = active && statusMatches && !slide ? progress.value : 1;
+    return {transform: [{translateX: statusMatches ? start.status!.x + (target.status!.x - start.status!.x) * p - (base.status?.x ?? 0) : 0},
+      {translateY: statusMatches ? start.status!.y + (target.status!.y - start.status!.y) * p - (base.status?.y ?? 0) : 0}],
+      opacity: statusMatches ? start.status!.opacity + (target.status!.opacity - start.status!.opacity) * p : 1};
+  });
+  const retained = transition?.retainedPresentation;
+  const old = transition ? rawPresentation(transition.from, width) : base;
+  const retainedStatusMatches = !!(retained?.status && old.status && retained.status.name === old.status.name);
+  return {currentStyle, characterStyle, statusStyle,
+    previousStatusStyle: retainedStatusMatches ? {transform: [{translateX: retained!.status!.x - old.status!.x},
+      {translateY: retained!.status!.y - old.status!.y}], opacity: retained!.status!.opacity} : undefined,
+    previousStyle: retained ? {transform: [{translateY: retained.translateY}]} : undefined,
+    previousCharacterStyle: retained ? {transformOrigin: 'top left', transform: [{translateX: retained.character.left - old.character.left},
+      {translateY: retained.character.top - old.character.top}, {scaleX: retained.character.width / old.character.width}, {scaleY: retained.character.height / old.character.height}], opacity: retained.character.opacity} : undefined,
+  };
+}
+
 function SourceArt({
   source,
   nodeId,
   style,
   testID,
+  motionStyle,
 }: {
+  motionStyle?: object;
   source: ImageSourcePropType;
   nodeId: keyof typeof miboRenderEvidence.images;
   style: object;
@@ -337,9 +406,9 @@ function SourceArt({
 }) {
   const node = miboRenderEvidence.images[nodeId],
     uv = node.paintTransform;
-  return (
+  const content = (
     <SourceRouteNode sourceNodeId={nodeId}
-      style={[
+      style={Platform.OS === 'web' ? [
         {
           display: node.visible ? "flex" : "none",
           overflow: "hidden",
@@ -347,8 +416,8 @@ function SourceArt({
           mixBlendMode: node.blendMode === "DARKEN" ? "darken" : "normal",
         },
         style,
-      ]}
-      testID={testID}
+      ] : StyleSheet.absoluteFill}
+      testID={Platform.OS === 'web' ? testID : undefined}
     >
       <Image
         source={source}
@@ -364,6 +433,9 @@ function SourceArt({
       />
     </SourceRouteNode>
   );
+  if (Platform.OS === 'web') return content;
+  const NativeView = nativeAnimation().default.View;
+  return <NativeView testID={testID} style={[{display: node.visible ? 'flex' : 'none', overflow: 'hidden', mixBlendMode: node.blendMode === 'DARKEN' ? 'darken' : 'normal', opacity: node.opacity}, style, motionStyle]}>{content}</NativeView>;
 }
 
 function MiboComposition({
@@ -409,8 +481,10 @@ function MiboComposition({
         : sources.successCat
       : sources.workingCat;
 
+  const AnimationView = Platform.OS === 'web' ? Animated.View : nativeAnimation().default.View;
+  const AnimationText = Platform.OS === 'web' ? Animated.Text : nativeAnimation().default.Text;
   return (
-    <Animated.View
+    <AnimationView
       {...(visualOnly
         ? Platform.OS === "web"
           ? { "aria-hidden": true }
@@ -505,10 +579,11 @@ function MiboComposition({
                   position: "absolute",
                   top: value.transform.m12 - 137,
                   width: value.size.x,
-                  ...(value.sourceNodeId === primaryCharacter.sourceNodeId
+                  ...(Platform.OS === 'web' && value.sourceNodeId === primaryCharacter.sourceNodeId
                     ? characterStyle
                     : {}),
                 }}
+                motionStyle={Platform.OS !== 'web' && value.sourceNodeId === primaryCharacter.sourceNodeId ? characterStyle : undefined}
                 testID={
                   testID === "mibo-composition-current"
                     ? value.sourceNodeId === primaryCharacter.sourceNodeId
@@ -534,13 +609,13 @@ function MiboComposition({
             />
           </SourceRouteNode>
         ) : (
-          <Animated.Text
+          <AnimationText
             testID={visualOnly ? undefined : titleTestID}
             accessibilityRole={visualOnly ? undefined : "header"}
             style={[styles.title, { marginTop: -85 * artScale }, sourceFrame === "846:3544" && {fontFamily: mobileFontFamilies.medium}, statusStyle]}
           >
             {snapshot.state.title}
-          </Animated.Text>
+          </AnimationText>
         )}
         {snapshot.state.kind === "waiting_user" &&
           Boolean(snapshot.question) && (
@@ -570,7 +645,7 @@ function MiboComposition({
           <View style={styles.replySlot}>{snapshot.reply}</View>
         ) : null}
       </View>
-    </Animated.View>
+    </AnimationView>
   );
 }
 
@@ -606,9 +681,7 @@ export function MiboStage({
   const previousComposition = useRef(current);
   const transitionId = useRef(0);
   const [transition, setTransition] = useState<MiboTransition | null>(null);
-  const { progress, start, getCurrentValue } = useSourceMotion(
-    transition?.motion ?? null,
-  );
+  const { progress, start, getCurrentValue } = useMiboMotion(transition);
   useLayoutEffect(() => {
     const previous = previousComposition.current;
     const previousFrame = getMiboStageLayout(
@@ -620,6 +693,15 @@ export function MiboStage({
     const frameChanged = previousFrame !== currentLayout.sourceFrame;
     const snapshotChanged = previous.snapshotKey !== snapshotKey;
     if (frameChanged || snapshotChanged) {
+      const reverse = Platform.OS !== 'web' && transition && snapshotChanged &&
+        currentLayout.sourceFrame === getMiboStageLayout(transition.from.state, transition.from.hasDetails ?? false, viewport.width, transition.from.sourceFrameHint).sourceFrame;
+      const forward = Platform.OS !== 'web' && transition?.direction === 0 && snapshotChanged && currentLayout.sourceFrame ===
+        getMiboStageLayout(transition.to.state, transition.to.hasDetails ?? false, viewport.width, transition.to.sourceFrameHint).sourceFrame;
+      if ((reverse || forward) && transitionReason !== 'prototype-timer') {
+        setTransition({...transition!, id: ++transitionId.current, direction: reverse ? 0 : 1});
+        previousComposition.current = current;
+        return;
+      }
       const motion =
         previousFrame === "845:3479" && currentLayout.sourceFrame === "846:3544"
           ? getSourceMotion("845:3539", "ON_CLICK", currentLayout.sourceFrame)
@@ -675,7 +757,14 @@ export function MiboStage({
       setTransition((active) => (active?.id === id ? null : active));
     });
   }, [start, transition]);
-  const motionStyles = useMemo<MiboMotionStyles>(() => {
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const listener = AppState.addEventListener('change', state => {if (state !== 'active') setTransition(null);});
+    return () => listener.remove();
+  }, []);
+  const legacyProgress = progress as Animated.Value;
+  const motionStyles = Platform.OS !== 'web' ? useNativeMiboStyles(transition, current, progress as import('react-native-reanimated').SharedValue<number>, viewport.width, viewport.height) : useMemo<MiboMotionStyles>(() => {
+    const progress = legacyProgress;
     if (!transition) return {};
     const target = rawPresentation(transition.to, viewport.width);
     const isSlide = transition.motion.transition === "SLIDE_FROM_BOTTOM";

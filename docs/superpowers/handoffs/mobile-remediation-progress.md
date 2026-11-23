@@ -973,3 +973,24 @@ TDD RED: four runnable behavior failures because existing AppConversationView ha
 | typecheck | PASS: tsc --noEmit exit0 |
 
 Private originals: `/private/tmp/intellideploy-stage5-yOzeqg` (`T5.1-red.log`, `T5.1-create-red.log`, `T5.1-green.log`, `T5.1-full-final.log`, `T5.1-typecheck.log`, source manifests). Source snapshot is PASS, aggregate/package NOT_RUN with artifactHash=null; this does not prove a loaded package. Registry changes only chat-conversation. No collect/verify attempted without controlled inputs. Historical visual failures remain unchanged, release_ready=false. T5.2 may consume the local list contract, not claim native acceptance; T3.1 numeric handle exists and must be checked at current source before consumption.
+
+## 2026-11-23 T5.2 Mibo Fixed Image Geometry And UI Motion
+
+BASE `3d43e99` (T5.1 independent commit). Current T3.1 usePlatformMotion and motionRecipe contracts were checked; product target files were clean. TDD assertion RED3/1 existing safety PASS established missing UI numeric consumption/fixed geometry/retained slide behavior after correcting native module mocks; clip follow-up RED1/4 PASS caught missing inherited clipping/blend and was fixed. Earlier harness import errors remain private, not counted as behavioral RED. Same-pair reverse regression was added against the new implementation and retained its GREEN; no existing behavior was deliberately broken.
+
+Native Mibo consumes the existing source recipe/curve handle, with fixed image dimensions and UV crop at endpoint boundaries. UI worklets change only transform/opacity; source parsing and presentation endpoints are resolved outside frames. Web keeps its existing source oracle. Current/retained layers use native animated View/Text, preserving full source spring/slide duration and source delay. Same-pair reversal reuses progress and velocity through two reversals; a new endpoint pair starts at its captured pose. Previous composition remains visual-only, has no reply/business subtree, is bounded to one and is released at settlement or cancel/background. Source image clip/blend/UV, dynamic background and all11 frames remain intact.
+
+Ruling: jobVisualState/jobSourceFrames already passed all source/real-state mapping contracts and were not rewritten. Prototype-timer input cannot produce business success; real Job subscription stop rejects a late RUNNING read. The regression's substituted native scheduler executes the actual T3.1 hook math and Mibo component styles, not native playback or thread performance. Dynamic ordinary replies remain native Text/ActualReplyText.
+
+| Dimension | T5.2 status |
+| --- | --- |
+| unit | PASS: new5/5; related T3.1/Job/source/polling63/63; source-enabled full106 files,672 PASS/3 existing DTO skips |
+| function | PASS only offline:11 source endpoint layouts, legal Job mappings/timer separation, late-event rejection, fixed images, bounded prior layer, source delay and same-pair reverse numerical continuity; native real Job/cancel/resume and decode/geometry behavior NOT_RUN |
+| visual | NOT_RUN: no native11-state/source-product/five-width/dp/large-font or human review |
+| motion | NOT_RUN: numeric source samples are not native0/25/50/75/100% or continuous reverse/interruption recording |
+| simulation performance | NOT_RUN: no identified matching simulator/package/activity trace; no frame/React fixture performance claim |
+| real-device performance | NOT_RUN: no controlled physical device/embedded-loaded package/calibrated three active rounds |
+| stability | NOT_RUN: no20min continuity/five lifecycle cycles/separate restart/image resource evidence |
+| typecheck | PASS: tsc --noEmit exit0 |
+
+Private receipts remain `/private/tmp/intellideploy-stage5-yOzeqg`; T5.2 source snapshot sourceStatus PASS, overall/package NOT_RUN with artifactHash=null. Only MiboStage, its test, mibo-states row and this append are owned; no install/build/device/remote/API/database/production action or collection occurred. Historical source visual failures unchanged, release_ready=false. T5.3 may consume local input/job presentation contracts; native evidence remains pending. Next check actual per-key storage/operationId, latest input/flush failure and A/B scope before implementing buffer.

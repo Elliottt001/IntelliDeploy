@@ -1172,7 +1172,9 @@
         "Explicit local/BOE environment/device/input approval",
         "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
         "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
-        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default",
+        "Native11-source-state fixture and independently approved real Job sequence; no prototype timeout drives business success",
+        "Record0/25/50/75/100%, full durations/delays, continuous reverse/interruption, decode/React commits and retained composition release"
       ],
       "windows": {
         "minimumActiveMs": 10000,
@@ -1183,7 +1185,23 @@
       "coverageStatus": "NOT_RUN",
       "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
       "actionSet": "actions-3",
-      "sourceSet": "sourceKeys-2"
+      "sourceSet": "sourceKeys-2",
+      "offlineEvidence": {
+        "regression": "tests/miboPlatformMotion.test.tsx",
+        "sourceFrames": 11,
+        "claims": [
+          "fixed image decode/layout geometry; native UI transform/opacity",
+          "full source1250ms spring and800ms slide/delay; same-pair twice-reverse pose/velocity",
+          "one visual-only retained composition; settle/cancel/background release",
+          "source frame fixture separate from legal Job states and late-event subscription rejection"
+        ],
+        "nativeFunction": "NOT_RUN",
+        "visual": "NOT_RUN",
+        "motion": "NOT_RUN",
+        "simulationPerformance": "NOT_RUN",
+        "realDevicePerformance": "NOT_RUN",
+        "stability": "NOT_RUN"
+      }
     },
     {
       "name": "chat-input-draft",
