@@ -1,7 +1,7 @@
 import {FigmaGeometry} from '../../components/mobile/FigmaGeometry';
 import {SourceAvatarMotion} from '../../components/mobile/SourceAvatarMotion';
 import {SourceGlassSurface,sourceSurfacePaintStyle} from '../../components/mobile/glass/SourceGlassSurface';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Animated, Image, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, type GestureResponderHandlers, type ImageSourcePropType, type ViewStyle } from 'react-native';
 import Svg, { Defs, FeDropShadow, Filter, G, Path } from 'react-native-svg';
 import type { FigmaPrimitiveEvidence } from '../../design/figmaComponentEvidence';
@@ -35,11 +35,11 @@ export function CommunitySourceHeading({kind}:{kind:'title'|'subtitle'|'topLabel
   </Svg>
  </View>;
 }
-export function PublicationPreview({card,tall=false}:{card:DiscoveryCardModel;tall?:boolean}) {
+export const PublicationPreview=memo(function PublicationPreview({card,tall=false}:{card:DiscoveryCardModel;tall?:boolean}) {
  const [failed,setFailed]=useState(false);
  return <Image key={card.previewUrl} accessibilityLabel={card.previewUrl&&!failed?`${card.title}预览`:`${card.title}暂无预览`} source={card.previewUrl&&!failed?{uri:card.previewUrl}:neutralArtwork} onError={()=>setFailed(true)} resizeMode={card.previewUrl&&!failed?'cover':'contain'} style={tall?{width:source.preview.size.x,height:source.preview.size.y,borderRadius:source.preview.cornerRadius}:styles.preview} />;
-}
-export function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{copy:CommunityCardCopy;id:string;onAvatarNavigateHome?:()=>void;kind?:'tall'|'standard'|'square'}) {
+});
+export const CommunitySourceCard=memo(function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{copy:CommunityCardCopy;id:string;onAvatarNavigateHome?:()=>void;kind?:'tall'|'standard'|'square'}) {
  const definition=source[kind],surface=communitySurface(definition),square=kind==='square';
  const summary=kind==='tall'?{x:slots.summary.x,y:slots.summary.y,width:slots.summary.width,height:slots.summary.height}:kind==='standard'?{x:source.standardSummary.transform.m02,y:source.standardSummary.transform.m12,width:source.standardSummary.size.x,height:source.standardSummary.size.y}:{x:source.squareSummary.transform.m02,y:source.squareSummary.transform.m12,width:source.squareSummary.size.x,height:source.squareSummary.size.y};
  return <WebDataView testID={`community-source-card-${id}`} dataSet={{sourceGlass:definition.surfaceEffects.some(effect=>effect.rawType==='BACKGROUND_BLUR')?'NOT_IMPLEMENTED':'NONE'}} style={[surface,{width:definition.size.width,height:definition.size.height,borderWidth:0}]}>
@@ -56,7 +56,7 @@ export function CommunitySourceCard({copy,id,kind='tall',onAvatarNavigateHome}:{
    {!square&&!!copy.tags?.length&&<Text style={communityCardStyles.creator}>{copy.tags.join(' · ')}</Text>}
   </ScrollView>}
  </WebDataView>;
-}
+});
 export function CommunitySourceControls({narrow=false,onTop,onSearch,onNotifications}:{narrow?:boolean;onTop?:()=>void;onSearch?:()=>void;onNotifications?:()=>void}){
  const handlers={top:onTop,search:onSearch,bell:onNotifications};
  return <View style={{position:'absolute',left:0,top:narrow?51:0,width:'100%'}}>
@@ -158,7 +158,7 @@ function WebCommunitySourceRail({cards,onAvatarNavigateHome,featured}:CommunityR
   <Animated.View testID="community-indicator-handle" style={{width:source.indicatorHandle.size.x,height:source.indicatorHandle.size.y,borderRadius:source.indicatorHandle.cornerRadius,backgroundColor:source.indicatorHandle.textColor??'#7F80A1',transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[0,source.indicatorTarget.transform.m02-source.indicatorHandle.transform.m02]})}]}}/>
  </View></View>;
 }
-export default function DiscoveryCard({card,kind='tall',onOpen}:{card:DiscoveryCardModel;kind?:'tall'|'standard'|'square';onOpen:()=>void}) {
+const DiscoveryCard=memo(function DiscoveryCard({card,kind='tall',onOpen}:{card:DiscoveryCardModel;kind?:'tall'|'standard'|'square';onOpen:()=>void}) {
  const definition=source[kind];const tall=kind==='tall';
  const surface=communitySurface(definition);
  return <Pressable accessibilityRole="button" accessibilityLabel={`查看${card.title}，${card.creator}，${card.summary}，${card.availability}`} onPress={onOpen} testID={`discovery-publication-${card.id}`} style={[surface,styles.card,{width:definition.size.width,height:definition.size.height},tall&&{padding:0,borderWidth:0}]}>
@@ -182,7 +182,8 @@ export default function DiscoveryCard({card,kind='tall',onOpen}:{card:DiscoveryC
    <Text style={styles.availability}>{card.availability}</Text>
   </>}
  </Pressable>;
-}
+});
+export default DiscoveryCard;
 export const communityCardStyles=StyleSheet.create({
  title:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.cardTitle.fontSize,lineHeight:source.cardTitle.lineHeight.value,color:source.cardTitle.textColor},
  creator:{fontFamily:mobileFontFamilies.pingFang,fontWeight:'500',fontSize:source.creatorLine.fontSize,lineHeight:source.creatorLine.lineHeight.value,color:source.creatorLine.textColor},

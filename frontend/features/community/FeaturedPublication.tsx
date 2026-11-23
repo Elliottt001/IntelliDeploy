@@ -1,4 +1,5 @@
 import {SourceGlassSurface} from '../../components/mobile/glass/SourceGlassSurface';
+import {memo} from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import Svg,{ClipPath,Defs,FeGaussianBlur,Filter,G,Image,Rect} from 'react-native-svg';
 import { mobileAssets } from '../../design/generated/mobileAssetManifest';
@@ -6,7 +7,7 @@ import { communityEvidence as source } from './communityEvidence';
 import { communitySurface, communityCardStyles } from './DiscoveryCard';
 import type { DiscoveryCardModel } from './communityViewModel';
 const decoration=mobileAssets['825:6573:175'].source as ImageSourcePropType;
-export default function FeaturedPublication({card,onOpen}:{card?:DiscoveryCardModel;onOpen?:()=>void}) {
+const FeaturedPublication=memo(function FeaturedPublication({card,onOpen}:{card?:DiscoveryCardModel;onOpen?:()=>void}) {
  const identity=card?.id??'unavailable';
  const {featuredContent,decoration:art,decorationContainer:container,glow}=source;
  const matrix=art.transform;const fill=art.fillPaints[0].transform;
@@ -30,5 +31,6 @@ export default function FeaturedPublication({card,onOpen}:{card?:DiscoveryCardMo
    <Text style={[communityCardStyles.featuredCaption,{position:'absolute',left:featuredContent.transform.m02,top:featuredContent.transform.m12+source.availabilitySlot.transform.m12}]}>{card?.availability??'排名与通知暂未开放'}</Text>
   </View>
  </Pressable>;
-}
+});
+export default FeaturedPublication;
 const styles=StyleSheet.create({card:{width:'100%',minHeight:44,minWidth:44,maxWidth:source.featured.size.width}});

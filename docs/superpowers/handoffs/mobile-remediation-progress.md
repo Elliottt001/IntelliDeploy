@@ -916,3 +916,22 @@ Ruling: the plan lists useCommunityPosts as a permitted modification, but its re
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The `community-feed` row marks every device-dependent field `NOT_RUN_NO_DEVICE`; no collect/verify command was attempted. No dependency, build, install, remote/API/database, deployment or production operation occurred.
+
+## 2026-11-23 T4.5 Market Presentation Migration
+
+BASE `a6b0f3c`. All planned product paths were clean at entry; unrelated `communityEvidence.ts`, home and native-render WIP remained untouched. TDD RED produced one behavioral failure after the exact reaction/avatar/preview/text contracts passed: changing only page child content rebuilt the static community atmosphere. GREEN moves the atmosphere into a viewport-keyed memo boundary and memoizes stable publication preview, community source card, discovery card and featured publication consumers. Ordinary dynamic titles and bodies remain React Native `Text`, real preview URLs retain `onError` fallback, approved ordinary recipe handling remains in `SourceGlassSurface`, and unapproved dynamic focus keeps its prior effect.
+
+Ruling: T3.1 has an opt-in native settings diagnostic but no device-approved native reaction controller. T4.5 therefore locks the existing four source states, timeout chain and API-owned production selection without inventing success or adding a renderer outside this Task. Native reaction consumption remains `NOT_RUN`, not PASS.
+
+| Dimension | T4.5 status |
+| --- | --- |
+| unit | PASS: target 4/4; related motion/navigation/store 26/26; source-enabled full frontend 104 files, 662 PASS/3 existing DTO skips |
+| function | PASS for offline reaction source chain/API ownership, avatar sampled reversal, real-preview error fallback, ordinary Text/path0, and parent-only static/card commit isolation; native real cover/reaction/avatar/focus operation NOT_RUN |
+| visual | NOT_RUN: no device for page03/page40/page59/page60, three rear layers, cat/avatar, unequal cards, edge material or source-product human review |
+| motion | NOT_RUN: no device for reaction short-press, timeout, avatar interruption/reverse or dynamic-focus presented trajectory |
+| simulation performance | NOT_RUN: no matching controlled package, simulator, active scenario or presentation trace |
+| real-device performance | NOT_RUN: user confirmed no physical device; no calibrated three-round actual-presentation evidence |
+| stability | NOT_RUN: no device for 20min continuous, five lifecycle cycles, independent restart or resource evidence |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The `market-rendering` row records exact offline inputs and explicitly leaves native reaction plus all device-dependent gates `NOT_RUN_NO_DEVICE`. No collect/verify command was attempted. No dependency, build, install, remote/API/database, deployment or production operation occurred.

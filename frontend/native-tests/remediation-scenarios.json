@@ -1030,6 +1030,20 @@
     {
       "name": "market-rendering",
       "task": "T4.5",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regressions": ["frontend/tests/marketRenderingMigration.test.tsx", "frontend/tests/sourceMotionRendered.test.tsx"],
+        "inputs": ["reaction-four-source-states-and-timeout", "production-reaction-api-owned-selection", "avatar-reverse-at-37-percent", "real-preview-error", "ordinary-title-and-body", "parent-only-child-change"],
+        "assertions": ["reaction-oracle-retained-without-fake-success", "avatar-reverse-keeps-sampled-presentation", "real-preview-falls-back", "ordinary-text-zero-glyph-path", "static-atmosphere-zero-recommit", "stable-card-shell-zero-recommit", "unapproved-dynamic-focus-retains-old-effect"],
+        "reactionConsumerStatus": "NOT_RUN_NO_APPROVED_NATIVE_CONTROLLER_OR_DEVICE",
+        "nativeFunctionStatus": "NOT_RUN_NO_DEVICE",
+        "visualStatus": "NOT_RUN_NO_DEVICE",
+        "motionStatus": "NOT_RUN_NO_DEVICE",
+        "simulationPerformanceStatus": "NOT_RUN_NO_MATCHING_PACKAGE_OR_SIMULATOR",
+        "realDevicePerformanceStatus": "NOT_RUN_NO_DEVICE",
+        "stabilityStatus": "NOT_RUN_NO_DEVICE",
+        "requiredEvidence": ["approved-real-cover-error-and-reaction-input", "page03-page40-page59-page60-source-product-review", "native-reaction-avatar-and-focus-recording", "three-actual-presentation-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"
