@@ -895,3 +895,24 @@ Ruling: native ScrollView snap duration/easing cannot be configured to prove the
 | typecheck | PASS: `tsc --noEmit` exit 0 |
 
 The `community-rail` registry row binds both DRAG tuples, exact offline inputs and the UI-settle ownership decision; all native gates remain NOT_RUN. Collection was not attempted because controlled devices, matching builds, a private run root and approved page59/page60/long-body input were unavailable. No dependency, build, install, remote/API/database, deployment or production operation occurred. Stop after T4.3; T4.4 is not authorized in this conversation.
+
+## 2026-11-23 T4.4 Community Feed Single-Axis Virtualization
+
+BASE `9facb2b`. The user explicitly authorized T4.4-T4.6 and confirmed no physical device is available; all device-dependent categories remain NOT_RUN. Entry target paths were clean and unrelated `communityEvidence.ts` plus home/native-render WIP stayed untouched. TDD RED produced three behavioral failures because CommunityScreen exposed no FlatList boundary: the 1000-post/multipage fixture had no bounded window, stable anchor/long-body row contract was absent, and the query epoch could not be observed at the list publication boundary.
+
+GREEN replaces the page-level vertical ScrollView and post map with one vertical FlatList. Heading/search controls, the horizontal unequal-height rail and feed explanation are the list header; stable-id, dynamic-height, fully selectable/untruncated posts are rows; loading/error/empty/retry/pagination are the footer. The list uses a bounded render window and native visible-content retention, while the rail remains a distinct horizontal owner. Existing useCommunityPosts query/retry/account epoch, busy fence, duplicate merge and token verification already passed its nine regressions plus the new pending-old-query screen test, so the hook was deliberately retained rather than rewritten.
+
+Ruling: the plan lists useCommunityPosts as a permitted modification, but its required pagination/query safety behavior was already GREEN in current source. Rewriting it would add risk without closing a missing behavior; T4.4 modifies only the missing CommunityScreen virtualization boundary and locks the existing hook contract with the new regression.
+
+| Dimension | T4.4 status |
+| --- | --- |
+| unit | PASS: new virtualization 3/3 plus existing hook 9/9; source-enabled full frontend 103 files, 658 PASS/3 existing DTO skips |
+| function | PASS for offline bounded multipage fixture, cursor busy fence, duplicate merge, visible anchor, full long body, query/account stale-response rejection and rail/header separation; native keyboard/search/mixed scroll NOT_RUN |
+| visual | NOT_RUN: no device for page59/page60, five-width/Android-dp, large-font, long-body or human source-product review |
+| motion | NOT_RUN: no device for native vertical/horizontal mixed-scroll, recycle or keyboard trajectory recording |
+| simulation performance | NOT_RUN: no matching controlled package/simulator/activity trace; fixture mount is function evidence only |
+| real-device performance | NOT_RUN: user confirmed no physical device; no calibrated three-round actual-presentation evidence |
+| stability | NOT_RUN: no device for 20min continuous, five lifecycle cycles, independent restart or retained-anchor resources |
+| typecheck | PASS: `tsc --noEmit` exit 0 |
+
+The `community-feed` row marks every device-dependent field `NOT_RUN_NO_DEVICE`; no collect/verify command was attempted. No dependency, build, install, remote/API/database, deployment or production operation occurred.

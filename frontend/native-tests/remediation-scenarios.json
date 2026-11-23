@@ -991,6 +991,20 @@
     {
       "name": "community-feed",
       "task": "T4.4",
+      "completeInputRequired": true,
+      "evidenceMapping": {
+        "regressions": ["frontend/tests/communityVirtualization.test.tsx", "frontend/tests/communityFeed.test.tsx"],
+        "inputs": ["fixture-only-1000-posts", "duplicate-next-page-id", "same-cursor-double-end-reached", "long-selectable-body", "recycled-row-visible-anchor", "query-change-pending-old-page", "account-token-change"],
+        "assertions": ["single-vertical-flat-list", "bounded-mounted-window", "rail-in-header", "stable-post-id-and-visible-anchor", "full-body-untruncated", "old-query-and-account-response-rejected", "one-page-request-while-busy"],
+        "fixturePerformanceStatus": "OFFLINE_FUNCTION_ONLY_NOT_APP_PERFORMANCE",
+        "nativeFunctionStatus": "NOT_RUN_NO_DEVICE",
+        "visualStatus": "NOT_RUN_NO_DEVICE",
+        "motionStatus": "NOT_RUN_NO_DEVICE",
+        "simulationPerformanceStatus": "NOT_RUN_NO_MATCHING_PACKAGE_OR_SIMULATOR",
+        "realDevicePerformanceStatus": "NOT_RUN_NO_DEVICE",
+        "stabilityStatus": "NOT_RUN_NO_DEVICE",
+        "requiredEvidence": ["approved-real-post-pagination-and-author-input", "native-keyboard-search-and-mixed-scroll", "five-width-large-font-source-product-review", "three-actual-presentation-rounds-per-platform", "20min-five-lifecycle-cycles-independent-restart"]
+      },
       "platforms": [
         "android",
         "ios"
