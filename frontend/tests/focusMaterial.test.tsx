@@ -2,6 +2,13 @@
 import { act, createElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { compileScenarioInput, loadScenarioRegistry } from '../scripts/mobile-remediation-evidence.mjs';
+
+test.each(['android', 'ios'])('native probe on %s cannot fall back to generic home actions', (platform) => {
+  const scenario = loadScenarioRegistry().scenarios.find((row: {name: string}) => row.name === 'native-probe');
+  const input = compileScenarioInput({scenario, appId: 'example.offline', platform});
+  expect(input).toMatchObject({status: 'NOT_RUN', flow: null, commands: []});
+});
 
 const native = vi.hoisted(() => ({
   appState: 'active',

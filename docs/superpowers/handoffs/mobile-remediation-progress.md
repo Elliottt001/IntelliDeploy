@@ -1185,3 +1185,19 @@ Base `47c6f5e`, plan `9784408`; clean index and tracked checkout at entry. Sourc
 | stability | NOT_RUN: no native lifecycle/GPU retention trace |
 
 Decision: no candidate selected or approved; existing implementation unchanged, not a signed no-native result. See [decision](mobile-remediation-native-decision.md). T7.2 runtime requires valid measured decision (and human approval if native), plus matching approved package, environment, and inputs. Local offline logs `/private/tmp/intellideploy-stage7.5fKG4l`; no remote/API/device/DB/build/install, `release_ready=false`.
+
+## 2026-11-23 T7.2 Bounded native candidate probe (NOT_RUN; offline gate delivered)
+
+Base `92763d9`; source `0a3d5b0a82c45d59a71e9ab09d1aa2df06b664b31b2f3a403655266025e69fdc` → `bccadcdb39e525a4a109962921f183d56f2b37dbcc6d1154d81c657592aa7f8e`, source PASS; package/embedded/loaded bundle hashes null. T7.1 lacks a measured decision and any candidate approval. No new native view/bridge, no product change, and no evidence-based keep-RN sign-off.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 platform assertions: generic input was generated; GREEN 8/8 (including 6 existing fixture/policy checks); typecheck PASS |
+| function | Offline missing-overlay refusal and mocked lease/revision/fallback PASS; native input/a11y and A/B NOT_RUN |
+| visual | NOT_RUN: no native dynamic refraction, edges or fallback review |
+| motion | NOT_RUN: no native reversal or timing recording |
+| simulation performance | NOT_RUN: no matched simulator/package/trace |
+| real-device performance | NOT_RUN: no approved candidate/baseline, matching physical package or rounds |
+| stability | NOT_RUN: no actual graphics-resource/lifecycle evidence |
+
+See [probe results](mobile-remediation-native-probe-results.md). T7.3 can verify source and tool refusal offline only; runtime acceptance needs a valid T7.2 disposition plus its own controlled design/real-data evidence. No remote/API/device/DB/build/install; `release_ready=false`.

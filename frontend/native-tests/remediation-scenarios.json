@@ -1545,6 +1545,7 @@
     {
       "name": "native-probe",
       "task": "T7.2",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1552,6 +1553,8 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
+        "Valid measured T7.1 decision and human approval for a native candidate; NOT_RUN does not authorize either branch",
+        "Preserve revision/lease safety, RN touch/a11y and UI-owned updates; same-scope three-round optics and performance review",
         "Explicit local/BOE environment/device/input approval",
         "Matching preinstalled embedded package/module map; approved cold/warm/restart/lifecycle input overlay",
         "20min continuous retained CPU/GPU/lease/unknown-byte evidence; no host-cadence substitution",
