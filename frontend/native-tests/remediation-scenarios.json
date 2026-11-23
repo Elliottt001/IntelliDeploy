@@ -824,6 +824,28 @@
     {
       "name": "home-integration",
       "task": "T3.6",
+      "completeInputRequired": true,
+      "inputFlow": "frontend/.maestro/remediation-home.yaml",
+      "evidenceMapping": {
+        "regression": "frontend/tests/homeCardPlatformMotion.test.tsx",
+        "results": "docs/superpowers/handoffs/mobile-remediation-stage-3-results.md",
+        "frames": ["270:26263", "188:16287", "188:16759", "266:21147", "268:22904", "268:23238", "268:23572", "268:23906"],
+        "widthsPt": [320, 360, 375, 390, 430],
+        "androidActualDpRequired": true,
+        "largeFontsAndScreenReaderRequired": true,
+        "perTupleApprovalRequired": true,
+        "sourceFixturesSeparateFromProduct": true,
+        "inputs": ["five-paint-orders50-switches", "four-card-halfway-reverse-and-second-press", "inner-and-outer-scroll", "cloud-complete-words-refresh-press-cancel", "avatar-hover-touch-and-existing-navigation", "long-username-emoji-readability", "current-revision-live-posts-and-moving-background", "three-independent-presented-and-input-rounds"],
+        "scopeKeys": ["scenario", "device", "platform", "round", "sourceHash", "packageHash", "embeddedJsHash", "loadedBundleHash", "contentHash", "contractHash"],
+        "continuousWindowImplicitRestarts": 0,
+        "restartWindowSeparate": true,
+        "resourceBaselineAndFinalRequired": true,
+        "existingCycleInput": "frontend/.maestro/home-card-stability-cycle.yaml",
+        "existingCycleInputSha256": "aeca8b994a3118d9ff875fdf8276c85fd14f0daca70849bf923f35c130addbdd",
+        "existing600sRestartRunner": "AUXILIARY_ONLY_NOT_CONTINUOUS_ACCEPTANCE",
+        "nativeAcceptanceStatus": "NOT_RUN",
+        "dependencyStatus": "CLOSED_PENDING_T3.5_MATERIAL_APPROVAL"
+      },
       "platforms": [
         "android",
         "ios"

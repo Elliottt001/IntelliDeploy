@@ -814,3 +814,25 @@ Ruling after full-suite review: initial additive-only footer candidate broke liv
 Material/depth goal remains unimplemented, release_ready=false. T3.6 can prepare controlled input/result documentation only, not certify an unapproved consumer. Private receipts /private/tmp/intellideploy-T3.4-T3.6-xWY33v; unrelated WIP retained; no installs/builds/devices/remote operations.
 
 Final T3.5 exact related5 files/23 PASS, exact typecheck PASS, exact full627 PASS/4 pre-existing contract-reference FAIL/3 skips (same four names as T3.4); introduced liveGlassTopology regression fixed and original tests unchanged. Native function/visual/motion/simulation performance/real-device performance/stability all NOT_RUN. Six allowed files staged, no MobileHome/Scope/WIP changes. Safety delivery only, material/depth acceptance remains blocked.
+
+## 2026-11-23 T3.6 Home Acceptance Input And Pending Results
+
+BASE8d3ba8f (T3.5 independent commit). User authorized this last Task only, not stage exit or T4. Local-only orchestrator/results delivery; T3.5 material/depth/native dependency remains CLOSED. Detailed eight-frame/source/action/five-width matrix and retained FAIL/NOT_RUN are in mobile-remediation-stage-3-results.md. No native acceptance or Stage3 completion claimed, release_ready=false.
+
+Ruling: existing fixed-emulator WIP runner force-stops at600s; reuse its hash-locked cycle INPUT, never use its count-derived PASS to sign20min uninterrupted resources. Private approved round/continuous/restart child flows remain separate, no new checkpoint scheduler. Explicit approval, local/BOE, capability, source/build/device scope and cycle-input hash gates precede all child input. Flags/YAML do not authorize a device/API/build or replace T0.4 per-tuple evidence. T0.4 continuousSegment duration alone cannot prove no implicit restart; require independent lifecycle/trace review before any native stability certification.
+
+Private input test RED3/1 existing WIP hash PASS ->GREEN4: five separate windows, three10s rounds,20min/no implicit restart/five lifecycle cycles/separate explicit restart, changed input/unknown environments/unapproved capabilities refused, eight frame/resource mapping retained. Node config/VM tests are offline only, not Maestro/native behavior. Existing card/schedule18 PASS, historical600s schedule semantics unchanged; four WIP tool/input hashes retained and not staged. Original input receipts preserved.
+
+| Dimension | T3.6 status |
+| --- | --- |
+| unit | Private input contracts4 PASS, existing card/schedule18 PASS; exact final verification follows |
+| function | Config input mapping only; eight native frames/all source actions/current dynamic revision/real API/safety sentinels NOT_RUN |
+| visual | NOT_RUN: eight frame native/source/product, five widths/dp/large fonts/human review unavailable |
+| motion | NOT_RUN: no native continuous/reverse/avatar/cloud trajectory/JS-busy trace |
+| simulation performance | NOT_RUN: no identified matching simulator/package/trace |
+| real-device performance | NOT_RUN: each round1/2/3 independently NOT_RUN, no authorized device/build/bundle/calibrated present/input |
+| stability | NOT_RUN: no20min continuous/no implicit restart/five lifecycle cycles/separate restart/resource evidence |
+
+Only remediation-home.yaml, Stage3 results, this append and home-integration registry row are owned. No WIP adoption/cleanup/reset/checkout/install/native/remote actions. Stop after independent Task commit; await explicit stage-exit instruction.
+
+Final T3.6 exact related7 files/49 PASS, private input4 PASS, exact typecheck PASS, exact full627 PASS/4 baseline contract-reference FAIL/3 skips. Current WIP supplemental646 PASS/3 skips; no exact full/native PASS claimed. Exact sourceHash81c2b709caee311cac482f44b207e7c0736601d6b8e3511de0bb97d9499c6470/776 files; actual sourceHashdd27205d5400e4f6247cd17bbe9dc92a88fb3594a620e90f1e2a916549eb3186/884 files. Source snapshots PASS but overall NOT_RUN/exit2; native artifact/build/embedded+loaded bundle absent.45 unrelated protected source WIP rows byte-identical, two MobileHome log hunks unchanged/unstaged, build/generated caches untouched. All six native categories remain NOT_RUN. Stage3 not complete; do not execute stage exit/T4 without new instruction.

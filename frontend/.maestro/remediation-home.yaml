@@ -1,0 +1,22 @@
+# Controlled orchestrator only. All child flows are private, reviewed inputs.
+# Each round covers eight source frames, five paint orders, halfway reversal,
+# cloud/avatar, inner/outer scroll, live posts and long usernames at five widths.
+# Source fixtures are not product/native acceptance. Wait for actual loaded
+# diagnostic layers; do not count Suspense loading or idle as active presentation.
+# Continuous child reuses the reviewed existing cycle INPUT, not the600s restart
+# runner. It must collect20min without relaunch/reset, five lifecycle cycles,
+# resource baselines and actual presentation. Restart belongs to a later window.
+# This file neither schedules checkpoints nor authorizes build/install/API/device.
+appId: ${MAESTRO_APP_ID}
+name: T3.6 controlled home acceptance
+---
+- {"assertTrue":"${MOBILE_HOME_INPUT_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_HOME_TARGET_ENV == \"local\" || MOBILE_HOME_TARGET_ENV == \"boe\"}"}
+- {"assertTrue":"${MOBILE_HOME_NATIVE_CAPABILITIES_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_HOME_SOURCE_BUILD_DEVICE_SCOPE_APPROVED == \"true\"}"}
+- {"assertTrue":"${MOBILE_HOME_CYCLE_INPUT_SHA256 == \"aeca8b994a3118d9ff875fdf8276c85fd14f0daca70849bf923f35c130addbdd\"}"}
+- {"runFlow":{"file":"${MOBILE_HOME_ROUND_FLOW}","env":{"HOME_PHASE":"presentation","HOME_ROUND":"1","HOME_MINIMUM_ACTIVE_MS":"10000","HOME_CYCLE_INPUT":"frontend/.maestro/home-card-stability-cycle.yaml"}}}
+- {"runFlow":{"file":"${MOBILE_HOME_ROUND_FLOW}","env":{"HOME_PHASE":"presentation","HOME_ROUND":"2","HOME_MINIMUM_ACTIVE_MS":"10000","HOME_CYCLE_INPUT":"frontend/.maestro/home-card-stability-cycle.yaml"}}}
+- {"runFlow":{"file":"${MOBILE_HOME_ROUND_FLOW}","env":{"HOME_PHASE":"presentation","HOME_ROUND":"3","HOME_MINIMUM_ACTIVE_MS":"10000","HOME_CYCLE_INPUT":"frontend/.maestro/home-card-stability-cycle.yaml"}}}
+- {"runFlow":{"file":"${MOBILE_HOME_CONTINUOUS_FLOW}","env":{"HOME_PHASE":"continuous","HOME_MINIMUM_CONTINUOUS_MS":"1200000","HOME_BACKGROUND_CYCLES":"5","HOME_IMPLICIT_RESTART_ALLOWED":"false","HOME_CYCLE_INPUT":"frontend/.maestro/home-card-stability-cycle.yaml"}}}
+- {"runFlow":{"file":"${MOBILE_HOME_RESTART_FLOW}","env":{"HOME_PHASE":"explicit-restart","HOME_EXPLICIT_RESTART_REQUIRED":"true"}}}
