@@ -13,7 +13,7 @@ CLI emits98 complete raw rows and98 exact recipes, ancestor names/types, Job vis
 
 ## Review Decisions
 
-- Twelve null/nonformal target rows remain UNRESOLVED.164:6118,168:6258,270:25363 exist in Kiwi outside26 formal frames. Names do not approve routes; null SCROLL_TO is not guessed.
+- Original T0.3 inventory had twelve null/nonformal target rows UNRESOLVED. The user subsequently approved164:6118 -> /chatbot for T1.3 (USER_EXPLICIT_2026-11-22). The current CLI records that mapping on its seven ON_CLICK/NAVIGATE tuples, with scope T1.3 only; raw target/sourceKey/recipes remain unchanged. This is not a hash-bound global contract, hover, trajectory or native runtime approval. The five null/168:6258/270:25363 rows remain UNRESOLVED. Names do not approve routes; null SCROLL_TO is not guessed.
 - Hover has no approved touch trigger. Existing SourceAnimatedControl/SourceAvatarMotion press-in/out and MobileHome toggles are observations only. Each tuple requires design/business approval bound to key/recipe/contract.
 - ProductFolder open/close, DiscoveryCard next/previous and home expand/focus/press/reset are distinct same-page visual states. Existing mobileNavigation informs route candidates, but source NAVIGATE syntax does not approve a push.
 - Prototype timeouts retain exact demo delays, never advance/complete a product Job. Actual visual states require real server Job events/snapshots. Job frame candidates use jobSourceFrames; actual API ordering NOT_RUN.
@@ -22,7 +22,7 @@ CLI emits98 complete raw rows and98 exact recipes, ancestor names/types, Job vis
 
 ## Per-Tuple Ledger
 
-Every row: source READ_CONFIRMED; function/visual/motion/real-device performance NOT_RUN. All approvals absent. Recipe key is source: followed by the full source key; raw full-precision recipe values live in source/CLI, never inferred from rounded tables.
+Historical initial T0.3 table below is preserved, including its then-unresolved164:6118 candidates. Current CLI adds the scoped user decision described above; other approvals remain absent. Every row: source READ_CONFIRMED; function/visual/motion/real-device performance NOT_RUN. Recipe key is source: followed by the full source key; raw full-precision recipe values live in source/CLI, never inferred from rounded tables.
 
 | Alias | Full tuple [node,interaction,event,navigation,target] | Frame / scope | Canonical candidate | Touch candidate | Runtime |
 | --- | --- | --- | --- | --- | --- |

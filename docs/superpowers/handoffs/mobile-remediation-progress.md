@@ -448,3 +448,27 @@ T0.4-before-spawn-commit-source.json: main@31419a7,858 inputs/sourceStatus PASS,
 | stability | NOT_RUN:20min/five lifecycle cycles/independent restart absent |
 
 Complete-input consumer and reviewed launch-gap correction IMPLEMENTED; T0.4 actual-device calibration/acceptance remains PARTIAL/NOT_RUN, release_ready=false. Registry now reflects that implemented interface, not runtime approval. T1.6 no longer waits for an unimplemented input consumer, but still needs private composed/calibrated/hash-approved full inputs, remaining semantic/contract approvals, controlled device/package/bundle/local-or-BOE accounts/data/tools and independent native evidence. iOS recorder readiness/export and raw-evidence acceptance calibration remain incomplete. No automatic T0.5/T0.6/T1.6 rerun, stage exit or next stage. Original WIP stays unstaged; commit only this correction's own hunks after staged review.
+
+## T0.3 Scoped Decision Synchronization - 2026-11-23
+
+User requests all feasible non-device T0/T1 work. BASE=5d66180, branch main, entry index empty. CLAUDE/design/entry/both plans re-read through the planning ref; no applicable AGENTS. Existing product WIP preserved. Team TS coding index empty; safety hooks consumed. Only local source/tool/DTO tests and fixture targets are used, no real API/database/device/build/install/dependency change or production operation.
+
+T0.3 now records the already-approved164:6118 -> /chatbot decision on seven raw ON_CLICK/NAVIGATE rows with canonicalMapping.scope=T1.3 and approval=USER_EXPLICIT_2026-11-22. Raw sourceKey/target/recipe remain unchanged; runtimeStatus stays REVIEW_REQUIRED. Other five unresolved target rows,45 hover rows and10 prototype timing rows still need their own decisions; no human/global/native approval is invented. The original per-tuple table is retained as historical evidence, with a current-decision clarification.
+
+TDD: offline-T0.3-red.log proves1 mapping failure/7 existing PASS; offline-T0.3-green.log gives8 PASS. Existing Python3.13.15/Pydantic DTO imports succeed without installation. All three previously skipped DTO regressions now run; mobileVisualFixtures6 PASS. Initial full attempt omitted INTELLIDEPLOY_FIGMA_SOURCE:18 FAIL/545 PASS/17 SKIPPED, retained in offline-full-with-DTO.log as invocation failure, not silently discarded. Corrected full command supplies the existing read-only design root and DTO interpreter:89 files/580 PASS/zero skipped (offline-full-source-and-DTO.log); typecheck exit0 (offline-typecheck.log).
+
+Current contract check:134 historical references PASS, contractHash unchanged d484325d145a5eb9a3184c37038f2dd2741e6738941d48e693e2588ff846a891; four policy approvals absent, REVIEW_REQUIRED/exit2 (offline-contract-check.json). Motion CLI:98 rows/recipes, source PASS, overall REVIEW_REQUIRED/exit2 (offline-motion-ledger.json). Node module-type warning retained; no package configuration change outside scope.
+
+| Dimension | T0.3 correction status |
+| --- | --- |
+| unit | PASS:8 targeted; full580 PASS/zero skipped |
+| function | Offline ledger/DTO/boundary PASS; controlled native/API NOT_RUN |
+| visual | Native NOT_RUN; no product/design/baseline bytes changed by this correction |
+| motion | Native NOT_RUN; only existing scoped route semantics recorded, trajectory/hover/prototype review pending |
+| simulation performance | NOT_RUN |
+| real-device performance | NOT_RUN |
+| stability | NOT_RUN |
+
+Correction scope is the T0.3 script/test/decision document plus this append. Source entry offline-audit-entry-source.json has858 inputs, sourceHash5ed4c3ab193a9767150af4e71f7d41ea36589eb9c33123245ae8f67fabd30763, artifactHash null/NOT_RUN. Current source must be re-snapshotted after this tool correction; neither HEAD nor this source-only receipt is an installed package identity. release_ready=false; no stage exit/next stage.
+
+Fresh corrected snapshot offline-audit-corrected-source.json:858 inputs/source PASS, sourceHash3b7f4c330a0fb5876f12b6860c24b8b42848d9602a7de9f59c4d32be4703460d, artifactHash null/NOT_RUN. Compared to entry,856 inputs are byte/mode-identical; only this task's script/test changed, no source additions/removals. No existing product WIP was overwritten or staged.

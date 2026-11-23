@@ -58,16 +58,18 @@ export function buildMotionLedger(options = {}) {
     const sourceScope = frame ? 'FORMAL_FRAME' : symbol ? 'INTERNAL_SYMBOL' : 'UNKNOWN';
     if (sourceScope === 'UNKNOWN') errors.push(`Unresolved source ancestor:${motion.nodeId}`);
     const target = motion.targetNodeId;
+    const canonicalMapping = target === '164:6118' && motion.navigation === 'NAVIGATE' && motion.event === 'ON_CLICK'
+      ? {rawTarget: target, canonicalTarget: '/chatbot', scope: 'T1.3', approval: 'USER_EXPLICIT_2026-11-22'} : null;
     const unresolved = target === null || ['164:6118', '168:6258', '270:25363'].includes(target) || !nodes.has(target);
     const isJob = frame && frame.startsWith('8') && ['845', '846', '849', '852'].includes(frame.split(':')[0]);
     const isPrototype = motion.event === 'AFTER_TIMEOUT';
-    const canonicalBehavior = unresolved ? 'UNRESOLVED' : businessBehavior(motion, frame, isJob);
+    const canonicalBehavior = canonicalMapping ? 'NAVIGATE:chatbot' : unresolved ? 'UNRESOLVED' : businessBehavior(motion, frame, isJob);
     const currentControlPress = motion.nodeId === '248:20538' || motion.navigation === 'SWAP_STATE';
     const touchTrigger = motion.event === 'ON_HOVER' ? null : motion.event === 'ON_CLICK' ? 'PRESS' : motion.event === 'ON_PRESS' ? 'PRESS_IN' : motion.event === 'DRAG' ? 'DRAG' : null;
     const recipe = motionRecipe(motion);
     if (Boolean(productMotionRecipe(motion, 'prototype-timer', 'before', 'after')) !== shouldStartSourceTransition(motion, 'prototype-timer', 'before', 'after')) errors.push('Product timer policy mismatch');
     const jobStates = isJob ? jobKinds.filter(kind => jobSourceFrame(kind, false) === frame || jobSourceFrame(kind, true) === frame) : [];
-    return {...motion, sourceKey: motionSourceKey(motion), frame, sourceScope, ancestors, canonicalBehavior,
+    return {...motion, sourceKey: motionSourceKey(motion), frame, sourceScope, ancestors, canonicalBehavior, canonicalMapping,
       touchTrigger, touchStatus: motion.event === 'ON_HOVER' || isPrototype ? 'REVIEW_REQUIRED' : 'SOURCE_TRIGGER_ONLY',
       touchCandidate: currentControlPress && motion.event === 'ON_HOVER' ? 'Existing SourceAnimatedControl press-in/out; per-tuple approval still required' : null,
       recipeKey: recipe.key, sourceStatus: sourceScope === 'UNKNOWN' ? 'INVALID' : 'READ_CONFIRMED',

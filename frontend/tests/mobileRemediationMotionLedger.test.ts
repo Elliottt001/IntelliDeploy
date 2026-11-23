@@ -13,11 +13,28 @@ test('retains all 98 complete tuples and two nodes sharing an interactionId', ()
     expect.objectContaining({nodeId: '188:16805', interactionId: '180:14868'}),
   ]));
 });
-test('null scroll targets and the three nonformal targets remain unresolved, not guessed', () => {
+test('null scroll targets and unapproved nonformal targets remain unresolved, not guessed', () => {
   const ledger = buildMotionLedger();
-  const unresolved = ledger.rows.filter((row: {targetNodeId: string | null}) => row.targetNodeId === null || ['164:6118', '168:6258', '270:25363'].includes(row.targetNodeId));
+  const unresolved = ledger.rows.filter((row: {targetNodeId: string | null}) => row.targetNodeId === null || ['168:6258', '270:25363'].includes(row.targetNodeId));
   expect(unresolved.length).toBeGreaterThan(2);
   expect(unresolved.every((row: {canonicalBehavior: string; runtimeStatus: string}) => row.canonicalBehavior === 'UNRESOLVED' && row.runtimeStatus === 'REVIEW_REQUIRED')).toBe(true);
+});
+test('records the approved raw chatbot mapping without approving native motion or other task scopes', () => {
+  const ledger = buildMotionLedger();
+  const rows = ledger.rows.filter((row: {targetNodeId: string | null}) => row.targetNodeId === '164:6118');
+  expect(rows.map((row: {nodeId: string}) => row.nodeId)).toEqual([
+    '188:16337', '188:16805', '266:21193', '268:22950', '268:23284', '268:23618', '268:23952',
+  ]);
+  for (const row of rows) {
+    expect(row).toMatchObject({canonicalBehavior: 'NAVIGATE:chatbot', targetNodeId: '164:6118',
+      canonicalMapping: {rawTarget: '164:6118', canonicalTarget: '/chatbot', scope: 'T1.3', approval: 'USER_EXPLICIT_2026-11-22'},
+      runtimeStatus: 'REVIEW_REQUIRED', drivesJobCompletion: false});
+    expect(JSON.parse(row.sourceKey)[4]).toBe('164:6118');
+  }
+  expect(ledger.rows.filter((row: {targetNodeId: string | null}) => row.targetNodeId !== '164:6118')
+    .every((row: {canonicalMapping: unknown}) => row.canonicalMapping === null)).toBe(true);
+  expect(ledger.status).toBe('REVIEW_REQUIRED');
+  expect(ledger.release_ready).toBe(false);
 });
 test('internal symbol records are traced independently from formal frame ancestors', () => {
   expect(buildMotionLedger().rows).toEqual(expect.arrayContaining([
