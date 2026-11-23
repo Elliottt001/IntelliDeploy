@@ -15,6 +15,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { ApiError, type components } from "@intellideploy/api-client";
 import { authAPI, phase1Api } from "../../services/api";
+import {draftBuffer} from "../../services/draftBuffer";
 import { subscribeJob } from "../../services/jobPolling";
 import {
   clearDraft,
@@ -191,6 +192,8 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
   const submitting = useRef(false);
   const mounted = useRef(false);
   const focusScope = useRef<symbol | null>(null);
+  const currentDraftKey = useRef('');
+  const latestInput = useRef({content: '', revision: 0});
   const job = app?.active_job ?? app?.latest_job;
   const jobState = getJobVisualState(job ?? null);
   const latestAssistant = app
@@ -225,21 +228,27 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
   }, [appId]);
   const restore = useCallback(
     async (signal?: AbortSignal) => {
+      const scope = focusScope.current;
       try {
+        const token = await authAPI.getToken();
+        if (!token) return;
         const user = (await authAPI.getMe()).data;
         const key = `intellideploy:${user.id}:message:${appId}`;
+        await draftBuffer.dispose(key);
         const [detail, draft] = await Promise.all([
           phase1Api.getApp(appId, signal),
           readDraft(key),
         ]);
-        if (!mounted.current || signal?.aborted) return;
+        if (!mounted.current || signal?.aborted || scope !== focusScope.current || token !== await authAPI.getToken()) return;
         setApp(detail);
+        currentDraftKey.current = key;
+        latestInput.current = {content: draft?.content ?? '', revision: 0};
         setContent(draft?.content ?? "");
         setDraftKey(key);
         setError("");
         await AsyncStorage.setItem(`intellideploy:${user.id}:last-app`, appId);
       } catch (exc) {
-        if (!mounted.current || signal?.aborted) return;
+        if (!mounted.current || signal?.aborted || scope !== focusScope.current) return;
         if (exc instanceof ApiError && exc.status === 401) login();
         else setError(exc instanceof Error ? exc.message : "无法读取应用");
       }
@@ -258,7 +267,7 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
       mounted.current = true;
       setFocused(true);
       setApp(null);
-      setDraftKey("");
+      setDraftKey(""); setContent(''); currentDraftKey.current = ''; latestInput.current = {content: '', revision: 0};
       setError("");
       setNetworkError("");
       setBusy(submitting.current);
@@ -269,17 +278,39 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
         focusScope.current = null;
         setFocused(false);
         controller.abort();
+        const key = currentDraftKey.current; currentDraftKey.current = '';
+        if (key) void draftBuffer.dispose(key).catch(() => {});
       };
     }, [restore]),
   );
 
   useEffect(() => {
+    const unsubscribe = authAPI.subscribe(() => {
+      if (!mounted.current) return;
+      focusScope.current = Symbol();
+      const key = currentDraftKey.current; currentDraftKey.current = '';
+      latestInput.current = {content: '', revision: 0};
+      setApp(null); setDraftKey(''); setContent(''); setError('');
+      if (key) void draftBuffer.dispose(key).catch(() => {});
+      void restore();
+    });
+    const listener = AppState.addEventListener('change', state => {
+      const key = currentDraftKey.current, scope = focusScope.current;
+      if (state !== 'active' && key) void draftBuffer.dispose(key).catch(() => {
+        if (mounted.current && scope === focusScope.current) setError('草稿未能保存，请稍后重试');
+      });
+    });
+    return () => {unsubscribe(); listener.remove();};
+  }, [restore]);
+
+  useEffect(() => {
     if (!focused || !job) return;
+    const scope = focusScope.current;
     return subscribeJob(
       job.id,
       async (_snapshot, signal) => {
         const detail = await phase1Api.getApp(appId, signal);
-        if (mounted.current && !signal.aborted) {
+        if (mounted.current && !signal.aborted && scope === focusScope.current) {
           setApp(detail);
           setNetworkError("");
         }
@@ -287,7 +318,7 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
       {
         readJob: phase1Api.getJob,
         appState: AppState,
-        onUnauthorized: login,
+        onUnauthorized: () => {if (scope === focusScope.current) login();},
         onError: () =>
           setNetworkError("网络连接暂时中断，正在重试。任务进度仍保存在平台。"),
       },
@@ -311,22 +342,30 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
 
   async function send() {
     if (
+      inputScope !== focusScope.current ||
       submitting.current ||
       !jobState.canCompose ||
-      !draftKey ||
-      !content.trim()
+      !currentDraftKey.current ||
+      !latestInput.current.content.trim()
     )
       return;
-    const scope = focusScope.current;
+    const scope = focusScope.current, key = currentDraftKey.current;
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
-      const draft = await saveDraft(draftKey, content);
+      const draft = await draftBuffer.flush(key);
+      if (scope !== focusScope.current || key !== currentDraftKey.current) return;
+      const revision = latestInput.current.revision;
       await phase1Api.sendMessage(appId, draft.content, draft.operationId);
-      await clearDraft(draftKey, draft.operationId);
+      await clearDraft(key, draft.operationId);
       if (scope === focusScope.current) {
-        setContent("");
+        if (latestInput.current.revision === revision) {
+          await draftBuffer.dispose(key);
+          if (scope === focusScope.current && latestInput.current.revision === revision) {
+            latestInput.current = {content: '', revision}; setContent('');
+          }
+        }
         setEpoch((value) => value + 1);
         const detail = await phase1Api.getApp(appId);
         if (scope === focusScope.current) setApp(detail);
@@ -379,15 +418,23 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
     }
   }
 
+  const inputScope = focusScope.current;
   const changeContent = (value: string) => {
+    if (inputScope !== focusScope.current || !draftKey || draftKey !== currentDraftKey.current) return;
+    latestInput.current = {content: value, revision: latestInput.current.revision + 1};
     setContent(value);
-    if (draftKey)
-      void saveDraft(draftKey, value).catch(() =>
-        setError("草稿未能保存，请稍后重试"),
-      );
+    const key = currentDraftKey.current, scope = focusScope.current;
+    if (key) draftBuffer.update(key, value, () => {
+      if (scope === focusScope.current && mounted.current) setError('草稿未能保存，请稍后重试');
+    });
   };
+  async function leave(navigate: () => void) {
+    const key = currentDraftKey.current, scope = focusScope.current;
+    try {if (key) await draftBuffer.dispose(key); if (scope === focusScope.current) navigate();}
+    catch {if (scope === focusScope.current) setError('草稿未能保存，请稍后重试');}
+  }
   const openBilling = () =>
-    app && router.push({ pathname: "/billing", params: { appId: app.id } });
+    app && void leave(() => router.push({ pathname: "/billing", params: { appId: app.id } }));
   const latestReply = latestAssistant ? (
     <LatestReply
       content={latestAssistant.content}
@@ -425,8 +472,8 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
           : undefined
       }
       insets={insets}
-      onBack={() => router.back()}
-      onProducts={() => router.push("/app-gallery")}
+      onBack={() => {void leave(() => router.back());}}
+      onProducts={() => {void leave(() => router.push("/app-gallery"));}}
       onBilling={openBilling}
       footer={
         app ? (
@@ -517,7 +564,7 @@ export default function AppDetailScreen({ appId }: { appId: string }) {
               void action("cancel");
             }}
             onBilling={openBilling}
-            onRestart={() => router.push("/chatbot")}
+            onRestart={() => {void leave(() => router.push("/chatbot"));}}
           />
           <DeliveryCard app={app} />
 

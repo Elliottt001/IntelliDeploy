@@ -1216,7 +1216,9 @@
         "Explicit local/BOE environment/device/input approval",
         "Controlled local/BOE real Job/events, private two-account credentials and expected operation IDs",
         "Cancel/resume/late401/draft failures/keyboard/11 states require approved input overlay and real API evidence",
-        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default"
+        "Sandbox payment/delivery requires separate explicit approval; never run generated business or payment commands by default",
+        "Native Chinese IME/rapid paste, real A/B submission and persisted operationId/write counts under controlled local storage faults",
+        "Background/route exit/retry and process-kill gap:300ms dirty window is not zero-loss persistence"
       ],
       "windows": {
         "minimumActiveMs": 10000,
@@ -1227,7 +1229,24 @@
       "coverageStatus": "NOT_RUN",
       "dataMode": "CONTROLLED_REAL_API_REQUIRED_FOR_FUNCTION",
       "actionSet": "actions-3",
-      "sourceSet": "sourceKeys-2"
+      "sourceSet": "sourceKeys-2",
+      "offlineEvidence": {
+        "regression": "tests/draftBuffer.test.ts",
+        "rapidKeys": 100,
+        "quietWindowMs": 300,
+        "claims": [
+          "instant controlled input/ref; coalesced per-key I/O and independent A/B queues",
+          "latest durable flush before create/send; failed flush blocks API",
+          "older operationId ack preserves new input and uncertain retry reuses id",
+          "back/navigation/background flush; failed dispose retains dirty for retry"
+        ],
+        "nativeFunction": "NOT_RUN",
+        "visual": "NOT_RUN",
+        "motion": "NOT_RUN",
+        "simulationPerformance": "NOT_RUN",
+        "realDevicePerformance": "NOT_RUN",
+        "stability": "NOT_RUN"
+      }
     },
     {
       "name": "workspace-integration",
