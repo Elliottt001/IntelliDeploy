@@ -6,6 +6,13 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {compileScenarioInput, loadScenarioRegistry} from '../scripts/mobile-remediation-evidence.mjs';
 
+test.each(['android', 'ios'])('T7.5 on %s refuses route taps as complete lifecycle input', platform => {
+  const scenario = loadScenarioRegistry().scenarios.find((row: {task: string}) => row.task === 'T7.5');
+  expect(scenario.windows).toMatchObject({continuousMs: 1_200_000, foregroundBackgroundCycles: 5, independentRestart: true});
+  expect(compileScenarioInput({scenario, appId: 'example.offline', platform}))
+    .toMatchObject({status: 'NOT_RUN', flow: null, commands: []});
+});
+
 const local = vi.hoisted(() => ({data: new Map<string, string>(), nextId: 0,
   stack: ['/', '/chatbot'], router: {back: () => { local.stack.pop(); }, push: () => {}, replace: () => {}},
   page: null as null | {onBack(): void}, view: null as null | {prompt: string; onChangePrompt(value: string): void}}));

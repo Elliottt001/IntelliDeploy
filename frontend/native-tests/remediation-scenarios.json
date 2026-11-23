@@ -1635,6 +1635,7 @@
     {
       "name": "full-stability",
       "task": "T7.5",
+      "completeInputRequired": true,
       "platforms": [
         "android",
         "ios"
@@ -1642,6 +1643,9 @@
       "toolOnly": false,
       "repeat": 3,
       "requiredConditions": [
+        "Valid T7.4 runtime disposition before consuming stability evidence",
+        "Continuous process identity; separate five foreground/background cycles with resource recovery and explicit restart with draft/Job recovery",
+        "Independent safety receipts for account isolation/late 401, Job cancel/resume, idempotency, payment/delivery, keyboard/back and accessibility",
         "Explicit local/BOE environment/device/input approval",
         "All26 frames/98 tuples/17 routes/5 widths/large-font; all subscenarios independently covered",
         "Three complete rounds per physical device/platform; before/cold/warm scope for baseline",

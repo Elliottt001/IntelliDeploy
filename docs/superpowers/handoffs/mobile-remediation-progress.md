@@ -1233,3 +1233,19 @@ Base `37f0788`; final source PASS `e6efca45bf987a6e0216b5c090a6cc5cfb5ca9af66cba
 | stability | NOT_RUN: no controlled continuity/lifecycle evidence |
 
 [Performance results](mobile-remediation-performance-results.md). Resume with T7.3 approved runtime disposition, controlled target and independent calibrated presentation and touch-clock evidence. No device/API/build/install/remote activity; T7.5 runtime blocked, `release_ready=false`.
+
+## 2026-11-23 T7.5 Stability and business safety (NOT_RUN; offline input gate)
+
+Base `06eac73`; final source PASS `b73881c0f2b0d9cf28b3459ef13643ca57d7f46dd21283fa12e7a7e1ea060c65`; package/embedded/loaded hashes null. T7.4 runtime still NOT_RUN.
+
+| Dimension | Result |
+| --- | --- |
+| unit | RED 2 platform cases (partial flow emitted); GREEN 9/9; typecheck PASS |
+| function | Offline auth/late 401, Job ordering, drafts/idempotency, back and delivery policy sentinels PASS; actual dual-account/Job/payment/keyboard/a11y NOT_RUN |
+| visual | NOT_RUN: no controlled native or accessibility review |
+| motion | NOT_RUN: no native transition and reduced-motion continuity |
+| simulation performance | NOT_RUN: no matching simulator/package |
+| real-device performance | NOT_RUN: no device/package/trace |
+| stability | NOT_RUN: no uninterrupted run, five lifecycle recoveries, explicit restart or graphics-resource evidence |
+
+[Stability results](mobile-remediation-stability-results.md) gives per-protection receipt requirements. T7.6 may consolidate offline without treating T7.5 as passed. No controlled/live service or device operations, `release_ready=false`.

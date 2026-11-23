@@ -1,0 +1,8 @@
+# Manual, approved local/BOE only. The child must not restart during the
+# continuous window. Capture five lifecycle cycles and an explicit restart
+# separately. Inline reviewed commands for the bound collection overlay.
+appId: ${MAESTRO_APP_ID}
+name: T7.5 controlled lifecycle input
+---
+- {"assertTrue":"${MOBILE_FULL_STABILITY_INPUT_APPROVED == \"true\"}"}
+- {"runFlow":{"file":"${MOBILE_FULL_STABILITY_FLOW}"}}
