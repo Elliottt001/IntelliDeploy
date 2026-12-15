@@ -1,12 +1,7 @@
 <div align="center">
   <img src="web/public/marketing/mibo-hero.png" width="168" alt="Mibo，IntelliDeploy 的 AI 助手" />
   <h1>IntelliDeploy</h1>
-  <p><strong>一句话找到能用的应用。能复用，就不重写。</strong></p>
-  <p>先找官方服务，需要时再部署开源项目；只有现成方案不够，才考虑改造或生成。</p>
-  <p>
-    <a href="https://github.com/Elliottt001/IntelliDeploy/actions/workflows/phase1-ci.yml"><img src="https://github.com/Elliottt001/IntelliDeploy/actions/workflows/phase1-ci.yml/badge.svg" alt="Phase 1 CI" /></a>
-    <a href="https://github.com/Elliottt001/IntelliDeploy/stargazers"><img src="https://img.shields.io/github/stars/Elliottt001/IntelliDeploy?style=flat" alt="GitHub Stars" /></a>
-  </p>
+  <p><strong>一次对话，一次点击，实现想法的落地</strong></p>
   <p>
     <a href="#快速开始">快速开始</a> ·
     <a href="#工作原理">工作原理</a> ·
